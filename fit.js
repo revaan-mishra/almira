@@ -107,7 +107,7 @@ export function createFit(canvas, opt) {
   const fl = gl.getAttribLocation(F, "aP"); gl.enableVertexAttribArray(fl); gl.vertexAttribPointer(fl, 2, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
   const cache = new Map();
   function mesh(img, it, kind) {
-    const key = it.id + "|" + it.src; if (cache.has(key)) return cache.get(key);
+    const key = kind + "|" + it.id + "|" + it.src; if (cache.has(key)) return cache.get(key);
     if (cache.size > 24) { const [k, m] = cache.entries().next().value; gl.deleteVertexArray(m.vao); gl.deleteBuffer(m.vb); gl.deleteBuffer(m.ib); gl.deleteTexture(m.tex); cache.delete(k); }
     const g = inflate(img, it, kind, OV), vao = gl.createVertexArray(); gl.bindVertexArray(vao);
     const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, g.V, gl.STATIC_DRAW);

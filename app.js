@@ -135,11 +135,12 @@ function storeNote() {
   $("store").textContent = cloud && cloudReady ? "Your pieces and your log are saved privately to your account and follow you to other devices." : keeps ? "Your pieces and your log are saved in this browser. They stay on this device." : "This browser is not keeping added photos, so pieces you add will be gone after a reload.";
 }
 
-/* ───────────── the closet and its two wheels ───────────── */
+/* ───────────── the closet and its two wheels ─────────────
+   hold is the id of the held piece: turn the wheel to another piece and the hold is let go (see renderAll). */
 let TOPS = [], BOTS = [];
 const BY = new Map();
-const Wt = { kind: "top", pos: 0, vel: 0, tgt: 0, n: 0, last: 0, drag: false, spin: null, hold: false, els: [], items: [], ph: null };
-const Wb = { kind: "bot", pos: 0, vel: 0, tgt: 0, n: 0, last: 0, drag: false, spin: null, hold: false, els: [], items: [], ph: null };
+const Wt = { kind: "top", pos: 0, vel: 0, tgt: 0, n: 0, last: 0, drag: false, spin: null, hold: null, els: [], items: [], ph: null };
+const Wb = { kind: "bot", pos: 0, vel: 0, tgt: 0, n: 0, last: 0, drag: false, spin: null, hold: null, els: [], items: [], ph: null };
 const curIdx = w => w.n ? mod(w.tgt, w.n) : -1, curItem = w => w.n ? w.items[mod(w.tgt, w.n)] : null;
 const near = (d, n) => { d = mod(d, n); return d > n / 2 ? d - n : d; };
 const nv = w => Math.max(w.n, 7);                          // a wheel is drawn with at least seven teeth, so a small closet still sits on a wide arc
@@ -156,7 +157,7 @@ function mkG(it, i, kind) {
 function mkPh(kind) { const e = el("div", "g free " + kind); e.dataset.k = kind; e.dataset.i = -1; e.innerHTML = HANGER; e.append(el("span", "tag", kind === "top" ? "No tops yet · add one" : "No bottoms yet · add one")); return e; }
 function rebuild(focus) {
   const keep = [curItem(Wt), curItem(Wb)].map(x => x && x.id), was = [curIdx(Wt), curIdx(Wb)];
-  const all = [...DEMO.filter(x => !S.hidden.includes(x.id)), ...S.own.filter(x => urls.has(x.id)).map(x => ({ ...x, src: urls.get(x.id) }))];
+  const all = [...S.own.filter(x => urls.has(x.id)).map(x => ({ ...x, src: urls.get(x.id) })), ...DEMO.filter(x => !S.hidden.includes(x.id))];
   TOPS = all.filter(x => x.k === "top"); BOTS = all.filter(x => x.k === "bot");
   BY.clear(); for (const x of DEMO) BY.set(x.id, x); for (const x of S.own) BY.set(x.id, x);
   rail.textContent = "";
@@ -164,7 +165,7 @@ function rebuild(focus) {
     w.items = j ? BOTS : TOPS; w.n = w.items.length; w.els = w.items.map((it, i) => mkG(it, i, w.kind)); w.ph = w.n ? null : mkPh(w.kind);
     rail.append(...w.els); if (w.ph) rail.append(w.ph);
     let i = w.items.findIndex(x => x.id === focus); if (i < 0) i = w.items.findIndex(x => x.id === keep[j]); if (i < 0) i = Math.max(0, Math.min(was[j], w.n - 1));
-    w.tgt = w.pos = w.last = i; w.vel = 0; w.spin = null; w.drag = false; if (w.n < 2) w.hold = false;
+    w.tgt = w.pos = w.last = i; w.vel = 0; w.spin = null; w.drag = false; if (w.n < 2) w.hold = null;
   });
   spinning = false; buildMap(); buildParts(); layout(); renderAll();
 }
@@ -216,7 +217,7 @@ function place(w, R, up) {
 const rc = $("roller"), rx = rc.getContext("2d");
 function drawRoller() {
   const d = Math.min(2, devicePixelRatio || 1), W = rc.clientWidth, H = rc.clientHeight; if (!W) return;
-  if (rc.width !== Math.round(W * d)) { rc.width = Math.round(W * d); rc.height = Math.round(H * d); }
+  if (rc.width !== Math.round(W * d) || rc.height !== Math.round(H * d)) { rc.width = Math.round(W * d); rc.height = Math.round(H * d); }
   rx.setTransform(d, 0, 0, d, 0, 0); rx.clearRect(0, 0, W, H);
   const N = 64, a0 = (Wt.pos + Wb.pos) * .42, y = 14, h = H - 28, x0 = 6, w = W - 24, R = w / 2, cx = x0 + R, step = 2 * Math.PI / N;
   rx.save(); rx.beginPath(); rx.roundRect(x0, y, w, h, 3); rx.clip();
@@ -321,8 +322,8 @@ stage.addEventListener("wheel", e => {
 }, { passive: false });
 addEventListener("keydown", e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key;
-  if (k === "Escape") { if (!$("dlg").hidden) closeDlg(); else if (!$("fit").hidden) closeFit(); else view("outfit"); return; }
-  if (!$("dlg").hidden || !$("fit").hidden) return;
+  if (k === "Escape") { if (!$("dlg").hidden) leaveDlg(); else if (!$("ed").hidden) closeEdit(); else if (!$("fit").hidden) closeFit(); else view("outfit"); return; }
+  if (!$("dlg").hidden || !$("ed").hidden || !onOutfit()) return;
   const tag = e.target && e.target.tagName;
   if (k === "ArrowRight" || k === "ArrowLeft") { unlock(); turn(e.shiftKey ? Wb : Wt, k === "ArrowRight" ? 1 : -1); e.preventDefault(); }
   else if ((k === " " || k === "Spacebar") && tag !== "BUTTON" && tag !== "INPUT") { e.preventDefault(); spin(); }
@@ -352,9 +353,9 @@ function buildMap() {
   mapEl.textContent = ""; cells = []; rowLabels = []; headEls = []; const NT = TOPS.length, NB = BOTS.length;
   if (!NT || !NB) { mapEl.style.gridTemplateColumns = "1fr"; mapEl.append(el("p", null, "Add at least one top and one bottom to see your pairs.")); return; }
   mapEl.style.gridTemplateColumns = (innerWidth < WIDE ? "48px" : "250px") + " repeat(" + NB + ",minmax(18px,1fr))"; mapEl.append(el("span"));
-  BOTS.forEach(b => { const h = el("span", "h"); h.append(pic(b)); h.title = title(b); mapEl.append(h); headEls.push(h); });
+  BOTS.forEach(b => { const h = el("span", "h"); h.append(pic(b), el("span", null, title(b))); mapEl.append(h); headEls.push(h); });
   TOPS.forEach((t, ti) => { const r = el("span", "r"); r.append(pic(t), el("span", null, title(t))); mapEl.append(r); rowLabels.push(r); cells.push([]);
-    BOTS.forEach((b, bi) => { const c = el("button", "c"); c.type = "button"; c.dataset.t = ti; c.dataset.b = bi; c.style.setProperty("--a", t.tone); c.style.setProperty("--b", b.tone); mapEl.append(c); cells[ti].push(c); }); });
+    BOTS.forEach((b, bi) => { const c = el("button", "c"); c.type = "button"; c.dataset.t = ti; c.dataset.b = bi; c.style.setProperty("--a", t.tone); c.style.setProperty("--b", b.tone); c.append(el("i"), el("b")); mapEl.append(c); cells[ti].push(c); }); });
 }
 mapEl.addEventListener("click", e => { const c = e.target.closest(".c"); if (c) { unlock(); view("outfit"); gotoTB(+c.dataset.t, +c.dataset.b); } });
 
@@ -368,13 +369,14 @@ function buildParts() {
       const pw = el("span", "pw"); b.append(pic(it), el("span", "pn", title(it)), pw);
       const w = el("button", "tg", "Needs a wash"); w.type = "button"; w.dataset.id = it.id;
       const x = el("button", "rm", "Remove"); x.type = "button"; x.dataset.id = it.id; const row = el("div", "row"); row.append(w, x);
+      if (!it.demo) { const d = el("button", "ed", "Edit"); d.type = "button"; d.dataset.id = it.id; x.before(d); }
       li.append(b, row); partsEl.append(li); partRows[it.id] = { li, pw, w };
     });
   };
   sec("Tops", TOPS, "top"); sec("Bottoms", BOTS, "bot");
   const sm = $("samples"); sm.textContent = "";
   const shown = DEMO.filter(x => !S.hidden.includes(x.id)).length, link = (t, fn) => { const b = el("button", "lnk", t); b.type = "button"; b.onclick = fn; return b; };
-  if (shown) sm.append("These sample clothes came with the app. You can ", link("clear all " + shown + " samples", () => { edit(() => { S.hidden = DEMO.map(x => x.id); S.dirty = S.dirty.filter(c => !DEMO_ID.has(c)); }); toast("Cleared. Add your own from a photo."); }), ".");
+  if (shown) sm.append("These sample clothes came with the app. You can ", link("clear all " + shown + " samples", () => { let h, d; edit(() => { h = S.hidden; d = S.dirty; S.hidden = DEMO.map(x => x.id); S.dirty = d.filter(c => !DEMO_ID.has(c)); }); toast("Samples cleared. Add your own from a photo.", "Undo", () => edit(() => { S.hidden = h; S.dirty = d; })); }), ".");
   if (S.hidden.length) { if (shown) sm.append(" "); sm.append(link("Bring back the " + S.hidden.length + " removed", () => edit(() => { S.hidden = []; })), "."); }
   storeNote();
 }
@@ -385,11 +387,16 @@ partsEl.addEventListener("click", e => {
     if (!x.classList.contains("ask")) { partsEl.querySelectorAll(".rm.ask").forEach(o => { o.classList.remove("ask"); o.textContent = "Remove"; }); x.classList.add("ask"); x.textContent = "Remove for good?"; clearTimeout(askT); askT = setTimeout(() => { x.classList.remove("ask"); x.textContent = "Remove"; }, 3500); return; }
     clearTimeout(askT); removePiece(x.dataset.id); return;
   }
+  const d = e.target.closest(".ed"); if (d) { openEdit(d.dataset.id); return; }
   const w = e.target.closest(".tg"); if (w) { toggleDirty(w.dataset.id); return; }
   const b = e.target.closest(".pr"); if (b) { unlock(); view("outfit"); const wh = b.dataset.k === "top" ? Wt : Wb, dl = near(+b.dataset.i - curIdx(wh), wh.n); if (dl) turn(wh, dl); }
 });
 const weekEl = $("week");
-weekEl.addEventListener("click", e => { const b = e.target.closest("button"); if (b && b.dataset.t) { unlock(); gotoIds(b.dataset.t, b.dataset.b); } });
+weekEl.addEventListener("click", e => {
+  const b = e.target.closest("button"), day = b && b.dataset.day; if (!day || spinning) return; unlock(); const v = S.log[day];
+  if (v) { gotoIds(v[0], v[1]); toast(dayName(day, true), "Clear this day", () => clearDay(day)); }
+  else { const T = curItem(Wt), B = curItem(Wb); if (T && B) logDay(day, T.id, B.id); }
+});
 
 function liveCodes() {
   const at = w => w.n ? w.items[mod(Math.round(w.pos), w.n)] : null, a = at(Wt), b = at(Wb);
@@ -398,40 +405,45 @@ function liveCodes() {
 function renderAll() {
   const now = new Date(), key = ymd(now), T = curItem(Wt), B = curItem(Wb), { per, pair } = counts(), today = S.log[key];
   const wornNow = !!(today && T && B && today[0] === T.id && today[1] === B.id);
+  for (const w of [Wt, Wb]) { const it = curItem(w); if (w.hold && (!it || it.id !== w.hold)) w.hold = null; }
   if (spinning) liveCodes(); else { setText($("pTop"), T ? title(T) : "No tops yet"); setText($("pBot"), B ? title(B) : "No bottoms yet"); }
   for (const [n, w, it] of [["Top", Wt, T], ["Bot", Wb, B]]) {
     setText($("m" + n), spinning && !w.hold ? "\u00a0" : it ? times(per[it.id]) + lastWorn(it.id) : "Add one from a photo");
-    const h = $("h" + n), d = $("w" + n); h.setAttribute("aria-pressed", w.hold); setText(h, w.hold ? "Held" : "Hold"); h.disabled = w.n < 2 || spinning; d.setAttribute("aria-pressed", isDirty(it)); setText(d, isDirty(it) ? "In the wash" : "Needs a wash"); d.disabled = !it || spinning;
+    const h = $("h" + n), d = $("w" + n); h.setAttribute("aria-pressed", !!w.hold); setText(h, w.hold ? "Held" : "Hold"); h.disabled = w.n < 2 || spinning; d.setAttribute("aria-pressed", isDirty(it)); setText(d, isDirty(it) ? "In the wash" : "Needs a wash"); d.disabled = !it || spinning;
   }
   const bw = $("bWear"); bw.disabled = !T || !B || spinning; bw.setAttribute("aria-pressed", wornNow); setText(bw, wornNow ? "Wearing this today" : "Wear this today");
-  $("b3d").disabled = !T || !B || spinning; $("bSpin").disabled = spinning;
+  $("b3d").disabled = !T || !B || spinning; $("bSpin").disabled = spinning || !T || !B; $("bSpin").classList.toggle("off", !T || !B);
   const ct = TOPS.filter(x => !isDirty(x)).length, cb = BOTS.filter(x => !isDirty(x)).length, nd = TOPS.length + BOTS.length - ct - cb;
   setText($("ready"), fmt(now) + ". " + ct * cb + (ct * cb === 1 ? " outfit" : " outfits") + " ready to wear.");
-  setText($("cStat"), TOPS.length + " tops, " + BOTS.length + " bottoms" + (nd ? ", " + nd + " in the wash" : ""));
+  setText($("cStat"), many(TOPS.length, "top") + ", " + many(BOTS.length, "bottom") + (nd ? ", " + nd + " in the wash" : ""));
   let worn = 0; for (const t of TOPS) for (const b of BOTS) if (pair[t.id + "|" + b.id]) worn++;
-  setText($("mStat"), "You've worn " + worn + " of " + TOPS.length * BOTS.length + " pairs. A dot marks each one.");
+  setText($("mStat"), "You've worn " + worn + " of " + TOPS.length * BOTS.length + " pairs. Dark squares show how many times.");
   weekEl.textContent = "";
   for (let j = 6; j >= 0; j--) {
-    const d = addDays(now, -j), v = S.log[ymd(d)], li = el("li"), bt = el("button"), p = el("span", "pair"); bt.type = "button";
-    if (v) { for (const id of v) { const x = BY.get(id), u = x && (x.src || urls.get(id)); if (u) p.append(pic({ src: u })); } bt.dataset.t = v[0]; bt.dataset.b = v[1]; } else { bt.disabled = true; li.className = "none"; }
-    bt.setAttribute("aria-label", fmt(d) + (v ? ": " + v.map(i => BY.get(i) ? title(BY.get(i)) : "removed").join(" and ") : ": nothing logged"));
+    const d = addDays(now, -j), day = ymd(d), v = S.log[day], li = el("li"), bt = el("button"), p = el("span", "pair"); bt.type = "button";
+    if (v) { for (const id of v) { const x = BY.get(id), u = x && (x.src || urls.get(id)); if (u) p.append(pic({ src: u })); } } else { bt.disabled = !T || !B; li.className = "none"; } bt.dataset.day = day;
+    bt.setAttribute("aria-label", fmt(d) + (v ? ": " + v.map(i => BY.get(i) ? title(BY.get(i)) : "removed").join(" and ") : ": nothing logged. Press to log the outfit on screen"));
     bt.append(p, el("span", j ? "" : "now", j ? WD[d.getDay()] : "Today")); li.append(bt); weekEl.append(li);
   }
   const ti = curIdx(Wt), bi = curIdx(Wb);
   for (let t = 0; t < cells.length; t++) for (let b = 0; b < cells[t].length; b++) {
     const c = cells[t][b], tt = TOPS[t], bb = BOTS[b], cnt = pair[tt.id + "|" + bb.id] || 0, dd = isDirty(tt) || isDirty(bb);
-    c.className = "c" + (t === ti && b === bi ? " cur" : "") + (cnt ? " worn" : "") + (dd ? " dirty" : ""); c.title = title(tt) + " with " + title(bb) + ". " + times(cnt) + (dd ? ". In the wash" : ""); c.setAttribute("aria-label", c.title);
+    c.className = "c" + (t === ti && b === bi ? " cur" : "") + (cnt ? " worn" : "") + (dd ? " dirty" : ""); c.title = title(tt) + " with " + title(bb) + ". " + times(cnt) + (dd ? ". In the wash" : ""); c.setAttribute("aria-label", c.title); setText(c.lastChild, cnt ? String(cnt) : "");
   }
-  rowLabels.forEach((r, i) => r.classList.toggle("on", i === ti));
+  rowLabels.forEach((r, i) => r.classList.toggle("on", i === ti)); headEls.forEach((h, i) => h.classList.toggle("on", i === bi));
   for (const it of [...TOPS, ...BOTS]) { const r = partRows[it.id]; if (!r) continue; const w = isDirty(it); r.li.className = w ? "dirty" : ""; setText(r.pw, times(per[it.id]) + lastWorn(it.id)); r.w.setAttribute("aria-pressed", w); setText(r.w, w ? "In the wash" : "Needs a wash"); }
   for (const w of [Wt, Wb]) w.els.forEach((e, i) => { e.classList.toggle("dirty", isDirty(w.items[i])); });
-  $("laundry").hidden = !nd;
+  $("laundry").hidden = $("laundry2").hidden = !nd;
   if (!$("fit").hidden) renderFit();
 }
 
 /* ───────────── actions ───────────── */
 let toastT = 0;
-function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2800); }
+function toast(m, label, act) {
+  const t = $("toast"); t.textContent = m; t.classList.toggle("act", !!act);
+  if (act) { const b = el("button", null, label); b.type = "button"; b.onclick = () => { t.classList.remove("on"); act(); }; t.append(b); }
+  t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), act ? 7000 : 2800);
+}
 function setDirty(ids, on) { edit(() => { S.dirty = S.dirty.filter(c => !ids.includes(c)); if (on) S.dirty.push(...ids); }); }
 function toggleDirty(id) { if (id) setDirty([id], !S.dirty.includes(id)); }    // to the state the button offered, whatever another tab did since
 function removePiece(id) {
@@ -442,42 +454,54 @@ function removePiece(id) {
   }
   edit(() => { if (it.demo) S.hidden = cleanIds([...S.hidden, id]); else S.own = S.own.filter(x => x.id !== id); S.dirty = S.dirty.filter(c => c !== id); }); toast(title(it) + " removed");
 }
-$("hTop").onclick = () => { Wt.hold = !Wt.hold; renderAll(); }; $("hBot").onclick = () => { Wb.hold = !Wb.hold; renderAll(); };
+const hold = w => { const it = curItem(w); w.hold = w.hold || !it ? null : it.id; renderAll(); };
+$("hTop").onclick = () => hold(Wt); $("hBot").onclick = () => hold(Wb);
 $("wTop").onclick = () => { const T = curItem(Wt); if (T) toggleDirty(T.id); }; $("wBot").onclick = () => { const B = curItem(Wb); if (B) toggleDirty(B.id); };
-$("laundry").onclick = () => { const k = S.dirty.filter(c => BY.has(c)).length; edit(() => { S.dirty = []; }); toast(k + (k === 1 ? " piece" : " pieces") + " clean and back in the spin"); };
+$("laundry").onclick = $("laundry2").onclick = () => { let was; edit(() => { was = S.dirty; S.dirty = []; }); toast(many(was.filter(c => BY.has(c)).length, "piece") + " clean and back in the spin", "Undo", () => setDirty(was, true)); };
 $("bSpin").onclick = spin;
-const wear = (t, b) => { edit(() => { S.log[ymd(new Date())] = [t, b]; }); toast("Logged for today"); };
+const dayName = (day, cap) => { if (day === ymd(new Date())) return cap ? "Today" : "today"; const [y, m, d] = day.split("-").map(Number); return fmt(new Date(y, m - 1, d)); };
+const setDay = (day, v) => edit(() => { if (v) S.log[day] = v; else delete S.log[day]; });
+function logDay(day, t, b) {
+  let was; edit(() => { was = S.log[day]; S.log[day] = [t, b]; });
+  const wet = [t, b].filter(id => S.dirty.includes(id)).map(id => title(BY.get(id)));
+  toast((was && (was[0] !== t || was[1] !== b) ? "Replaced the outfit for " : "Logged for ") + dayName(day) + (wet.length ? ". Still in the wash: " + wet.join(" and ") : ""), "Undo", () => setDay(day, was));
+}
+function clearDay(day) { let was; edit(() => { was = S.log[day]; delete S.log[day]; }); if (was) toast("Cleared " + dayName(day), "Undo", () => setDay(day, was)); }
 $("bWear").onclick = () => {
-  unlock(); const T = curItem(Wt), B = curItem(Wb); if (!T || !B || spinning) return; const v = S.log[ymd(new Date())];
-  if (!(v && v[0] === T.id && v[1] === B.id)) wear(T.id, B.id);
-  openFit();
+  unlock(); const T = curItem(Wt), B = curItem(Wb); if (!T || !B || spinning) return; const day = ymd(new Date()), v = S.log[day];
+  if (v && v[0] === T.id && v[1] === B.id) clearDay(day); else logDay(day, T.id, B.id);
 };
 $("b3d").onclick = () => { unlock(); openFit(); };
 const sndShow = () => { $("snd").textContent = S.sound ? "Sound on" : "Sound off"; };
 $("snd").onclick = () => { const on = !S.sound; edit(() => { S.sound = on; }); if (S.sound) { unlock(); tick(Wt); } };
 sndShow();
-function view(name) { document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === name)); $("vCloset").hidden = name !== "closet"; $("vPairs").hidden = name !== "pairs"; }
+function view(name) { document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === name)); $("vCloset").hidden = name !== "closet"; $("vPairs").hidden = name !== "pairs"; cover(); }
+/* What lies behind an open screen or window cannot be pressed or reached with the keyboard. */
+const onOutfit = () => $("vCloset").hidden && $("vPairs").hidden && $("fit").hidden;
+function cover() { const box = !$("dlg").hidden || !$("ed").hidden; document.querySelector("header").inert = $("vCloset").inert = $("vPairs").inert = $("fit").inert = box; $("stage").inert = $("panel").inert = box || !onOutfit(); }
 document.querySelector("nav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { closeFit(); view(b.dataset.view); } });
 
 /* ───────────── adding a piece from a photo ───────────── */
 const D = { queue: [], src: null, res: null, raf: 0, added: 0, busy: false };
-const kindOf = () => document.querySelector('#dlgF input[name=kind]:checked').value, keepOf = () => document.querySelector('#dlgF input[name=cut]:checked').value === "keep";
+const kindOf = () => (document.querySelector('#dlgF input[name=kind]:checked') || {}).value, keepOf = () => document.querySelector('#dlgF input[name=cut]:checked').value === "keep";
 function nextCode(kind) { const used = new Set([...BY.values()].map(x => x.c)), pre = kind === "top" ? "TP-" : "BT-"; let n = (kind === "top" ? TOPS : BOTS).length + 1; while (used.has(pre + pad(n))) n++; return pre + pad(n); }
 function dMsg(t, warn) { const m = $("dMsg"); m.textContent = t || ""; m.classList.toggle("warn", !!warn); }
 function clearPhoto(msg) {
   D.src = D.res = null; $("drop").classList.add("empty"); $("prev").hidden = true; $("dropT").textContent = "Choose photos, or drop them here";
-  $("dAdd").disabled = true; $("dSkip").hidden = true; $("nm").value = ""; $("cd").value = ""; $("tol").value = 50; $("tolRow").hidden = false;
+  $("dlgF").classList.add("bare"); $("dAdd").disabled = true; $("dSkip").hidden = true; $("nm").value = ""; $("cd").value = ""; $("tol").value = 50; $("tolRow").hidden = false;
   document.querySelector('#dlgF input[name=cut][value=cut]').checked = true; dMsg(msg || "");
 }
-function openDlg(kind) { view("outfit"); D.queue = []; D.added = 0; clearPhoto(); if (kind) document.querySelector('#dlgF input[name=kind][value=' + kind + ']').checked = true; $("dlg").hidden = false; }
-function closeDlg() { $("dlg").hidden = true; D.queue = []; D.src = D.res = null; }
+function openDlg(kind) { view("outfit"); D.queue = []; D.added = 0; clearPhoto(); if (kind) document.querySelector('#dlgF input[name=kind][value=' + kind + ']').checked = true; if (!kindOf()) document.querySelector('#dlgF input[name=kind][value=top]').checked = true; $("dlg").hidden = false; cover(); $("file").focus({ preventScroll: true }); }
+function closeDlg() { $("dlg").hidden = true; D.queue = []; D.src = D.res = null; cover(); $("add").focus({ preventScroll: true }); }
+function leaveDlg() { if (D.busy) return; if (D.src) dMsg("Press Close to leave without adding " + (D.queue.length ? many(D.queue.length + 1, "photo") : "this photo") + ".", true); else closeDlg(); }    // a stray click or Escape does not throw photos away
 function compute(first) {
   if (!D.src) return; const keep = keepOf(); D.res = cutout(D.src, { tol: +$("tol").value, keep });
   const c = D.res.canvas, pv = $("prev"); pv.width = c.width; pv.height = c.height; pv.getContext("2d").drawImage(c, 0, 0); pv.hidden = false;
-  if (first) { const k = c.height / c.width > 1.22 ? "bot" : "top"; document.querySelector('#dlgF input[name=kind][value=' + k + ']').checked = true; $("cd").value = nextCode(k); }
+  if (first && D.res.note) document.querySelectorAll('#dlgF input[name=kind]').forEach(r => { r.checked = false; });     // the photo's shape says nothing about the piece, so ask
+  else if (first || !kindOf()) { const k = c.height / c.width > 1.22 ? "bot" : "top"; document.querySelector('#dlgF input[name=kind][value=' + k + ']').checked = true; $("cd").value = nextCode(k); }
   $("tolRow").hidden = keep || D.res.mode === "alpha";
-  dMsg(D.res.note || (D.res.mode === "alpha" ? "Already cut out, so it comes in as it is." : D.queue.length ? D.queue.length + (D.queue.length === 1 ? " more photo" : " more photos") + " waiting after this one." : ""), !!D.res.note);
-  $("drop").classList.remove("empty"); $("dropT").textContent = "Press to change the photo"; $("dAdd").disabled = false; $("dSkip").hidden = !D.queue.length;
+  dMsg(D.res.note ? D.res.note + " Choose another photo, or pick Top or Bottom to add this one as a full picture." : (D.res.mode === "alpha" ? "Already cut out, so it comes in as it is." : D.queue.length ? D.queue.length + (D.queue.length === 1 ? " more photo" : " more photos") + " waiting after this one." : ""), !!D.res.note);
+  $("drop").classList.remove("empty"); $("dropT").textContent = "Press to change the photo"; $("dAdd").disabled = !kindOf(); $("dSkip").hidden = !D.queue.length; $("dlgF").classList.remove("bare");
 }
 async function nextPhoto() {
   const f = D.queue.shift();
@@ -492,7 +516,7 @@ const drop = $("drop");
 drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); }); drop.addEventListener("dragleave", () => drop.classList.remove("over"));
 drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); if (e.dataTransfer && e.dataTransfer.files) takeFiles(e.dataTransfer.files); });
 $("tol").addEventListener("input", () => { cancelAnimationFrame(D.raf); D.raf = requestAnimationFrame(() => compute(false)); });
-$("dlgF").addEventListener("change", e => { if (e.target.name === "cut") compute(false); if (e.target.name === "kind" && /^(TP|BT)-\d+$/.test($("cd").value)) $("cd").value = nextCode(kindOf()); });
+$("dlgF").addEventListener("change", e => { if (e.target.name === "cut") compute(false); if (e.target.name === "kind") $("dAdd").disabled = !D.res; if (e.target.name === "kind" && /^(TP|BT)-\d+$/.test($("cd").value)) $("cd").value = nextCode(kindOf()); });
 $("dlgF").addEventListener("submit", async e => {
   e.preventDefault(); if (!D.res || D.busy) return; D.busy = true; $("dAdd").disabled = true;
   try {
@@ -507,8 +531,25 @@ $("dlgF").addEventListener("submit", async e => {
   D.busy = false;
 });
 $("dSkip").onclick = nextPhoto; $("dClose").onclick = closeDlg;
-$("dlg").addEventListener("pointerdown", e => { if (e.target === $("dlg")) closeDlg(); });
+$("dlg").addEventListener("pointerdown", e => { if (e.target === $("dlg")) leaveDlg(); });
 $("add").onclick = () => openDlg(); 
+
+/* ───────────── changing a piece's name or type ───────────── */
+let edId = null;
+function openEdit(id) {
+  const x = S.own.find(o => o.id === id); if (!x) return; edId = id; $("edN").value = x.n; document.querySelector("#edF input[value=" + x.k + "]").checked = true; $("edMsg").textContent = "";
+  $("ed").hidden = false; cover(); $("edN").focus();
+}
+function closeEdit() { const b = partsEl.querySelector('.ed[data-id="' + edId + '"]'); $("ed").hidden = true; edId = null; cover(); if (b) b.focus({ preventScroll: true }); }
+$("edF").addEventListener("submit", async e => {
+  e.preventDefault(); const id = edId, x = S.own.find(o => o.id === id); if (!x) { closeEdit(); return; }
+  const n = $("edN").value.trim().slice(0, 60), k = document.querySelector("#edF input[name=ek]:checked").value; let more = {};
+  if (k !== x.k) try { more = { ...measure(await loadImage(blobs.get(id)), k, x.photo ? "photo" : "cut"), k, c: nextCode(k) }; }      // a waistband sits elsewhere than a hem, so measure again
+  catch (err) { $("edMsg").textContent = "The photo could not be read, so the type stays as it was."; return; }
+  if (edId !== id) return;
+  edit(() => { const y = S.own.find(o => o.id === id); if (y) Object.assign(y, more, { n }); }); closeEdit(); toast("Saved");
+});
+$("edX").onclick = closeEdit; $("ed").addEventListener("pointerdown", e => { if (e.target === $("ed")) closeEdit(); });
 
 /* ───────────── backups ───────────── */
 const many = (n, one) => n + " " + one + (n === 1 ? "" : "s");
@@ -554,13 +595,13 @@ function imgOf(it) {
 function renderFit() {
   if (!fitNow) return; const T = BY.get(fitNow.t), B = BY.get(fitNow.b); if (!T || !B) { closeFit(); return; }
   const v = S.log[ymd(new Date())], logged = !!(v && v[0] === T.id && v[1] === B.id);
-  setText($("fNames"), title(T) + " with " + title(B).toLowerCase()); setText($("fKick"), logged ? "You're wearing this today. Drag to turn it." : "Drag to turn it.");
+  setText($("fNames"), title(T) + "\n" + title(B)); setText($("fKick"), logged ? "You're wearing this today. Drag to turn it." : "Drag to turn it.");
   const both = isDirty(T) && isDirty(B), fd = $("fDirty"); fd.disabled = both; setText(fd, both ? "Both in the wash" : "Both need a wash");
   $("fUndo").hidden = !logged; $("fWear").hidden = logged;
 }
 async function openFit() {
   const T = curItem(Wt), B = curItem(Wb); if (!T || !B) return; view("outfit"); const me = fitNow = { t: T.id, b: B.id };
-  $("fit").hidden = false; $("fitFlat").hidden = true; renderFit();
+  $("fit").hidden = false; $("fitFlat").hidden = true; renderFit(); cover(); $("fDone").focus({ preventScroll: true });
   try { fitMod = fitMod || await import("./fit.js"); fitApi = fitApi || fitMod.createFit($("fitC"), { still, OV }); } catch (e) { fitApi = null; }
   const [a, b] = await Promise.all([imgOf(T), imgOf(B)]); if (fitNow !== me) return;
   if (fitApi && a && b) { $("fitC").hidden = false; fitApi.show(T, B, a, b); }
@@ -571,18 +612,19 @@ async function openFit() {
     if (b) { const i = b.cloneNode(); i.alt = ""; i.style.width = wB * U + "px"; i.style.marginTop = -(2 * OV + (T.dy || 0) * hT) * U + "px"; box.append(i); }
   }
 }
-function closeFit() { $("fit").hidden = true; fitNow = null; if (fitApi) fitApi.stop(); }
+function closeFit() { const back = $("fit").contains(document.activeElement); $("fit").hidden = true; fitNow = null; if (fitApi) fitApi.stop(); cover(); if (back) $("b3d").focus({ preventScroll: true }); }
 $("fDone").onclick = closeFit;
-$("fWear").onclick = () => { if (fitNow) wear(fitNow.t, fitNow.b); };
-$("fUndo").onclick = () => { edit(() => { delete S.log[ymd(new Date())]; }); toast("Removed from today"); };
+$("fWear").onclick = () => { if (fitNow) logDay(ymd(new Date()), fitNow.t, fitNow.b); };
+$("fUndo").onclick = () => clearDay(ymd(new Date()));
 $("fDirty").onclick = () => { if (!fitNow) return; setDirty([fitNow.t, fitNow.b], true); toast("Both moved to the wash"); };
 
 /* ───────────── start ───────────── */
-rebuild();
+function openToday() { const v = S.log[ymd(new Date())]; if (v) [Wt, Wb].forEach((w, j) => { const i = w.items.findIndex(x => x.id === v[j]); if (i >= 0) w.tgt = w.pos = w.last = i; }); }
+rebuild(); openToday(); renderAll();
 if (!still) { Wt.pos -= 2.4; Wb.pos -= 2.4; }
 kick();
 new ResizeObserver(() => { layout(); if (fitApi && !$("fit").hidden) fitApi.resize(); }).observe(stage);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
 let dayKey = ymd(new Date());
 setInterval(() => { const k = ymd(new Date()); if (k !== dayKey) { dayKey = k; renderAll(); } }, 60000);
-loadOwn().then(() => { if (S.own.some(x => urls.has(x.id))) rebuild(); storeNote(); initCloud(); });
+loadOwn().then(() => { if (S.own.some(x => urls.has(x.id))) { rebuild(); if (!handled) { openToday(); changed(); } } storeNote(); initCloud(); });
