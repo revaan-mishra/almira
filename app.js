@@ -1,4 +1,5 @@
-import { loadImage, cutout, measure, toBlob, split, join } from "./cut.js";
+import { loadImage, cutout, measure, toBlob, readURL, split, join } from "./cut.js";
+import { blank, cleanIds, cleanLog, cleanOwn, keeper, merge, packBackup, readBackup } from "./data.js";
 import { pickOutfit } from "./pick.js";
 
 /* ───────────── the pieces this closet came with ─────────────
@@ -40,35 +41,20 @@ const pad = (v, k = 2) => String(v).padStart(k, "0");
 const ymd = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
 const addDays = (d, k) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + k);
 const fmt = d => WD[d.getDay()] + " " + d.getDate() + " " + MO[d.getMonth()];
-const ISO = /^\d{4}-\d\d-\d\d$/, HEX = /^#[0-9a-f]{6}$/i, UID = /^u-[a-z0-9]{4,12}$/;
+const ISO = /^\d{4}-\d\d-\d\d$/;
 
 /* ───────────── state: this browser first; a signed-in viewer who may write also gets a private copy that follows them ───────────── */
 // Keep these storage names: renaming them would hide clothes and logs already saved.
 const KEY = "hunting-tooth-v2", OLD = "hunting-tooth-v1";
-let S = { v: 2, log: {}, dirty: [], hidden: [], own: [], sound: true };
-const num = (v, a, b, d) => typeof v === "number" && isFinite(v) ? Math.min(b, Math.max(a, v)) : d;
-const str = (v, n) => typeof v === "string" ? v.slice(0, n) : "";
-function cleanOwn(a) {
-  const out = [], seen = new Set(); if (!Array.isArray(a)) return out;
-  for (const x of a.slice(0, 200)) {
-    if (!x || typeof x !== "object" || !UID.test(x.id) || seen.has(x.id) || (x.k !== "top" && x.k !== "bot")) continue; seen.add(x.id);
-    out.push({ id: x.id, k: x.k, c: str(x.c, 8) || "??", n: str(x.n, 60), w: num(x.w, 8, 4000, 600), h: num(x.h, 8, 4000, 600), bw: num(x.bw, .2, 1, .7), ww: num(x.ww, .2, 1, .7), ax: num(x.ax, 0, 1, .5), dy: num(x.dy, 0, .3, 0), tone: HEX.test(x.tone) ? x.tone : "#777777", L: num(x.L, 0, 100, 40), C: num(x.C, 0, 150, 5), earth: !!x.earth, photo: !!x.photo });
-  }
-  return out;
-}
-const cleanIds = a => Array.isArray(a) ? [...new Set(a.filter(c => typeof c === "string" && c.length <= 16))].slice(0, 400) : [];
-const cleanLog = o => { const r = {}; if (o && typeof o === "object") for (const k of Object.keys(o).sort().slice(-400)) { const v = o[k]; if (ISO.test(k) && Array.isArray(v) && v.length === 2 && v.every(s => typeof s === "string" && s.length <= 16)) r[k] = [v[0], v[1]]; } return r; };
-const localSave = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
-try {
-  const r = JSON.parse(localStorage.getItem(KEY) || "null");
-  if (r && r.v === 2) { S.log = cleanLog(r.log); S.dirty = cleanIds(r.dirty); S.hidden = cleanIds(r.hidden).filter(c => DEMO_ID.has(c)); S.own = cleanOwn(r.own); S.sound = r.sound !== false; }
-  else {
-    const o = JSON.parse(localStorage.getItem(OLD) || "null");       // the first version logged a day number on a fixed 84-day cycle: turn each into the pair it stood for
-    if (o && typeof o === "object") {
-      const bots = [...B0, null];
-      if (o.log && typeof o.log === "object") for (const k of Object.keys(o.log)) { const n = o.log[k]; if (ISO.test(k) && Number.isInteger(n) && n >= 0 && n < 84 && bots[n % 7]) S.log[k] = [T0[n % 12].c, bots[n % 7].c]; }
-      S.dirty = cleanIds(o.wash).filter(c => DEMO_ID.has(c)); S.sound = o.sound !== false; localSave();
-    }
+const S = blank();
+let box = null; try { box = localStorage; } catch (e) { }                    // a browser may refuse storage altogether; box.getItem then fails inside keeper, which copes
+const keep = keeper(box, KEY, S), localSave = () => keep.put();
+if (!keep.pull()) try {
+  const o = JSON.parse(localStorage.getItem(KEY) ? "null" : localStorage.getItem(OLD) || "null");       // the first version logged a day number on a fixed 84-day cycle: turn each into the pair it stood for
+  if (o && typeof o === "object") {
+    const bots = [...B0, null];
+    if (o.log && typeof o.log === "object") for (const k of Object.keys(o.log)) { const n = o.log[k]; if (ISO.test(k) && Number.isInteger(n) && n >= 0 && n < 84 && bots[n % 7]) S.log[k] = [T0[n % 12].c, bots[n % 7].c]; }
+    S.dirty = cleanIds(o.wash).filter(c => DEMO_ID.has(c)); S.sound = o.sound !== false; localSave();
   }
 } catch (e) { }
 
@@ -82,8 +68,10 @@ const idb = (() => {
 })();
 const urls = new Map(), blobs = new Map(), synced = new Set();
 let keeps = true;                                           // false when the browser refuses to store photos
-async function loadOwn() {
-  await Promise.all(S.own.map(async x => { try { const r = await idb.get(x.id); if (r && r.blob) { blobs.set(x.id, r.blob); urls.set(x.id, URL.createObjectURL(r.blob)); if (r.synced) synced.add(x.id); } } catch (e) { keeps = false; } }));
+async function loadOwn() {                                  // true when a photo turned up that was not loaded before
+  let more = false;
+  await Promise.all(S.own.filter(x => !urls.has(x.id)).map(async x => { try { const r = await idb.get(x.id); if (r && r.blob && !urls.has(x.id)) { more = true; blobs.set(x.id, r.blob); urls.set(x.id, URL.createObjectURL(r.blob)); if (r.synced) synced.add(x.id); } } catch (e) { keeps = false; } }));
+  return more;
 }
 
 let cloud = null, cloudReady = false, writing = false, again = false, edited = false;
@@ -93,7 +81,14 @@ async function push() {
   try { await cloud.set(payload()); } catch (e) { if (e && e.code === "invalid_argument") { cloud = null; storeNote(); } }
   writing = false; if (again) { again = false; push(); }
 }
-function save() { edited = true; localSave(); push(); }
+function save() { edited = true; const ok = localSave(); push(); return ok; }
+/* Every change goes through edit(): take in what other tabs saved, make the change, save, redraw. Returns false when the browser would not store it. */
+const pieces = () => JSON.stringify([S.own, S.hidden]);
+function show(was, focus) { sndShow(); if (pieces() === was) { renderAll(); return; } rebuild(focus); loadOwn().then(more => { if (more) rebuild(focus); }); }
+function edit(change, focus) { const was = pieces(); keep.pull(); change(); const ok = save(); show(was, focus); return ok; }
+function catchUp() { const was = pieces(); if (keep.pull()) show(was); }
+addEventListener("storage", e => { if (e.key === KEY) catchUp(); }); addEventListener("focus", catchUp); addEventListener("pageshow", catchUp);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) catchUp(); });
 async function sendPhoto(id) {
   const meta = S.own.find(x => x.id === id), blob = blobs.get(id); if (!cloud || !cloudReady || !meta || !blob || synced.has(id)) return;
   try { const rec = await split(await loadImage(blob, 720), meta.tone); await cloud.collection("img").doc(id).set(rec); synced.add(id); idb.put(id, { blob, synced: true }).catch(() => { }); } catch (e) { }
@@ -379,8 +374,8 @@ function buildParts() {
   sec("Tops", TOPS, "top"); sec("Bottoms", BOTS, "bot");
   const sm = $("samples"); sm.textContent = "";
   const shown = DEMO.filter(x => !S.hidden.includes(x.id)).length, link = (t, fn) => { const b = el("button", "lnk", t); b.type = "button"; b.onclick = fn; return b; };
-  if (shown) sm.append("These sample clothes came with the app. You can ", link("clear all " + shown + " samples", () => { S.hidden = DEMO.map(x => x.id); S.dirty = S.dirty.filter(c => !DEMO_ID.has(c)); save(); rebuild(); toast("Cleared. Add your own from a photo."); }), ".");
-  if (S.hidden.length) { if (shown) sm.append(" "); sm.append(link("Bring back the " + S.hidden.length + " removed", () => { S.hidden = []; save(); rebuild(); }), "."); }
+  if (shown) sm.append("These sample clothes came with the app. You can ", link("clear all " + shown + " samples", () => { edit(() => { S.hidden = DEMO.map(x => x.id); S.dirty = S.dirty.filter(c => !DEMO_ID.has(c)); }); toast("Cleared. Add your own from a photo."); }), ".");
+  if (S.hidden.length) { if (shown) sm.append(" "); sm.append(link("Bring back the " + S.hidden.length + " removed", () => edit(() => { S.hidden = []; })), "."); }
   storeNote();
 }
 let askT = 0;
@@ -437,28 +432,29 @@ function renderAll() {
 /* ───────────── actions ───────────── */
 let toastT = 0;
 function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2800); }
-function toggleDirty(id) { if (!id) return; const i = S.dirty.indexOf(id); if (i < 0) S.dirty.push(id); else S.dirty.splice(i, 1); save(); renderAll(); }
+function setDirty(ids, on) { edit(() => { S.dirty = S.dirty.filter(c => !ids.includes(c)); if (on) S.dirty.push(...ids); }); }
+function toggleDirty(id) { if (id) setDirty([id], !S.dirty.includes(id)); }    // to the state the button offered, whatever another tab did since
 function removePiece(id) {
   const it = BY.get(id); if (!it) return;
-  if (it.demo) S.hidden.push(id);
-  else {
-    S.own = S.own.filter(x => x.id !== id); idb.del(id).catch(() => { }); const u = urls.get(id); if (u) URL.revokeObjectURL(u); urls.delete(id); blobs.delete(id);
+  if (!it.demo) {
+    idb.del(id).catch(() => { }); const u = urls.get(id); if (u) URL.revokeObjectURL(u); urls.delete(id); blobs.delete(id);
     if (cloud && synced.has(id)) cloud.collection("img").doc(id).delete().catch(() => { }); synced.delete(id);
   }
-  S.dirty = S.dirty.filter(c => c !== id); save(); rebuild(); toast(title(it) + " removed");
+  edit(() => { if (it.demo) S.hidden = cleanIds([...S.hidden, id]); else S.own = S.own.filter(x => x.id !== id); S.dirty = S.dirty.filter(c => c !== id); }); toast(title(it) + " removed");
 }
 $("hTop").onclick = () => { Wt.hold = !Wt.hold; renderAll(); }; $("hBot").onclick = () => { Wb.hold = !Wb.hold; renderAll(); };
 $("wTop").onclick = () => { const T = curItem(Wt); if (T) toggleDirty(T.id); }; $("wBot").onclick = () => { const B = curItem(Wb); if (B) toggleDirty(B.id); };
-$("laundry").onclick = () => { const k = S.dirty.filter(c => BY.has(c)).length; S.dirty = []; save(); renderAll(); toast(k + (k === 1 ? " piece" : " pieces") + " clean and back in the spin"); };
+$("laundry").onclick = () => { const k = S.dirty.filter(c => BY.has(c)).length; edit(() => { S.dirty = []; }); toast(k + (k === 1 ? " piece" : " pieces") + " clean and back in the spin"); };
 $("bSpin").onclick = spin;
+const wear = (t, b) => { edit(() => { S.log[ymd(new Date())] = [t, b]; }); toast("Logged for today"); };
 $("bWear").onclick = () => {
-  unlock(); const T = curItem(Wt), B = curItem(Wb); if (!T || !B || spinning) return; const key = ymd(new Date()), v = S.log[key];
-  if (!(v && v[0] === T.id && v[1] === B.id)) { S.log[key] = [T.id, B.id]; save(); renderAll(); toast("Logged for today"); }
+  unlock(); const T = curItem(Wt), B = curItem(Wb); if (!T || !B || spinning) return; const v = S.log[ymd(new Date())];
+  if (!(v && v[0] === T.id && v[1] === B.id)) wear(T.id, B.id);
   openFit();
 };
 $("b3d").onclick = () => { unlock(); openFit(); };
 const sndShow = () => { $("snd").textContent = S.sound ? "Sound on" : "Sound off"; };
-$("snd").onclick = () => { S.sound = !S.sound; localSave(); sndShow(); if (S.sound) { unlock(); tick(Wt); } };
+$("snd").onclick = () => { const on = !S.sound; edit(() => { S.sound = on; }); if (S.sound) { unlock(); tick(Wt); } };
 sndShow();
 function view(name) { document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === name)); $("vCloset").hidden = name !== "closet"; $("vPairs").hidden = name !== "pairs"; }
 document.querySelector("nav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { closeFit(); view(b.dataset.view); } });
@@ -503,9 +499,9 @@ $("dlgF").addEventListener("submit", async e => {
     const kind = kindOf(), m = measure(D.res.canvas, kind, D.res.mode), id = "u-" + (Math.random().toString(36) + "00000000").slice(2, 10);
     const code = $("cd").value.toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 8) || nextCode(kind), name = $("nm").value.trim().slice(0, 60);
     const blob = await toBlob(D.res.canvas);
-    blobs.set(id, blob); urls.set(id, URL.createObjectURL(blob)); S.own.push({ id, k: kind, c: code, n: name, ...m });
+    blobs.set(id, blob); urls.set(id, URL.createObjectURL(blob));
     try { await idb.put(id, { blob, synced: false }); } catch (err) { keeps = false; }
-    save(); rebuild(id); D.added++; sendPhoto(id); toast((name || "New piece") + " added");
+    edit(() => S.own.push({ id, k: kind, c: code, n: name, ...m }), id); D.added++; sendPhoto(id); toast((name || "New piece") + " added");
     await nextPhoto();
   } catch (err) { dMsg("That piece could not be saved. Try a smaller photo.", true); $("dAdd").disabled = false; }
   D.busy = false;
@@ -513,6 +509,40 @@ $("dlgF").addEventListener("submit", async e => {
 $("dSkip").onclick = nextPhoto; $("dClose").onclick = closeDlg;
 $("dlg").addEventListener("pointerdown", e => { if (e.target === $("dlg")) closeDlg(); });
 $("add").onclick = () => openDlg(); 
+
+/* ───────────── backups ───────────── */
+const many = (n, one) => n + " " + one + (n === 1 ? "" : "s");
+let filing = false;
+async function backup() {
+  if (filing) return; filing = true;
+  try {
+    catchUp(); await loadOwn(); const photos = {}; for (const x of S.own) if (blobs.has(x.id)) photos[x.id] = await readURL(blobs.get(x.id));
+    const lost = S.own.filter(x => !photos[x.id]).length, a = el("a"), u = URL.createObjectURL(new Blob([packBackup(S, photos, new Date().toISOString())], { type: "application/json" }));
+    a.href = u; a.download = "almira-backup-" + ymd(new Date()) + ".json"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+    toast(lost ? "Backup made, but " + many(lost, "photo") + " could not be read" : "Backup made. Look in your downloads.");
+  } catch (e) { toast("The backup could not be made"); }
+  filing = false;
+}
+async function restore(file) {
+  if (filing) return; filing = true; const put = [];
+  const undo = () => put.forEach(id => { idb.del(id).catch(() => { }); URL.revokeObjectURL(urls.get(id)); urls.delete(id); blobs.delete(id); });
+  try {
+    const r = readBackup(await file.text()); if (r.error) { toast(r.error); filing = false; return; }
+    catchUp(); await loadOwn(); const have = new Set(S.own.map(x => x.id));
+    for (const x of r.state.own) if (!have.has(x.id) || !urls.has(x.id)) {   // photos first, so the closet never lists a piece it cannot show
+      const blob = await (await fetch(r.photos[x.id])).blob(); await idb.put(x.id, { blob, synced: false }); put.push(x.id); blobs.set(x.id, blob); urls.set(x.id, URL.createObjectURL(blob));
+    }
+    let was = null, days = 0;
+    const ok = edit(() => { was = { ...S }; const next = merge(S, r.state); days = Object.keys(next.log).length - Object.keys(S.log).length; Object.assign(S, next, { hidden: next.hidden.filter(c => DEMO_ID.has(c)) }); });
+    if (!ok) { edit(() => Object.assign(S, was)); throw new Error("full"); }
+    if (put.length) rebuild();
+    const got = [put.length && many(put.length, "piece"), days && many(days, "logged day")].filter(Boolean).join(" and ");
+    toast((got ? "Restored " + got : "Your closet already has everything in that backup") + (r.lost ? ". " + many(r.lost, "piece") + " had no photo in the file" : ""));
+  } catch (e) { undo(); rebuild(); toast("That could not be restored, so nothing was changed. The browser may be out of room."); }
+  filing = false;
+}
+$("bBackup").onclick = backup; $("bRestore").onclick = () => $("fRestore").click();
+$("fRestore").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (f) restore(f); });
 
 /* ───────────── the fit, standing up ───────────── */
 let fitMod = null, fitApi = null, fitNow = null;
@@ -543,9 +573,9 @@ async function openFit() {
 }
 function closeFit() { $("fit").hidden = true; fitNow = null; if (fitApi) fitApi.stop(); }
 $("fDone").onclick = closeFit;
-$("fWear").onclick = () => { if (!fitNow) return; S.log[ymd(new Date())] = [fitNow.t, fitNow.b]; save(); renderAll(); toast("Logged for today"); };
-$("fUndo").onclick = () => { delete S.log[ymd(new Date())]; save(); renderAll(); toast("Removed from today"); };
-$("fDirty").onclick = () => { if (!fitNow) return; for (const id of [fitNow.t, fitNow.b]) if (!S.dirty.includes(id)) S.dirty.push(id); save(); renderAll(); toast("Both moved to the wash"); };
+$("fWear").onclick = () => { if (fitNow) wear(fitNow.t, fitNow.b); };
+$("fUndo").onclick = () => { edit(() => { delete S.log[ymd(new Date())]; }); toast("Removed from today"); };
+$("fDirty").onclick = () => { if (!fitNow) return; setDirty([fitNow.t, fitNow.b], true); toast("Both moved to the wash"); };
 
 /* ───────────── start ───────────── */
 rebuild();

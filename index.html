@@ -70,7 +70,7 @@ nav button:hover{color:var(--ink)}
 #week img{height:29px;width:auto;max-width:100%;filter:saturate(.58);display:block}
 #week img+img{height:31px;margin-top:-4px}
 #week .now{color:var(--ink);font-weight:600}
-#toast{position:absolute;left:50%;top:14px;transform:translate(-50%,-8px);background:var(--ink);color:#f1f3f2;padding:11px 18px;border-radius:5px;white-space:nowrap;opacity:0;transition:.25s var(--ease);pointer-events:none;z-index:95}
+#toast{position:absolute;left:50%;top:14px;transform:translate(-50%,-8px);background:var(--ink);color:#f1f3f2;padding:11px 18px;border-radius:5px;width:max-content;max-width:calc(100% - 28px);text-align:center;opacity:0;transition:.25s var(--ease);pointer-events:none;z-index:95}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 .view{position:absolute;inset:0;z-index:60;background:var(--paper);overflow:auto;padding:26px 32px 60px}
 .vhead{display:flex;align-items:baseline;justify-content:space-between;gap:20px;margin-bottom:26px}
@@ -168,7 +168,7 @@ nav button:hover{color:var(--ink)}
 <div id="ctl"><button id="bSpin" type="button"><canvas id="roller" aria-hidden="true"></canvas><b>Spin</b></button>
 <div class="go"><button id="bWear" type="button" aria-pressed="false">Wear this today</button><button id="b3d" type="button">See it in 3D</button></div></div>
 <div id="weekWrap"><ol id="week" aria-label="Last seven days"></ol></div></aside>
-<section id="vCloset" class="view" hidden><div class="vhead"><h2>Closet</h2><p id="cStat"></p></div><ul id="parts"></ul><p class="note" id="samples"></p><p class="note" id="store" style="margin-top:8px"></p></section>
+<section id="vCloset" class="view" hidden><div class="vhead"><h2>Closet</h2><p id="cStat"></p></div><ul id="parts"></ul><p class="note" id="samples"></p><p class="note" id="store" style="margin-top:8px"></p><p class="note" style="margin-top:8px">A backup is one file with your clothes, photos and log. Restoring adds what is missing and keeps what is here.</p><div class="acts" style="margin-top:6px"><button id="bBackup" type="button">Save a backup</button><button id="bRestore" type="button">Restore a backup</button><input id="fRestore" type="file" accept=".json,application/json" hidden></div></section>
 <section id="vPairs" class="view" hidden><div class="vhead"><h2>Pairs</h2><p id="mStat"></p></div><div id="map"></div></section>
 <section id="fit" hidden aria-label="The outfit in 3D"><canvas id="fitC"></canvas><div id="fitFlat" hidden></div><div class="fhead"><div id="fNames"></div><div id="fKick"></div></div>
 <div class="fbar"><button id="fDirty" type="button">Both need a wash</button><button id="fUndo" type="button">Not wearing this</button><button id="fWear" type="button" class="pri">Wear this today</button><button id="fDone" type="button" class="pri">Done</button></div></section>
