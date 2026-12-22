@@ -42,6 +42,7 @@ const fmt = d => WD[d.getDay()] + " " + d.getDate() + " " + MO[d.getMonth()];
 const ISO = /^\d{4}-\d\d-\d\d$/, HEX = /^#[0-9a-f]{6}$/i, UID = /^u-[a-z0-9]{4,12}$/;
 
 /* ───────────── state: this browser first; a signed-in viewer who may write also gets a private copy that follows them ───────────── */
+// Keep these storage names: renaming them would hide clothes and logs already saved.
 const KEY = "hunting-tooth-v2", OLD = "hunting-tooth-v1";
 let S = { v: 2, log: {}, dirty: [], hidden: [], own: [], sound: true };
 const num = (v, a, b, d) => typeof v === "number" && isFinite(v) ? Math.min(b, Math.max(a, v)) : d;
@@ -180,24 +181,22 @@ function gearPath(R, N, phase) {
   return d + "Z";
 }
 function spokes(R, N, r0, r1, phase) { let s = ""; for (let k = 0; k < N; k++) { const a = phase + (k + .5) * 2 * Math.PI / N, c = Math.cos(a), q = Math.sin(a); s += '<line x1="' + (r0 * c).toFixed(1) + '" y1="' + (r0 * q).toFixed(1) + '" x2="' + (r1 * c).toFixed(1) + '" y2="' + (r1 * q).toFixed(1) + '"/>'; } return s; }
-const WIDE = 1280;
+const WIDE = 1024, SIDE = 392;
 function layout() {
   const r = stage.getBoundingClientRect(); G.W = r.width; G.H = r.height; if (!G.W) return;
-  const wide = G.W >= WIDE, plate = $("plate").getBoundingClientRect();
-  const y0 = wide ? 18 : 64, y1 = Math.max(y0 + 200, plate.top - r.top - 10);
-  const pW = wide ? Math.min(460, Math.max(250, G.W * .27)) : Math.min(330, G.W * .6);
+  const wide = G.W >= WIDE, plate = $("panel").getBoundingClientRect();
+  const y0 = wide ? 72 : 62, y1 = wide ? G.H - 26 : Math.max(y0 + 200, plate.top - r.top - 12);
+  const pW = wide ? Math.min(520, Math.max(240, (G.W - SIDE) * .43)) : Math.min(360, G.W * .74);
   G.p = Math.min(pW, (y1 - y0) / (TOPMAX + BOTMAX - 2 * OV - .12));
   const used = (TOPMAX + BOTMAX - 2 * OV - .12) * G.p;
-  G.cx = G.W / 2; G.cy = y0 + (y1 - y0 - used) / 2 + (TOPMAX - OV) * G.p;
+  G.cx = wide ? (G.W - SIDE) / 2 + 8 : G.W / 2; G.cy = y0 + (y1 - y0 - used) / 2 + (TOPMAX - OV) * G.p;
   const n1 = nv(Wt), n2 = nv(Wb); G.R1 = n1 * G.p / (2 * Math.PI); G.R2 = n2 * G.p / (2 * Math.PI);
   const size = (e, w, h, ox, oy) => { e._w = w; e._h = h; e.style.width = w + "px"; e.style.height = h + "px"; e.style.transformOrigin = ox + "px " + oy + "px"; };
   TOPS.forEach((it, i) => { const w = .5 * G.p / it.bw, h = w * it.h / it.w; size(Wt.els[i], w, h, it.ax * w, h); });
   BOTS.forEach((it, i) => { const w = .4 * G.p / it.ww, h = w * it.h / it.w; size(Wb.els[i], w, h, it.ax * w, 0); });
   if (Wt.ph) size(Wt.ph, .46 * G.p, .276 * G.p, .23 * G.p, .276 * G.p); if (Wb.ph) size(Wb.ph, .46 * G.p, .276 * G.p, .23 * G.p, 0);
-  const m1 = 2 * G.R1 / (n1 * 5), m2 = 2 * G.R2 / (n2 * 5);
-  gT.innerHTML = '<path class="body" d="' + gearPath(G.R1, n1 * 5, Math.PI / 2) + '"/><circle class="pitch" r="' + G.R1.toFixed(1) + '"/><circle r="' + (G.R1 - m1 * 2.6).toFixed(1) + '"/>' + spokes(G.R1, n1, G.R1 - m1 * 2.6, G.R1 - m1 * 2.6 - G.p * 1.25, Math.PI / 2);
-  gB.innerHTML = '<path class="body" d="' + gearPath(G.R2, n2 * 5, -Math.PI / 2 + Math.PI / (n2 * 5)) + '"/><circle class="pitch" r="' + G.R2.toFixed(1) + '"/><circle r="' + (G.R2 - m2 * 2.6).toFixed(1) + '"/><circle r="' + (G.p * .2).toFixed(1) + '"/><circle r="' + (G.p * .05).toFixed(1) + '"/>' + spokes(G.R2, n2, G.R2 - m2 * 2.6, G.p * .2, -Math.PI / 2);
-  const pl = $("ptL"), pr = $("ptR"); pl.style.left = (G.cx - .44 * G.p) + "px"; pr.style.left = (G.cx + .44 * G.p) + "px"; pl.style.top = pr.style.top = G.cy + "px";
+  gT.innerHTML = '<path class="body" d="' + gearPath(G.R1, n1 * 5, Math.PI / 2) + '"/>';
+  gB.innerHTML = '<path class="body" d="' + gearPath(G.R2, n2 * 5, -Math.PI / 2 + Math.PI / (n2 * 5)) + '"/>';
   draw();
 }
 function place(w, R, up) {
@@ -210,7 +209,7 @@ function place(w, R, up) {
     const th = d * 2 * Math.PI / N, it = w.items[i];
     const x = G.cx + R * Math.sin(th), lift = R * (1 - Math.cos(th));
     const s = 1 - .24 * Math.min(ad, 1) - .08 * Math.min(Math.max(ad - 1, 0), 1);
-    let o = ad < 1 ? 1 - .5 * ad : Math.max(0, .5 * (1.9 - ad) / .9);
+    let o = ad < 1 ? 1 - .58 * ad : Math.max(0, .42 * (1.7 - ad) / .7);
     if (w.n < 5) o *= Math.max(0, Math.min(1, (w.n / 2 - ad) / .4));       // a piece leaving one side of a small wheel fades before it returns on the other
     const tx = x - it.ax * e._w, ty = up ? G.cy - G.sep - lift + OV * G.p - e._h * (1 - (it.dy || 0)) : G.cy + G.sep + lift - OV * G.p;
     e.style.transform = "translate(" + tx.toFixed(2) + "px," + ty.toFixed(2) + "px) rotate(" + ((up ? -.5 : .4) * th).toFixed(4) + "rad) scale(" + s.toFixed(4) + ")";
@@ -218,7 +217,21 @@ function place(w, R, up) {
     e.style.setProperty("--f", Math.min(1, ad * 3).toFixed(2));
   }
 }
+const rc = $("roller"), rx = rc.getContext("2d");
+function drawRoller() {
+  const d = Math.min(2, devicePixelRatio || 1), W = rc.clientWidth, H = rc.clientHeight; if (!W) return;
+  if (rc.width !== Math.round(W * d)) { rc.width = Math.round(W * d); rc.height = Math.round(H * d); }
+  rx.setTransform(d, 0, 0, d, 0, 0); rx.clearRect(0, 0, W, H);
+  const N = 64, a0 = (Wt.pos + Wb.pos) * .42, y = 14, h = H - 28, x0 = 6, w = W - 24, R = w / 2, cx = x0 + R, step = 2 * Math.PI / N;
+  rx.save(); rx.beginPath(); rx.roundRect(x0, y, w, h, 3); rx.clip();
+  const g = rx.createLinearGradient(x0, 0, x0 + w, 0); [[0, "#5d5e10"], [.14, "#a9aa20"], [.42, "#e9ea4a"], [.6, "#dfe02e"], [.88, "#9fa01d"], [1, "#54550e"]].forEach(c => g.addColorStop(c[0], c[1]));
+  rx.fillStyle = g; rx.fillRect(x0, y, w, h);
+  for (let k = 0; k < N; k++) { const t = mod(a0 + k * step, 2 * Math.PI) - Math.PI; if (Math.abs(t) > Math.PI / 2) continue; const x = cx + R * Math.sin(t), c = Math.cos(t); rx.fillStyle = "rgba(40,41,4,.62)"; rx.fillRect(x, y, Math.max(.6, 3.4 * c), h); rx.fillStyle = "rgba(255,255,220,.55)"; rx.fillRect(x + Math.max(.6, 3.4 * c), y, Math.max(.3, 1.1 * c), h); }
+  const v = rx.createLinearGradient(0, y, 0, y + 9); v.addColorStop(0, "rgba(28,30,4,.42)"); v.addColorStop(1, "rgba(28,30,4,0)"); rx.fillStyle = v; rx.fillRect(x0, y, w, 9);
+  rx.restore();
+}
 function draw() {
+  drawRoller();
   place(Wt, G.R1, true); place(Wb, G.R2, false);
   gT.setAttribute("transform", "translate(" + G.cx.toFixed(1) + " " + (G.cy - G.sep - G.R1).toFixed(1) + ") rotate(" + (Wt.pos * 360 / nv(Wt)).toFixed(3) + ")");
   gB.setAttribute("transform", "translate(" + G.cx.toFixed(1) + " " + (G.cy + G.sep + G.R2).toFixed(1) + ") rotate(" + (-Wb.pos * 360 / nv(Wb)).toFixed(3) + ")");
@@ -227,7 +240,7 @@ function draw() {
 /* ───────────── motion: a spring per wheel, a run-down when spun, a click per tooth ───────────── */
 const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
 let running = false, lastTs = 0, AC = null, lastTick = 0, handled = false;
-function unlock() { handled = true; $("hint").classList.add("off"); if (AC || !S.sound) return; try { AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch (e) { AC = null; } }
+function unlock() { handled = true; if (AC || !S.sound) return; try { AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch (e) { AC = null; } }
 function tick(w, land) {
   if (!AC || !S.sound || AC.state !== "running") return; const t = AC.currentTime, hi = w === Wt;
   if (!land) { if (t - lastTick < .026) return; lastTick = t; }
@@ -272,13 +285,13 @@ function spin() {
     let pool = []; for (let i = 0; i < w.n; i++) if (i !== cur && !isDirty(w.items[i])) pool.push(i);
     if (!pool.length) {
       if (!isDirty(w.items[cur]) || w.n < 2) { notes.push(w.n < 2 ? "Only one " + name + " in the closet" : "Only one clean " + name); continue; }
-      for (let i = 0; i < w.n; i++) if (i !== cur) pool.push(i); notes.push("Every " + name + " is dirty");
+      for (let i = 0; i < w.n; i++) if (i !== cur) pool.push(i); notes.push("Every " + name + " is in the wash");
     }
     let k = mod(pool[Math.floor(Math.random() * pool.length)] - cur, w.n); const least = w === Wt ? 13 : 17; while (k < least) k += w.n;
     w.tgt += k; moved = true;
     if (still) { w.pos = w.tgt; w.last = Math.round(w.pos); } else w.spin = { from: w.pos, to: w.tgt, t0: now, dur: (w === Wt ? 1500 : 2150) + Math.min(700, k * 9) };
   }
-  if (notes.length) toast(notes.join(" · "));
+  if (notes.length) toast(notes.join(". "));
   if (!moved) return;
   if (still) { renderAll(); draw(); return; }
   spinning = true; G.sepT = Math.max(5, G.p * .022); renderAll(); kick();
@@ -316,7 +329,7 @@ stage.addEventListener("wheel", e => {
 }, { passive: false });
 addEventListener("keydown", e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key;
-  if (k === "Escape") { if (!$("dlg").hidden) closeDlg(); else if (!$("fit").hidden) closeFit(); else sheet(""); return; }
+  if (k === "Escape") { if (!$("dlg").hidden) closeDlg(); else if (!$("fit").hidden) closeFit(); else view("outfit"); return; }
   if (!$("dlg").hidden || !$("fit").hidden) return;
   const tag = e.target && e.target.tagName;
   if (k === "ArrowRight" || k === "ArrowLeft") { unlock(); turn(e.shiftKey ? Wb : Wt, k === "ArrowRight" ? 1 : -1); e.preventDefault(); }
@@ -335,44 +348,41 @@ function read(T, B) {
 }
 const counts = () => { const per = {}, pair = {}; for (const k in S.log) { const [t, b] = S.log[k]; per[t] = (per[t] || 0) + 1; per[b] = (per[b] || 0) + 1; pair[t + "|" + b] = (pair[t + "|" + b] || 0) + 1; } return { per, pair }; };
 const codeOf = id => { const x = BY.get(id); return x ? x.c : "gone"; };
+const title = it => it.n || (it.k === "top" ? "Untitled top" : "Untitled bottom");
+const times = n => n ? n === 1 ? "Worn once" : n === 2 ? "Worn twice" : "Worn " + n + " times" : "Not worn yet";
+const lastWorn = id => { const k = Object.keys(S.log).filter(k => S.log[k].includes(id)).sort().pop(); if (!k) return ""; const [y, m, d] = k.split("-").map(Number); return k === ymd(new Date()) ? ", today" : ", last on " + d + " " + MO[m - 1]; };
 const full = it => it.n ? it.n + (it.m ? " · " + it.m : "") : (it.k === "top" ? "Top" : "Bottom");
 
 /* ───────────── panels ───────────── */
 const mapEl = $("map"); let cells = [], rowLabels = [], headEls = [];
+const pic = it => { const im = new Image(); im.alt = ""; im.loading = "lazy"; im.src = it.src; return im; };
 function buildMap() {
-  mapEl.textContent = ""; cells = []; rowLabels = []; headEls = [];
-  const NT = TOPS.length, NB = BOTS.length;
-  mapEl.classList.toggle("dense", NB > 7); mapEl.classList.toggle("tall", NT > 16);
-  if (!NT || !NB) { mapEl.style.gridTemplateColumns = "1fr"; mapEl.append(el("p", "legend", "Add at least one top and one bottom and the map fills in.")); return; }
-  mapEl.style.gridTemplateColumns = "44px repeat(" + NB + ",minmax(" + (NB > 7 ? 14 : 20) + "px,1fr))";
-  mapEl.append(el("span"));
-  BOTS.forEach(b => { const h = el("span", "h"); h.append(el("b", null, b.c), el("i")); h.style.setProperty("--b", b.tone); h.title = b.c + " · " + full(b); mapEl.append(h); headEls.push(h); });
-  TOPS.forEach((t, ti) => {
-    const r = el("span", "r", t.c); r.title = t.c + " · " + full(t); mapEl.append(r); rowLabels.push(r); cells.push([]);
-    BOTS.forEach((b, bi) => { const c = el("button", "c"); c.type = "button"; c.dataset.t = ti; c.dataset.b = bi; c.style.setProperty("--a", t.tone); c.style.setProperty("--b", b.tone); c.title = t.c + " × " + b.c; c.setAttribute("aria-label", c.title); mapEl.append(c); cells[ti].push(c); });
-  });
+  mapEl.textContent = ""; cells = []; rowLabels = []; headEls = []; const NT = TOPS.length, NB = BOTS.length;
+  if (!NT || !NB) { mapEl.style.gridTemplateColumns = "1fr"; mapEl.append(el("p", null, "Add at least one top and one bottom to see your pairs.")); return; }
+  mapEl.style.gridTemplateColumns = (innerWidth < WIDE ? "48px" : "250px") + " repeat(" + NB + ",minmax(18px,1fr))"; mapEl.append(el("span"));
+  BOTS.forEach(b => { const h = el("span", "h"); h.append(pic(b)); h.title = title(b); mapEl.append(h); headEls.push(h); });
+  TOPS.forEach((t, ti) => { const r = el("span", "r"); r.append(pic(t), el("span", null, title(t))); mapEl.append(r); rowLabels.push(r); cells.push([]);
+    BOTS.forEach((b, bi) => { const c = el("button", "c"); c.type = "button"; c.dataset.t = ti; c.dataset.b = bi; c.style.setProperty("--a", t.tone); c.style.setProperty("--b", b.tone); mapEl.append(c); cells[ti].push(c); }); });
 }
-mapEl.addEventListener("click", e => { const c = e.target.closest(".c"); if (c) { unlock(); gotoTB(+c.dataset.t, +c.dataset.b); } });
+mapEl.addEventListener("click", e => { const c = e.target.closest(".c"); if (c) { unlock(); view("outfit"); gotoTB(+c.dataset.t, +c.dataset.b); } });
 
 const partsEl = $("parts"); let partRows = {};
 function buildParts() {
   partsEl.textContent = ""; partRows = {};
-  const sec = (title, items, kind) => {
-    partsEl.append(el("h3", null, title));
+  const sec = (head, items, kind) => {
+    partsEl.append(el("h3", null, head));
     items.forEach((it, i) => {
       const li = el("li"), b = el("button", "pr"); b.type = "button"; b.dataset.k = kind; b.dataset.i = i;
-      const im = new Image(); im.alt = ""; im.loading = "lazy"; im.src = it.src;
-      const pw = el("span", "pw"); b.append(im, el("span", "pc", it.c), el("span", "pn", full(it)), pw);
-      const w = el("button", "tg dty", "Dirty"); w.type = "button"; w.dataset.id = it.id;
-      const x = el("button", "rm", "×"); x.type = "button"; x.dataset.id = it.id; x.setAttribute("aria-label", "Remove " + it.c + " from the closet"); x.title = "Remove from the closet";
-      li.append(b, w, x); partsEl.append(li); partRows[it.id] = { li, pw, w };
+      const pw = el("span", "pw"); b.append(pic(it), el("span", "pn", title(it)), pw);
+      const w = el("button", "tg", "Needs a wash"); w.type = "button"; w.dataset.id = it.id;
+      const x = el("button", "rm", "Remove"); x.type = "button"; x.dataset.id = it.id; const row = el("div", "row"); row.append(w, x);
+      li.append(b, row); partsEl.append(li); partRows[it.id] = { li, pw, w };
     });
   };
-  sec("Upper wheel · " + TOPS.length + (TOPS.length === 1 ? " top" : " tops"), TOPS, "top"); sec("Lower wheel · " + BOTS.length + (BOTS.length === 1 ? " bottom" : " bottoms"), BOTS, "bot");
-  setText($("tParts"), "Closet · " + (TOPS.length + BOTS.length));
+  sec("Tops", TOPS, "top"); sec("Bottoms", BOTS, "bot");
   const sm = $("samples"); sm.textContent = "";
   const shown = DEMO.filter(x => !S.hidden.includes(x.id)).length, link = (t, fn) => { const b = el("button", "lnk", t); b.type = "button"; b.onclick = fn; return b; };
-  if (shown) sm.append("Remove what isn't yours with ×, or ", link("clear the " + shown + " pieces this closet came with", () => { S.hidden = DEMO.map(x => x.id); S.dirty = S.dirty.filter(c => !DEMO_ID.has(c)); save(); rebuild(); toast("Cleared. Add your own from a photo."); }), ".");
+  if (shown) sm.append("These sample clothes came with the app. You can ", link("clear all " + shown + " samples", () => { S.hidden = DEMO.map(x => x.id); S.dirty = S.dirty.filter(c => !DEMO_ID.has(c)); save(); rebuild(); toast("Cleared. Add your own from a photo."); }), ".");
   if (S.hidden.length) { if (shown) sm.append(" "); sm.append(link("Bring back the " + S.hidden.length + " removed", () => { S.hidden = []; save(); rebuild(); }), "."); }
   storeNote();
 }
@@ -380,67 +390,50 @@ let askT = 0;
 partsEl.addEventListener("click", e => {
   const x = e.target.closest(".rm");
   if (x) {
-    if (!x.classList.contains("ask")) { partsEl.querySelectorAll(".rm.ask").forEach(o => { o.classList.remove("ask"); o.textContent = "×"; }); x.classList.add("ask"); x.textContent = "Remove?"; clearTimeout(askT); askT = setTimeout(() => { x.classList.remove("ask"); x.textContent = "×"; }, 3500); return; }
+    if (!x.classList.contains("ask")) { partsEl.querySelectorAll(".rm.ask").forEach(o => { o.classList.remove("ask"); o.textContent = "Remove"; }); x.classList.add("ask"); x.textContent = "Remove for good?"; clearTimeout(askT); askT = setTimeout(() => { x.classList.remove("ask"); x.textContent = "Remove"; }, 3500); return; }
     clearTimeout(askT); removePiece(x.dataset.id); return;
   }
   const w = e.target.closest(".tg"); if (w) { toggleDirty(w.dataset.id); return; }
-  const b = e.target.closest(".pr"); if (b) { unlock(); const wh = b.dataset.k === "top" ? Wt : Wb, dl = near(+b.dataset.i - curIdx(wh), wh.n); if (dl) turn(wh, dl); }
+  const b = e.target.closest(".pr"); if (b) { unlock(); view("outfit"); const wh = b.dataset.k === "top" ? Wt : Wb, dl = near(+b.dataset.i - curIdx(wh), wh.n); if (dl) turn(wh, dl); }
 });
 const weekEl = $("week");
 weekEl.addEventListener("click", e => { const b = e.target.closest("button"); if (b && b.dataset.t) { unlock(); gotoIds(b.dataset.t, b.dataset.b); } });
 
-function codesInto(node, a, b) { node.textContent = ""; node.append(a, el("i", null, "×"), b); }
-function liveCodes() { const a = Wt.n ? Wt.items[mod(Math.round(Wt.pos), Wt.n)] : null, b = Wb.n ? Wb.items[mod(Math.round(Wb.pos), Wb.n)] : null; codesInto($("pCodes"), a ? a.c : "—", b ? b.c : "—"); }
+function liveCodes() {
+  const at = w => w.n ? w.items[mod(Math.round(w.pos), w.n)] : null, a = at(Wt), b = at(Wb);
+  setText($("pTop"), a ? title(a) : "No tops yet"); setText($("pBot"), b ? title(b) : "No bottoms yet");
+}
 function renderAll() {
-  const now = new Date(), key = ymd(now), T = curItem(Wt), B = curItem(Wb), { per, pair } = counts(), today = S.log[key], NT = TOPS.length, NB = BOTS.length;
+  const now = new Date(), key = ymd(now), T = curItem(Wt), B = curItem(Wb), { per, pair } = counts(), today = S.log[key];
   const wornNow = !!(today && T && B && today[0] === T.id && today[1] === B.id);
-  // plate
-  if (spinning) liveCodes(); else codesInto($("pCodes"), T ? T.c : "—", B ? B.c : "—");
-  setText($("pRead"), spinning ? "Spinning…" : T && B ? read(T, B) : "Add a top and a bottom to start");
-  const nm = (node, it, empty) => { node.textContent = ""; if (!it) { node.textContent = empty; return; } node.append(el("b", null, it.c), full(it)); };
-  nm($("pTop"), spinning && !Wt.hold ? null : T, spinning ? "…" : "No tops yet"); nm($("pBot"), spinning && !Wb.hold ? null : B, spinning ? "…" : "No bottoms yet");
-  const tg = (b, on, a, z, off) => { b.setAttribute("aria-pressed", on); setText(b, on ? z : a); b.disabled = off; };
-  tg($("hTop"), Wt.hold, "Hold", "Held", Wt.n < 2 || spinning); tg($("hBot"), Wb.hold, "Hold", "Held", Wb.n < 2 || spinning);
-  tg($("wTop"), isDirty(T), "Mark dirty", "Dirty ✓", !T || spinning); tg($("wBot"), isDirty(B), "Mark dirty", "Dirty ✓", !B || spinning);
-  const bw = $("bWear"); bw.disabled = !T || !B || spinning; bw.setAttribute("aria-pressed", wornNow); setText(bw, wornNow ? "Worn today ✓" : "Wear today");
-  $("b3d").disabled = !T || !B || spinning; $("bSpin").disabled = spinning;
-  // log
-  const cleanT = TOPS.filter(x => !isDirty(x)).length, cleanB = BOTS.filter(x => !isDirty(x)).length, nd = NT + NB - cleanT - cleanB;
-  let wornFits = 0; for (const t of TOPS) for (const b of BOTS) if (pair[t.id + "|" + b.id]) wornFits++;
-  setText($("cDate"), fmt(now) + " " + now.getFullYear()); setText($("cNum"), String(cleanT * cleanB)); setText($("cOf"), "/" + NT * NB); setText($("mNum"), String(cleanT * cleanB));
-  const rel = $("cRel"); rel.textContent = ""; if (nd) rel.append(el("b", null, nd + (nd === 1 ? " piece dirty" : " pieces dirty")), " · "); rel.append(wornFits + (wornFits === 1 ? " fit worn so far" : " fits worn so far"));
-  const ct = $("cToday"); ct.textContent = "";
-  if (today) {
-    const a = BY.get(today[0]), b = BY.get(today[1]), ch = el("i", "chip"); ch.style.setProperty("--a", a ? a.tone : "#999"); ch.style.setProperty("--b", b ? b.tone : "#999");
-    const go = el("button", null, codeOf(today[0]) + " × " + codeOf(today[1])); go.type = "button"; go.style.fontWeight = 600; go.onclick = () => { unlock(); gotoIds(today[0], today[1]); };
-    const un = el("button", "lnk", "Take off"); un.type = "button"; un.onclick = () => { delete S.log[key]; save(); renderAll(); toast("Removed from today"); };
-    ct.append(ch, go, un);
-  } else ct.append(el("span", "none", "Nothing logged yet. Spin, then press Wear today."));
-  weekEl.textContent = "";
-  for (let j = 0; j < 7; j++) {
-    const d = addDays(now, -j), v = S.log[ymd(d)], li = el("li"), bt = el("button"); bt.type = "button";
-    bt.append(el("span", "wd", j === 0 ? "Today" : WD[d.getDay()] + " " + d.getDate()));
-    if (v) {
-      const a = BY.get(v[0]), b = BY.get(v[1]), ch = el("i", "chip"); ch.style.setProperty("--a", a ? a.tone : "#999"); ch.style.setProperty("--b", b ? b.tone : "#999");
-      bt.append(ch, el("span", "cd", codeOf(v[0]) + " × " + codeOf(v[1]))); bt.dataset.t = v[0]; bt.dataset.b = v[1];
-      li.className = (j === 0 ? "now " : "") + (T && B && v[0] === T.id && v[1] === B.id ? "on" : "");
-    } else { bt.append(el("span", "cd", "—")); bt.disabled = true; li.className = (j === 0 ? "now " : "") + "none"; }
-    li.append(bt); weekEl.append(li);
+  if (spinning) liveCodes(); else { setText($("pTop"), T ? title(T) : "No tops yet"); setText($("pBot"), B ? title(B) : "No bottoms yet"); }
+  for (const [n, w, it] of [["Top", Wt, T], ["Bot", Wb, B]]) {
+    setText($("m" + n), spinning && !w.hold ? "\u00a0" : it ? times(per[it.id]) + lastWorn(it.id) : "Add one from a photo");
+    const h = $("h" + n), d = $("w" + n); h.setAttribute("aria-pressed", w.hold); setText(h, w.hold ? "Held" : "Hold"); h.disabled = w.n < 2 || spinning; d.setAttribute("aria-pressed", isDirty(it)); setText(d, isDirty(it) ? "In the wash" : "Needs a wash"); d.disabled = !it || spinning;
   }
-  // map
+  const bw = $("bWear"); bw.disabled = !T || !B || spinning; bw.setAttribute("aria-pressed", wornNow); setText(bw, wornNow ? "Wearing this today" : "Wear this today");
+  $("b3d").disabled = !T || !B || spinning; $("bSpin").disabled = spinning;
+  const ct = TOPS.filter(x => !isDirty(x)).length, cb = BOTS.filter(x => !isDirty(x)).length, nd = TOPS.length + BOTS.length - ct - cb;
+  setText($("ready"), fmt(now) + ". " + ct * cb + (ct * cb === 1 ? " outfit" : " outfits") + " ready to wear.");
+  setText($("cStat"), TOPS.length + " tops, " + BOTS.length + " bottoms" + (nd ? ", " + nd + " in the wash" : ""));
+  let worn = 0; for (const t of TOPS) for (const b of BOTS) if (pair[t.id + "|" + b.id]) worn++;
+  setText($("mStat"), "You've worn " + worn + " of " + TOPS.length * BOTS.length + " pairs. A dot marks each one.");
+  weekEl.textContent = "";
+  for (let j = 6; j >= 0; j--) {
+    const d = addDays(now, -j), v = S.log[ymd(d)], li = el("li"), bt = el("button"), p = el("span", "pair"); bt.type = "button";
+    if (v) { for (const id of v) { const x = BY.get(id), u = x && (x.src || urls.get(id)); if (u) p.append(pic({ src: u })); } bt.dataset.t = v[0]; bt.dataset.b = v[1]; } else { bt.disabled = true; li.className = "none"; }
+    bt.setAttribute("aria-label", fmt(d) + (v ? ": " + v.map(i => BY.get(i) ? title(BY.get(i)) : "removed").join(" and ") : ": nothing logged"));
+    bt.append(p, el("span", j ? "" : "now", j ? WD[d.getDay()] : "Today")); li.append(bt); weekEl.append(li);
+  }
   const ti = curIdx(Wt), bi = curIdx(Wb);
   for (let t = 0; t < cells.length; t++) for (let b = 0; b < cells[t].length; b++) {
-    const c = cells[t][b], tt = TOPS[t], bb = BOTS[b], cnt = pair[tt.id + "|" + bb.id] || 0, cls = "c" + (t === ti && b === bi && !spinning ? " cur" : "") + (today && today[0] === tt.id && today[1] === bb.id ? " today" : "") + (cnt ? " worn" : "") + (isDirty(tt) || isDirty(bb) ? " dirty" : "");
-    if (c.className !== cls) c.className = cls;
-    const tip = tt.c + " × " + bb.c + (cnt ? " · worn " + cnt + (cnt === 1 ? " time" : " times") : "") + (isDirty(tt) || isDirty(bb) ? " · dirty" : ""); if (c.title !== tip) { c.title = tip; c.setAttribute("aria-label", tip); }
+    const c = cells[t][b], tt = TOPS[t], bb = BOTS[b], cnt = pair[tt.id + "|" + bb.id] || 0, dd = isDirty(tt) || isDirty(bb);
+    c.className = "c" + (t === ti && b === bi ? " cur" : "") + (cnt ? " worn" : "") + (dd ? " dirty" : ""); c.title = title(tt) + " with " + title(bb) + ". " + times(cnt) + (dd ? ". In the wash" : ""); c.setAttribute("aria-label", c.title);
   }
-  rowLabels.forEach((r, i) => r.classList.toggle("on", i === ti && !spinning)); headEls.forEach((h, i) => h.classList.toggle("on", i === bi && !spinning));
-  const ms = $("mStat"); ms.textContent = ""; ms.append(el("b", null, String(wornFits)), " of " + NT * NB + " fits worn");
-  // closet list, wheel tags, header
-  for (const it of [...TOPS, ...BOTS]) { const r = partRows[it.id]; if (!r) continue; const w = isDirty(it); r.li.className = (w ? "dirty " : "") + (it === T || it === B ? "on" : ""); setText(r.pw, "×" + (per[it.id] || 0)); r.w.setAttribute("aria-pressed", w); }
-  for (const w of [Wt, Wb]) w.els.forEach((e, i) => { e.classList.toggle("dirty", isDirty(w.items[i])); e.classList.toggle("held", w.hold && i === curIdx(w) && !spinning); });
-  const lb = $("laundry"), dn = S.dirty.filter(c => BY.has(c)).length; setText(lb, "Laundry done (" + dn + ")"); lb.disabled = !dn;
-  const f = $("formula"); f.textContent = ""; f.append(NT + (NT === 1 ? " top × " : " tops × ") + NB + (NB === 1 ? " bottom = " : " bottoms = ") + NT * NB + (NT * NB === 1 ? " fit · " : " fits · "), el("em", null, "spin for one"));
+  rowLabels.forEach((r, i) => r.classList.toggle("on", i === ti));
+  for (const it of [...TOPS, ...BOTS]) { const r = partRows[it.id]; if (!r) continue; const w = isDirty(it); r.li.className = w ? "dirty" : ""; setText(r.pw, times(per[it.id]) + lastWorn(it.id)); r.w.setAttribute("aria-pressed", w); setText(r.w, w ? "In the wash" : "Needs a wash"); }
+  for (const w of [Wt, Wb]) w.els.forEach((e, i) => { e.classList.toggle("dirty", isDirty(w.items[i])); });
+  $("laundry").hidden = !nd;
   if (!$("fit").hidden) renderFit();
 }
 
@@ -455,7 +448,7 @@ function removePiece(id) {
     S.own = S.own.filter(x => x.id !== id); idb.del(id).catch(() => { }); const u = urls.get(id); if (u) URL.revokeObjectURL(u); urls.delete(id); blobs.delete(id);
     if (cloud && synced.has(id)) cloud.collection("img").doc(id).delete().catch(() => { }); synced.delete(id);
   }
-  S.dirty = S.dirty.filter(c => c !== id); save(); rebuild(); toast(it.c + " removed from the closet");
+  S.dirty = S.dirty.filter(c => c !== id); save(); rebuild(); toast(title(it) + " removed");
 }
 $("hTop").onclick = () => { Wt.hold = !Wt.hold; renderAll(); }; $("hBot").onclick = () => { Wb.hold = !Wb.hold; renderAll(); };
 $("wTop").onclick = () => { const T = curItem(Wt); if (T) toggleDirty(T.id); }; $("wBot").onclick = () => { const B = curItem(Wb); if (B) toggleDirty(B.id); };
@@ -463,23 +456,15 @@ $("laundry").onclick = () => { const k = S.dirty.filter(c => BY.has(c)).length; 
 $("bSpin").onclick = spin;
 $("bWear").onclick = () => {
   unlock(); const T = curItem(Wt), B = curItem(Wb); if (!T || !B || spinning) return; const key = ymd(new Date()), v = S.log[key];
-  if (!(v && v[0] === T.id && v[1] === B.id)) { S.log[key] = [T.id, B.id]; save(); renderAll(); toast("Logged for " + fmt(new Date()) + ": " + T.c + " × " + B.c); }
+  if (!(v && v[0] === T.id && v[1] === B.id)) { S.log[key] = [T.id, B.id]; save(); renderAll(); toast("Logged for today"); }
   openFit();
 };
 $("b3d").onclick = () => { unlock(); openFit(); };
-const sndShow = () => { for (const b of [$("snd"), $("snd2")]) { b.setAttribute("aria-pressed", S.sound); b.textContent = S.sound ? "Sound on" : "Sound off"; } };
-$("snd").onclick = $("snd2").onclick = () => { S.sound = !S.sound; localSave(); sndShow(); if (S.sound) { unlock(); tick(Wt); } };
+const sndShow = () => { $("snd").textContent = S.sound ? "Sound on" : "Sound off"; };
+$("snd").onclick = () => { S.sound = !S.sound; localSave(); sndShow(); if (S.sound) { unlock(); tick(Wt); } };
 sndShow();
-function tab(which) { const m = which === "map"; $("tMap").setAttribute("aria-selected", m); $("tParts").setAttribute("aria-selected", !m); $("pMap").hidden = !m; $("pParts").hidden = m; }
-$("tMap").onclick = () => tab("map"); $("tParts").onclick = () => tab("parts");
-function sheet(name) {
-  if (name) document.body.dataset.sheet = name; else delete document.body.dataset.sheet;
-  document.querySelectorAll("#nav button").forEach(b => b.setAttribute("aria-pressed", b.dataset.sheet === name));
-  if (name === "map") tab("map"); if (name === "parts") tab("parts");
-}
-$("nav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) sheet(document.body.dataset.sheet === b.dataset.sheet ? "" : b.dataset.sheet); });
-$("scrim").onclick = () => sheet("");
-if (matchMedia("(pointer:coarse)").matches) $("hint").textContent = "Spin, or swipe a wheel";
+function view(name) { document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === name)); $("vCloset").hidden = name !== "closet"; $("vPairs").hidden = name !== "pairs"; }
+document.querySelector("nav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { closeFit(); view(b.dataset.view); } });
 
 /* ───────────── adding a piece from a photo ───────────── */
 const D = { queue: [], src: null, res: null, raf: 0, added: 0, busy: false };
@@ -491,7 +476,7 @@ function clearPhoto(msg) {
   $("dAdd").disabled = true; $("dSkip").hidden = true; $("nm").value = ""; $("cd").value = ""; $("tol").value = 50; $("tolRow").hidden = false;
   document.querySelector('#dlgF input[name=cut][value=cut]').checked = true; dMsg(msg || "");
 }
-function openDlg(kind) { sheet(""); D.queue = []; D.added = 0; clearPhoto(); if (kind) document.querySelector('#dlgF input[name=kind][value=' + kind + ']').checked = true; $("dlg").hidden = false; }
+function openDlg(kind) { view("outfit"); D.queue = []; D.added = 0; clearPhoto(); if (kind) document.querySelector('#dlgF input[name=kind][value=' + kind + ']').checked = true; $("dlg").hidden = false; }
 function closeDlg() { $("dlg").hidden = true; D.queue = []; D.src = D.res = null; }
 function compute(first) {
   if (!D.src) return; const keep = keepOf(); D.res = cutout(D.src, { tol: +$("tol").value, keep });
@@ -523,14 +508,14 @@ $("dlgF").addEventListener("submit", async e => {
     const blob = await toBlob(D.res.canvas);
     blobs.set(id, blob); urls.set(id, URL.createObjectURL(blob)); S.own.push({ id, k: kind, c: code, n: name, ...m });
     try { await idb.put(id, { blob, synced: false }); } catch (err) { keeps = false; }
-    save(); rebuild(id); D.added++; sendPhoto(id); toast(code + " added to the " + (kind === "top" ? "upper" : "lower") + " wheel");
+    save(); rebuild(id); D.added++; sendPhoto(id); toast((name || "New piece") + " added");
     await nextPhoto();
   } catch (err) { dMsg("That piece could not be saved. Try a smaller photo.", true); $("dAdd").disabled = false; }
   D.busy = false;
 });
 $("dSkip").onclick = nextPhoto; $("dClose").onclick = closeDlg;
 $("dlg").addEventListener("pointerdown", e => { if (e.target === $("dlg")) closeDlg(); });
-$("add").onclick = () => openDlg(); $("addRow").onclick = () => openDlg();
+$("add").onclick = () => openDlg(); 
 
 /* ───────────── the fit, standing up ───────────── */
 let fitMod = null, fitApi = null, fitNow = null;
@@ -541,20 +526,19 @@ function imgOf(it) {
 }
 function renderFit() {
   if (!fitNow) return; const T = BY.get(fitNow.t), B = BY.get(fitNow.b); if (!T || !B) { closeFit(); return; }
-  const now = new Date(), v = S.log[ymd(now)], logged = !!(v && v[0] === T.id && v[1] === B.id), k = $("fKick"); k.textContent = "";
-  if (logged) k.append(el("b", null, "Today's fit"), " · " + fmt(now)); else k.append("Preview · not logged");
-  codesInto($("fCodes"), T.c, B.c); setText($("fRead"), read(T, B)); setText($("fNames"), full(T) + " / " + full(B));
-  const both = isDirty(T) && isDirty(B), fd = $("fDirty"); fd.disabled = both; setText(fd, both ? "Both dirty ✓" : "Mark both dirty");
+  const v = S.log[ymd(new Date())], logged = !!(v && v[0] === T.id && v[1] === B.id);
+  setText($("fNames"), title(T) + " with " + title(B).toLowerCase()); setText($("fKick"), logged ? "You're wearing this today. Drag to turn it." : "Drag to turn it.");
+  const both = isDirty(T) && isDirty(B), fd = $("fDirty"); fd.disabled = both; setText(fd, both ? "Both in the wash" : "Both need a wash");
   $("fUndo").hidden = !logged; $("fWear").hidden = logged;
 }
 async function openFit() {
-  const T = curItem(Wt), B = curItem(Wb); if (!T || !B) return; sheet(""); const me = fitNow = { t: T.id, b: B.id };
+  const T = curItem(Wt), B = curItem(Wb); if (!T || !B) return; view("outfit"); const me = fitNow = { t: T.id, b: B.id };
   $("fit").hidden = false; $("fitFlat").hidden = true; renderFit();
   try { fitMod = fitMod || await import("./fit.js"); fitApi = fitApi || fitMod.createFit($("fitC"), { still, OV }); } catch (e) { fitApi = null; }
   const [a, b] = await Promise.all([imgOf(T), imgOf(B)]); if (fitNow !== me) return;
-  if (fitApi && a && b) { $("fitC").hidden = false; $("fHint").hidden = false; fitApi.show(T, B, a, b); }
+  if (fitApi && a && b) { $("fitC").hidden = false; fitApi.show(T, B, a, b); }
   else {                                                   // no 3D here: lay the two pieces flat, one over the other
-    $("fitC").hidden = true; $("fHint").hidden = true; const box = $("fitFlat"), r = $("fit").getBoundingClientRect(), wT = .5 / T.bw, wB = .4 / B.ww, hT = wT * T.h / T.w, hB = wB * B.h / B.w;
+    $("fitC").hidden = true; const box = $("fitFlat"), r = $("fit").getBoundingClientRect(), wT = .5 / T.bw, wB = .4 / B.ww, hT = wT * T.h / T.w, hB = wB * B.h / B.w;
     const U = Math.min((r.width - 40) / Math.max(wT, wB), (r.height - 190) / (hT + hB)); box.textContent = ""; box.hidden = false;
     if (a) { const i = a.cloneNode(); i.alt = ""; i.style.width = wT * U + "px"; i.style.position = "relative"; i.style.zIndex = 2; box.append(i); }
     if (b) { const i = b.cloneNode(); i.alt = ""; i.style.width = wB * U + "px"; i.style.marginTop = -(2 * OV + (T.dy || 0) * hT) * U + "px"; box.append(i); }
@@ -562,9 +546,9 @@ async function openFit() {
 }
 function closeFit() { $("fit").hidden = true; fitNow = null; if (fitApi) fitApi.stop(); }
 $("fDone").onclick = closeFit;
-$("fWear").onclick = () => { if (!fitNow) return; S.log[ymd(new Date())] = [fitNow.t, fitNow.b]; save(); renderAll(); toast("Logged for " + fmt(new Date())); };
+$("fWear").onclick = () => { if (!fitNow) return; S.log[ymd(new Date())] = [fitNow.t, fitNow.b]; save(); renderAll(); toast("Logged for today"); };
 $("fUndo").onclick = () => { delete S.log[ymd(new Date())]; save(); renderAll(); toast("Removed from today"); };
-$("fDirty").onclick = () => { if (!fitNow) return; for (const id of [fitNow.t, fitNow.b]) if (!S.dirty.includes(id)) S.dirty.push(id); save(); renderAll(); toast("Both pieces marked dirty"); };
+$("fDirty").onclick = () => { if (!fitNow) return; for (const id of [fitNow.t, fitNow.b]) if (!S.dirty.includes(id)) S.dirty.push(id); save(); renderAll(); toast("Both moved to the wash"); };
 
 /* ───────────── start ───────────── */
 rebuild();

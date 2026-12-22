@@ -99,7 +99,7 @@ function inflate(img, it, kind, OV) {
 export function createFit(canvas, opt) {
   const gl = canvas.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "low-power" });
   if (!gl) return null;
-  const still = !!opt.still, OV = opt.OV || .035, paper = [241 / 255, 242 / 255, 238 / 255], ink = [16 / 255, 17 / 255, 19 / 255], signal = [211 / 255, 38 / 255, 29 / 255];
+  const still = !!opt.still, OV = opt.OV || .035, paper = [211 / 255, 215 / 255, 213 / 255], ink = [28 / 255, 34 / 255, 37 / 255], signal = [223 / 255, 224 / 255, 46 / 255];
   const P = program(gl, VS, FS), F = program(gl, FVS, FFS);
   const u = n => gl.getUniformLocation(P, n), fu = n => gl.getUniformLocation(F, n);
   const U = { proj: u("uProj"), view: u("uView"), rot: u("uRot"), tex: u("uTex"), tint: u("uTint") }, FU = { proj: fu("uProj"), view: fu("uView"), y: fu("uY"), r: fu("uR"), paper: fu("uPaper"), ink: fu("uInk"), signal: fu("uSignal") };
