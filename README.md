@@ -4,7 +4,12 @@ A private closet that picks an outfit. Tops sit on one wheel and bottoms on the 
 
 Plain HTML, CSS and JavaScript. No build step, account or packages.
 
-## Run
+## Use it online
+https://revaan-mishra.github.io/almira/
+
+Your clothes and log stay in the browser you add them in. Nothing is uploaded, and nothing carries over between devices or between the online and local versions.
+
+## Run it on your Mac
 Double-click `start.command`, or run:
 
     python3 -m http.server 8123 --bind 127.0.0.1
@@ -23,5 +28,7 @@ With Node installed, run this in the repo folder. Nothing needs installing.
 
     node --test
 
-## Before publishing
-The original app and its 18 sample photos were made by someone else, and no licence was found. Do not publish until that is settled.
+## Credits
+Almira grew out of an earlier closet app called Hunting Tooth. Some of the code and the 18 sample photos come from it. No licence for reuse has been set.
+
+The typeface is Mona Sans, under the SIL Open Font License in `fonts/`.
