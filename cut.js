@@ -5,7 +5,7 @@
 const LUT = new Float32Array(256);
 for (let i = 0; i < 256; i++) { const c = i / 255; LUT[i] = c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); }
 const fl = t => t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
-function lab(r, g, b, o, i) {
+export function lab(r, g, b, o, i) {
   const R = LUT[r], G = LUT[g], B = LUT[b];
   const fx = fl((.4124 * R + .3576 * G + .1805 * B) / .95047), fy = fl(.2126 * R + .7152 * G + .0722 * B), fz = fl((.0193 * R + .1192 * G + .9505 * B) / 1.08883);
   o[i] = 116 * fy - 16; o[i + 1] = 500 * (fx - fy); o[i + 2] = 200 * (fy - fz);
@@ -53,8 +53,8 @@ function kmeans(P, n, k) {
   return { C, cnt };
 }
 
-function largest(M, w, h) {                               // keep the biggest 4-connected blob
-  const lab_ = new Int32Array(w * h), st = new Int32Array(w * h); let best = 0, bl = 0, cur = 0;
+function largest(M, w, h, pair) {                         // keep the biggest 4-connected blob, and with pair a second one of about its size: the other shoe
+  const lab_ = new Int32Array(w * h), st = new Int32Array(w * h); let best = 0, bl = 0, cur = 0, next = 0, nl = 0;
   for (let i = 0; i < w * h; i++) {
     if (!M[i] || lab_[i]) continue; cur++; let n = 0, sp = 0; st[sp++] = i; lab_[i] = cur;
     while (sp) { const p = st[--sp], x = p % w; n++;
@@ -62,10 +62,10 @@ function largest(M, w, h) {                               // keep the biggest 4-
       if (x < w - 1 && M[p + 1] && !lab_[p + 1]) { lab_[p + 1] = cur; st[sp++] = p + 1; }
       if (p >= w && M[p - w] && !lab_[p - w]) { lab_[p - w] = cur; st[sp++] = p - w; }
       if (p < w * h - w && M[p + w] && !lab_[p + w]) { lab_[p + w] = cur; st[sp++] = p + w; } }
-    if (n > best) { best = n; bl = cur; }
+    if (n > best) { next = best; nl = bl; best = n; bl = cur; } else if (n > next) { next = n; nl = cur; }
   }
-  for (let i = 0; i < w * h; i++) M[i] = lab_[i] === bl && bl ? 1 : 0;
-  return best;
+  const two = pair && next > best * .45; for (let i = 0; i < w * h; i++) M[i] = bl && (lab_[i] === bl || two && lab_[i] === nl) ? 1 : 0;
+  return best + (two ? next : 0);
 }
 function morph(M, w, h, grow) {                           // 3×3 dilate (grow) or erode
   const O = new Uint8Array(w * h);
@@ -80,9 +80,9 @@ function morph(M, w, h, grow) {                           // 3×3 dilate (grow) 
   return O;
 }
 
-/* src: canvas from loadImage. tol 0..100, 50 = automatic. keep: leave the photo whole.
+/* src: canvas from loadImage. tol 0..100, 50 = automatic. keep: leave the photo whole. pair: two shoes, not one piece.
    Returns {canvas, mode: "cut" | "alpha" | "photo", note}. */
-export function cutout(src, { tol = 50, keep = false } = {}) {
+export function cutout(src, { tol = 50, keep = false, pair = false } = {}) {
   const W = src.width, H = src.height, full = ctx2(src).getImageData(0, 0, W, H), px = full.data;
   const whole = note => { const c = mk(W, H); ctx2(c).putImageData(full, 0, 0); return { canvas: c, mode: "photo", note: note || "" }; };
   const crop = (A, mode) => {
@@ -121,7 +121,7 @@ export function cutout(src, { tol = 50, keep = false } = {}) {
     for (let y = 0; y < h; y++) { push(y * w); push(y * w + w - 1); }
     while (sp) { const p = st[--sp], x = p % w; if (x > 0) push(p - 1); if (x < w - 1) push(p + 1); if (p >= w) push(p - w); if (p < N - w) push(p + w); }
     let M = new Uint8Array(N); for (let i = 0; i < N; i++) M[i] = seen[i] ? 0 : 1;
-    M = morph(M, w, h, false); const area = largest(M, w, h); M = morph(M, w, h, true);
+    M = morph(M, w, h, false); const area = largest(M, w, h, pair); M = morph(M, w, h, true);
     return { M, frac: area / N };
   };
   // first guess: background is what the border shows, the piece is what the middle shows
@@ -176,14 +176,15 @@ export function measure(canvas, kind, mode) {
   for (let y = y0; y < y1; y += 2) for (let X = x0; X < x1; X += 2) { const i = y * w + X; if (!on(i)) continue; lab(d[i * 4], d[i * 4 + 1], d[i * 4 + 2], t, 0); ch[0].push(t[0]); ch[1].push(t[1]); ch[2].push(t[2]); }
   const L = median(Float32Array.from(ch[0])), a = median(Float32Array.from(ch[1])), b = median(Float32Array.from(ch[2])), C = Math.hypot(a, b), hue = Math.atan2(b, a) * 180 / Math.PI;
   const out = { w: canvas.width, h: canvas.height, tone: labHex(L, a, b), L: Math.round(L), C: Math.round(C), earth: C >= 8 && C <= 42 && L < 56 && hue > 30 && hue < 100, photo: whole, bw: .78, ww: .8, ax: .5, dy: 0 };
-  if (whole) return out;
+  if (whole || kind === "sho") return out;
+  const up = kind !== "bot";
   const run = y => { let bs = 0, bl = 0, cs = -1; for (let X = 0; X <= w; X++) { const f = X < w && on(y * w + X); if (f && cs < 0) cs = X; if (!f && cs >= 0) { if (X - cs > bl) { bl = X - cs; bs = cs; } cs = -1; } } return [bs, bl]; };
-  const band = kind === "top" ? [.8, .93] : [.02, .09], ws = [], cs = [];
+  const band = up ? [.8, .93] : [.02, .09], ws = [], cs = [];
   for (let y = Math.floor(h * band[0]); y <= Math.min(h - 1, Math.ceil(h * band[1])); y++) { const [s0, l] = run(y); if (l > 2) { ws.push(l / w); cs.push((s0 + l / 2) / w); } }
   if (ws.length) {
     const width = median(Float32Array.from(ws)), ax = Math.max(.2, Math.min(.8, median(Float32Array.from(cs))));
     out.ax = ax;
-    if (kind === "top") { out.bw = Math.max(.38, Math.min(.92, width)); const X = Math.round(ax * (w - 1)); let yh = h - 1; while (yh > 0 && !on(yh * w + X)) yh--; out.dy = Math.max(0, Math.min(.15, 1 - (yh + 1) / h)); }
+    if (up) { out.bw = Math.max(.38, Math.min(.92, width)); const X = Math.round(ax * (w - 1)); let yh = h - 1; while (yh > 0 && !on(yh * w + X)) yh--; out.dy = Math.max(0, Math.min(.15, 1 - (yh + 1) / h)); }
     else out.ww = Math.max(.3, Math.min(.95, width));
   }
   return out;
@@ -191,25 +192,3 @@ export function measure(canvas, kind, mode) {
 
 export const toBlob = (canvas, type = "image/webp", q = .86) => new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error("encode")), type, q));
 export const readURL = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
-const loadURL = u => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error("decode")); im.src = u; });
-
-/* A cut-out as two small pieces every browser can write: the colour as a JPEG and the shape as a grey PNG. Together they stay under the size one synced record may hold. */
-export async function split(canvas, tone) {
-  for (const sc of [1, .8, .62, .48]) {
-    const w = Math.max(8, Math.round(canvas.width * sc)), h = Math.max(8, Math.round(canvas.height * sc));
-    const rc = mk(w, h), rx = ctx2(rc); rx.fillStyle = tone || "#777"; rx.fillRect(0, 0, w, h); rx.imageSmoothingQuality = "high"; rx.drawImage(canvas, 0, 0, w, h);
-    const tc = mk(w, h), tx = ctx2(tc); tx.imageSmoothingQuality = "high"; tx.drawImage(canvas, 0, 0, w, h);
-    const td = tx.getImageData(0, 0, w, h), q = td.data; for (let i = 0; i < q.length; i += 4) { q[i] = q[i + 1] = q[i + 2] = q[i + 3]; q[i + 3] = 255; } tx.putImageData(td, 0, 0);
-    const rgb = await readURL(await toBlob(rc, "image/jpeg", .8)), a = await readURL(await toBlob(tc, "image/png"));
-    if (rgb.length + a.length < 228000) return { rgb, a };
-  }
-  throw new Error("too large");
-}
-export async function join(rec) {
-  if (!rec || typeof rec.rgb !== "string" || typeof rec.a !== "string" || !rec.rgb.startsWith("data:image/jpeg;base64,") || !rec.a.startsWith("data:image/png;base64,")) throw new Error("bad record");
-  const [im, am] = await Promise.all([loadURL(rec.rgb), loadURL(rec.a)]), w = im.naturalWidth, h = im.naturalHeight;
-  const c = mk(w, h), x = ctx2(c); x.drawImage(im, 0, 0);
-  const d = x.getImageData(0, 0, w, h), ac = mk(w, h), ax = ctx2(ac); ax.drawImage(am, 0, 0, w, h);
-  const m = ax.getImageData(0, 0, w, h).data; for (let i = 0; i < m.length; i += 4) d.data[i + 3] = m[i];
-  x.putImageData(d, 0, 0); return toBlob(c);
-}

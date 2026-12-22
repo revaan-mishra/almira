@@ -19,24 +19,14 @@ const share = (seen, side, i) => { let hit = 0, all = 0; for (const k in seen) {
 test("both wheels leave the piece they were on", () => {
   for (const k in tally({ top: wheel(T3), bot: wheel(B3) })) assert.match(k, /^[12],[12]$/);
 });
-test("a held wheel does not turn, even when its piece is in the wash", () => {
-  const seen = tally({ top: wheel(T3, 0, true), bot: wheel(B3), dirty: ["t0"] });
-  assert.deepEqual(Object.keys(seen).sort(), ["null,1", "null,2"]);
+test("a held wheel does not turn", () => {
+  assert.deepEqual(Object.keys(tally({ top: wheel(T3, 0, true), bot: wheel(B3) })).sort(), ["null,1", "null,2"]);
 });
-test("pieces in the wash are passed over", () => {
-  for (const k in tally({ top: wheel(T3), bot: wheel(B3), dirty: ["t1", "b2"] })) assert.equal(k, "2,1");
-});
-test("the only clean top stays, with a note", () => {
-  const r = pickOutfit({ top: wheel(T3), bot: wheel(B3), dirty: ["t1", "t2"], today: TODAY });
-  assert.equal(r.top, null); assert.notEqual(r.bot, null); assert.deepEqual(r.notes, ["Only one clean top"]);
-});
-test("with every bottom in the wash the wheel still turns, with a note", () => {
-  const r = pickOutfit({ top: wheel(T3), bot: wheel(B3), dirty: B3, today: TODAY });
-  assert.ok(r.bot === 1 || r.bot === 2); assert.deepEqual(r.notes, ["Every bottom is in the wash"]);
+test("Almira no longer asks about washing: an old list of dirty clothes changes nothing", () => {
+  assert.deepEqual(tally({ top: wheel(T3), bot: wheel(B3), dirty: ["t1", ...B3] }), tally({ top: wheel(T3), bot: wheel(B3) }));
 });
 test("a closet of one top and one bottom has nowhere to turn", () => {
-  const r = pickOutfit({ top: wheel(["t0"]), bot: wheel(["b0"]), today: TODAY });
-  assert.deepEqual(r, { top: null, bot: null, notes: ["Only one top in the closet", "Only one bottom in the closet"] });
+  assert.deepEqual(pickOutfit({ top: wheel(["t0"]), bot: wheel(["b0"]), today: TODAY }), { top: null, bot: null });
 });
 
 /* ── repeats are allowed, but less likely ── */

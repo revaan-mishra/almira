@@ -1,3 +1,4 @@
+import { SIZE, beside, parts } from "./figure.js?v=6";
 /* The fit, standing up. Each flat cut-out is inflated into a soft volume: the further a point is from the
    garment's edge, the further it stands off the page, up to a body's thickness. Front and back sheets share
    the one photo (the back is the front, darkened: nobody photographed the back). Plain WebGL2, no library. */
@@ -54,9 +55,10 @@ function view(yaw, pitch, cy, dist) {                       // camera on +z look
   return { m, r3: new Float32Array([r[0], r[3], r[6], r[1], r[4], r[7], r[2], r[5], r[8]]) };
 }
 
-/* Inflate one cut-out. Returns interleaved vertices (pos, normal, uv) for a front and a back sheet, and the triangles. */
-function inflate(img, it, kind, OV) {
-  const NX = kind === "top" ? 116 : 84, NY = Math.max(10, Math.min(190, Math.round(NX * it.h / it.w))), cw = NX + 1, ch = NY + 1, n = cw * ch;
+/* Inflate one cut-out. x, y: where its top left corner is, w, h: its size. deep: how far a body stands off the page. inside: the layer this is worn under, so it never pokes through. most: how much of the layer's own depth it may take.
+   floor: lies on the ground at that height instead, its lower end towards you and its far end higher, as a shoe does. ahead: stands that far forward and flat instead of following the body, as shoes seen from the side do. Returns interleaved vertices (pos, normal, uv) for a front and a back sheet, and the triangles. */
+function inflate(img, { x: x0, y: y0, w: Wd, h: Hd, NX, deep, inside, most, floor, ahead }) {
+  const NY = Math.max(10, Math.min(190, Math.round(NX * Hd / Wd))), cw = NX + 1, ch = NY + 1, n = cw * ch;
   const cv = document.createElement("canvas"); cv.width = cw; cv.height = ch; const cx = cv.getContext("2d", { willReadFrequently: true }); cx.imageSmoothingQuality = "high"; cx.drawImage(img, 0, 0, cw, ch);
   const A = cx.getImageData(0, 0, cw, ch).data, d = new Float32Array(n);
   for (let i = 0; i < n; i++) d[i] = A[i * 4 + 3] > 120 ? 1e4 : 0;
@@ -64,8 +66,8 @@ function inflate(img, it, kind, OV) {
   const at = (x, y) => x < 0 || y < 0 || x >= cw || y >= ch ? 0 : d[y * cw + x];
   for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { const i = y * cw + x; if (d[i]) { const e = edge(i); d[i] = Math.min(d[i], at(x - 1, y) + (at(x - 1, y) ? 1 : e), at(x, y - 1) + (at(x, y - 1) ? 1 : e), at(x - 1, y - 1) + 1.414, at(x + 1, y - 1) + 1.414); } }
   for (let y = ch - 1; y >= 0; y--) for (let x = cw - 1; x >= 0; x--) { const i = y * cw + x; if (d[i]) { const e = edge(i); d[i] = Math.min(d[i], at(x + 1, y) + (at(x + 1, y) ? 1 : e), at(x, y + 1) + (at(x, y + 1) ? 1 : e), at(x + 1, y + 1) + 1.414, at(x - 1, y + 1) + 1.414); } }
-  const Wd = kind === "top" ? .5 / it.bw : .4 / it.ww, Hd = Wd * it.h / it.w, cell = Wd / NX, cellY = Hd / NY;
-  const rad = (kind === "top" ? .125 : .092) / cell, R = Math.max(2, Math.round(rad));
+  const cell = Wd / NX, cellY = Hd / NY;
+  const rad = deep / cell, R = Math.max(2, Math.round(rad));
   // the half-width of whatever limb a point belongs to: the largest edge distance nearby, so a sleeve stays a thin tube and the body a deep one
   const tmp = new Float32Array(n), half = new Float32Array(n);
   for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { let m = 0; for (let k = Math.max(0, x - R); k <= Math.min(cw - 1, x + R); k++) { const v = d[y * cw + k]; if (v > m) m = v; } tmp[y * cw + x] = m; }
@@ -73,10 +75,12 @@ function inflate(img, it, kind, OV) {
   let z = new Float32Array(n);
   for (let i = 0; i < n; i++) { if (!d[i]) continue; const h = Math.max(half[i], 1), u = 1 - Math.min(d[i] / h, 1); z[i] = h * cell * Math.sqrt(1 - u * u); }
   for (let pass = 0; pass < 2; pass++) { const q = new Float32Array(n); for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { let s = 0, c = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= cw || Y >= ch) continue; s += z[Y * cw + X]; c++; } q[y * cw + x] = d[y * cw + x] ? s / c : 0; } z = q; }
-  const y0 = kind === "top" ? Hd * (1 - (it.dy || 0)) - OV : OV, bend = .26;
+  for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) if (!x || !y || x === NX || y === NY) z[y * cw + x] = 0;      // cloth that runs to the edge of the photo closes there too
+  const bend = floor == null && ahead == null ? .26 : 0, zAt = (px, py) => { const j = Math.round((px - x0) / cell), k = Math.round((y0 - py) / cellY); return j < 0 || k < 0 || j >= cw || k >= ch ? 0 : z[k * cw + j]; };
   const V = new Float32Array(n * 2 * 8), zf = new Float32Array(n), zb = new Float32Array(n), X = new Float32Array(cw);
-  for (let x = 0; x < cw; x++) X[x] = (x / NX - it.ax) * Wd;
-  for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { const i = y * cw + x, b = -bend * X[x] * X[x]; zf[i] = z[i] + b; zb[i] = -z[i] * .82 + b; }
+  for (let x = 0; x < cw; x++) X[x] = x0 + x * cell;
+  if (inside) for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { const i = y * cw + x, m = inside(X[x], y0 - y * cellY); if (m > 0) z[i] = Math.min(z[i], m * most); }
+  for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { const i = y * cw + x, b = (ahead || 0) - bend * X[x] * X[x]; zf[i] = z[i] + b; zb[i] = -z[i] * .82 + b; }
   const nor = (Z, i, x, y, sign, o) => {
     const xl = Math.max(0, x - 1), xr = Math.min(NX, x + 1), yu = Math.max(0, y - 1), yd = Math.min(NY, y + 1);
     const tx = (xr - xl) * cell, tz = Z[y * cw + xr] - Z[y * cw + xl], ty = -(yd - yu) * cellY, uz = Z[yd * cw + x] - Z[yu * cw + x];
@@ -85,7 +89,7 @@ function inflate(img, it, kind, OV) {
   };
   for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
     const i = y * cw + x, yy = y0 - y * cellY;
-    for (let s = 0; s < 2; s++) { const o = (i + s * n) * 8; V[o] = X[x]; V[o + 1] = yy; V[o + 2] = s ? zb[i] : zf[i]; nor(s ? zb : zf, i, x, y, s ? -1 : 1, o); V[o + 6] = x / NX; V[o + 7] = y / NY; }
+    for (let s = 0; s < 2; s++) { const o = (i + s * n) * 8; V[o] = X[x]; V[o + 1] = yy; V[o + 2] = s ? zb[i] : zf[i]; nor(s ? zb : zf, i, x, y, s ? -1 : 1, o); if (floor != null) { const ny = V[o + 4]; V[o + 1] = floor + (s ? 0 : z[i] * (1.1 + 1.5 * (1 - y / NY))); V[o + 2] = -yy; V[o + 4] = V[o + 5]; V[o + 5] = -ny; } V[o + 6] = x / NX; V[o + 7] = y / NY; }
   }
   const on = new Uint8Array(n); for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { let f = 0; for (let dy = -1; dy <= 1 && !f; dy++) for (let dx = -1; dx <= 1; dx++) if (at(x + dx, y + dy)) { f = 1; break; } on[y * cw + x] = f; }
   const If = [], Ib = [];                                    // front sheet first, then the back, so each can be drawn with its own tint
@@ -93,46 +97,63 @@ function inflate(img, it, kind, OV) {
     const a = y * cw + x, b = a + 1, c = a + cw, e = c + 1; if (!(on[a] || on[b] || on[c] || on[e])) continue;
     If.push(a, c, b, b, c, e); Ib.push(a + n, b + n, c + n, b + n, e + n, c + n);
   }
-  return { V, I: new Uint32Array([...If, ...Ib]), Wd, Hd, top: y0, bottom: y0 - Hd };
+  return { V, I: new Uint32Array(If.concat(Ib)), zAt };
 }
 
 export function createFit(canvas, opt) {
   const gl = canvas.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "low-power" });
   if (!gl) return null;
-  const still = !!opt.still, OV = opt.OV || .035, paper = [211 / 255, 215 / 255, 213 / 255], ink = [28 / 255, 34 / 255, 37 / 255], signal = [223 / 255, 224 / 255, 46 / 255];
+  const still = !!opt.still, OV = opt.OV || .035, paper = [217 / 255, 220 / 255, 218 / 255], ink = [28 / 255, 34 / 255, 37 / 255], signal = [223 / 255, 224 / 255, 46 / 255];
   const P = program(gl, VS, FS), F = program(gl, FVS, FFS);
   const u = n => gl.getUniformLocation(P, n), fu = n => gl.getUniformLocation(F, n);
   const U = { proj: u("uProj"), view: u("uView"), rot: u("uRot"), tex: u("uTex"), tint: u("uTint") }, FU = { proj: fu("uProj"), view: fu("uView"), y: fu("uY"), r: fu("uR"), paper: fu("uPaper"), ink: fu("uInk"), signal: fu("uSignal") };
   const fvao = gl.createVertexArray(); gl.bindVertexArray(fvao); const fb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, fb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   const fl = gl.getAttribLocation(F, "aP"); gl.enableVertexAttribArray(fl); gl.vertexAttribPointer(fl, 2, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
-  const cache = new Map();
-  function mesh(img, it, kind) {
-    const key = kind + "|" + it.id + "|" + it.src; if (cache.has(key)) return cache.get(key);
-    if (cache.size > 24) { const [k, m] = cache.entries().next().value; gl.deleteVertexArray(m.vao); gl.deleteBuffer(m.vb); gl.deleteBuffer(m.ib); gl.deleteTexture(m.tex); cache.delete(k); }
-    const g = inflate(img, it, kind, OV), vao = gl.createVertexArray(); gl.bindVertexArray(vao);
-    const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, g.V, gl.STATIC_DRAW);
-    [["aPos", 3, 0], ["aNor", 3, 12], ["aUv", 2, 24]].forEach(([n, s, o]) => { const l = gl.getAttribLocation(P, n); if (l >= 0) { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, s, gl.FLOAT, false, 32, o); } });
-    const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, g.I, gl.STATIC_DRAW); gl.bindVertexArray(null);
+  /* The cloth is carried a little past its outline, so the front and back sheets meet at the side seam. */
+  const texture = (img, NX) => {
+    const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, c = document.createElement("canvas"), g = c.getContext("2d"), p = w / NX * 1.4; c.width = w; c.height = h; for (let i = 0; i < 8; i++) g.drawImage(img, Math.cos(i * Math.PI / 4) * p, Math.sin(i * Math.PI / 4) * p); g.drawImage(img, 0, 0); img = c;
     const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    const m = { vao, vb, ib, tex, count: g.I.length, half: g.I.length / 2, Wd: g.Wd, top: g.top, bottom: g.bottom }; cache.set(key, m); return m;
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return tex;
+  };
+  /* front: a different picture for the front sheet. */
+  function mesh(img, how, front) {
+    const g = inflate(img, how), vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+    const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, g.V, gl.STATIC_DRAW);
+    [["aPos", 3, 0], ["aNor", 3, 12], ["aUv", 2, 24]].forEach(([n, s, o]) => { const l = gl.getAttribLocation(P, n); if (l >= 0) { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, s, gl.FLOAT, false, 32, o); } });
+    const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, g.I, gl.STATIC_DRAW); gl.bindVertexArray(null); const back = texture(img, how.NX);
+    return { vao, vb, ib, back, front: front ? texture(front, how.NX) : back, half: g.I.length / 2, zAt: g.zAt };
   }
-  let top = null, bot = null, yaw = 0, pitch = 0, vel = 0, run = false, t0 = 0, last = 0, touched = false, drag = null, floorY = 0, mid = 0, tall = 1, wide = 1;
+  /* Only the outfit on show is kept. free: lets go of the one before. */
+  let scene = []; const free = () => { for (const m of scene.flat()) { gl.deleteVertexArray(m.vao); gl.deleteBuffer(m.vb); gl.deleteBuffer(m.ib); gl.deleteTexture(m.back); if (m.front !== m.back) gl.deleteTexture(m.front); } scene = []; };
+  /* The outfit as groups, inside out. Within a group things hide each other by depth; a later group always covers an earlier one: the top hangs outside the waistband from every side. */
+  function build({ top, bot, lay, sho, open }, imgs) {
+    const w = SIZE.BOTW / bot.ww, h = w * bot.h / bot.w, B = { x: -bot.ax * w, y: OV, w, h, NX: 84, deep: .092 }, p = sho && beside(sho, bot, imgs), floor = p ? .026 - p.y - p.h / 2 : OV - h - .012; let out, high, wideAt = w, round = 0;
+    if (lay) {
+      const q = parts({ top, lay, open }, imgs), H = q.H, L = mesh(imgs[lay.id], { x: H.x, y: -H.y, w: H.w, h: H.h, NX: 120, deep: .15 }, q.front), T = mesh(q.inner, { x: H.x, y: -H.y + q.above, w: H.w, h: H.h + q.above, NX: 120, deep: .125, inside: L.zAt, most: .84 });
+      const b = mesh(imgs[bot.id], { ...B, inside: L.zAt, most: .66 }); out = [[b, T, L]]; high = -H.y + (H.hood ? q.above : 0); wideAt = Math.max(w, H.w);
+    } else {
+      const wT = SIZE.TOPW / top.bw, hT = wT * top.h / top.w; high = hT * (1 - (top.dy || 0)) - OV; out = [[mesh(imgs[bot.id], B)], [mesh(imgs[top.id], { x: -top.ax * wT, y: high, w: wT, h: hT, NX: 116, deep: .125 })]]; wideAt = Math.max(w, wT);
+    }
+    if (sho) {
+      const at = { x: p.x - p.w / 2, w: p.w, h: p.h, NX: 220, deep: sho.photo ? .004 : .05 }; out[0].push(mesh(imgs[sho.id], p.lies ? { ...at, y: p.h * .5, floor } : { ...at, y: floor + p.h, ahead: .05 })); round = Math.hypot(p.x + p.w * .4, p.lies ? p.h * .3 : .07);
+    }
+    return { groups: out, high, floor, wide: Math.max(wideAt, 2 * round), round: Math.max(.5, wideAt * .52, round) };
+  }
+  let yaw = 0, pitch = 0, vel = 0, run = false, t0 = 0, last = 0, touched = false, drag = null, floorY = 0, mid = 0, tall = 1, wide = 1, round = .5;
   function resize() { const dpr = Math.min(2, window.devicePixelRatio || 1), w = Math.max(2, Math.round(canvas.clientWidth * dpr)), h = Math.max(2, Math.round(canvas.clientHeight * dpr)); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } if (still || !run) render(); }
   function render() {
-    if (!top || !bot || !canvas.width) return; const W = canvas.width, H = canvas.height, asp = W / H, fov = .5, tf = Math.tan(fov / 2);
+    if (!scene.length || !canvas.width) return; const W = canvas.width, H = canvas.height, asp = W / H, fov = .5, tf = Math.tan(fov / 2);
     const dist = Math.max((tall / 2) / tf / .68, (wide / 2) / (tf * asp) / .86), proj = persp(fov, asp, .1, dist + 20), v = view(yaw, .13 + pitch, mid, dist);
     gl.viewport(0, 0, W, H); gl.clearColor(paper[0], paper[1], paper[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.disable(gl.DEPTH_TEST); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
-    gl.useProgram(F); gl.uniformMatrix4fv(FU.proj, false, proj); gl.uniformMatrix4fv(FU.view, false, v.m); gl.uniform1f(FU.y, floorY); gl.uniform1f(FU.r, Math.max(.5, wide * .52));
+    gl.useProgram(F); gl.uniformMatrix4fv(FU.proj, false, proj); gl.uniformMatrix4fv(FU.view, false, v.m); gl.uniform1f(FU.y, floorY); gl.uniform1f(FU.r, round);
     gl.uniform3fv(FU.paper, paper); gl.uniform3fv(FU.ink, ink); gl.uniform3fv(FU.signal, signal); gl.bindVertexArray(fvao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.enable(gl.DEPTH_TEST); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
     gl.useProgram(P); gl.uniformMatrix4fv(U.proj, false, proj); gl.uniformMatrix4fv(U.view, false, v.m); gl.uniformMatrix3fv(U.rot, false, v.r3); gl.uniform1i(U.tex, 0); gl.activeTexture(gl.TEXTURE0);
-    for (const m of [bot, top]) {                             // trousers first, then the top over a cleared depth: the top always hangs outside the waistband, from every side
-      gl.clear(gl.DEPTH_BUFFER_BIT); gl.bindVertexArray(m.vao); gl.bindTexture(gl.TEXTURE_2D, m.tex);
-      gl.uniform1f(U.tint, 1); gl.drawElements(gl.TRIANGLES, m.half, gl.UNSIGNED_INT, 0);
-      gl.uniform1f(U.tint, .7); gl.drawElements(gl.TRIANGLES, m.half, gl.UNSIGNED_INT, m.half * 4);
+    for (const group of scene) {
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      for (const m of group) { gl.bindVertexArray(m.vao); gl.bindTexture(gl.TEXTURE_2D, m.front); gl.uniform1f(U.tint, 1); gl.drawElements(gl.TRIANGLES, m.half, gl.UNSIGNED_INT, 0); gl.bindTexture(gl.TEXTURE_2D, m.back); gl.uniform1f(U.tint, .7); gl.drawElements(gl.TRIANGLES, m.half, gl.UNSIGNED_INT, m.half * 4); }
     }
     gl.bindVertexArray(null);
   }
@@ -150,11 +171,11 @@ export function createFit(canvas, opt) {
   });
   const up = () => { if (drag && performance.now() - drag.t > 120) vel = 0; drag = null; canvas.classList.remove("drag"); };
   canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", up);
-  canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); run = false; cache.clear(); });
+  canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); run = false; scene = []; });
   return {
-    show(T, B, imgT, imgB) {
-      top = mesh(imgT, T, "top"); bot = mesh(imgB, B, "bot");
-      floorY = bot.bottom - .05; mid = (top.top + floorY) / 2 + .02; tall = top.top - floorY; wide = Math.max(top.Wd, bot.Wd);
+    /* outfit: { top, bot, lay, sho, open }, the layer and top with their necks. imgs: photos by piece id. */
+    show(outfit, imgs) {
+      free(); const b = build(outfit, imgs); scene = b.groups; floorY = b.floor; mid = (b.high + floorY) / 2 - (outfit.sho ? .07 : -.02); tall = b.high - floorY; wide = b.wide; round = b.round;
       touched = false; vel = 0; pitch = 0; yaw = still ? 0 : -5.2; drag = null;
       const dpr = Math.min(2, window.devicePixelRatio || 1); canvas.width = Math.max(2, Math.round(canvas.clientWidth * dpr)); canvas.height = Math.max(2, Math.round(canvas.clientHeight * dpr));
       if (still) { run = false; render(); } else if (!run) { run = true; t0 = last = performance.now(); requestAnimationFrame(loop); } else t0 = performance.now();
