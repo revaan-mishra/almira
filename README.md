@@ -14,8 +14,14 @@ Then open http://127.0.0.1:8123. Always use this address: the browser keeps your
 ## Files
 - `index.html`: layout and styles
 - `app.js`: wheels, spin, closet, log and saving
+- `pick.js`: which outfit a spin lands on
 - `cut.js`: background removal
 - `fit.js`: 3D view
+
+## Tests
+With Node installed, run this in the repo folder. Nothing needs installing.
+
+    node --test
 
 ## Before publishing
 The original app and its 18 sample photos were made by someone else, and no licence was found. Do not publish until that is settled.

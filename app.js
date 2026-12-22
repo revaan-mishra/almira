@@ -1,4 +1,5 @@
 import { loadImage, cutout, measure, toBlob, split, join } from "./cut.js";
+import { pickOutfit } from "./pick.js";
 
 /* ───────────── the pieces this closet came with ─────────────
    w/h are the cut-out's pixels, bw/ww the share of that width taken by the body (tops) or waistband (bottoms),
@@ -274,20 +275,16 @@ function turn(w, d) { if (w.n > 1 && !spinning) { w.tgt += d; changed(); } }
 function gotoTB(t, b) { if (spinning) return; if (t >= 0 && Wt.n) Wt.tgt += near(t - curIdx(Wt), Wt.n); if (b >= 0 && Wb.n) Wb.tgt += near(b - curIdx(Wb), Wb.n); changed(); }
 function gotoIds(t, b) { gotoTB(TOPS.findIndex(x => x.id === t), BOTS.findIndex(x => x.id === b)); }
 
-/* Spin: each free wheel runs on and stops on a clean piece picked at random. Nothing is matched. */
+/* Spin: pick.js chooses a clean outfit, with recent outfits and much-worn pieces less likely but never ruled out; each free wheel runs on to its piece. Colours are not matched. */
 function spin() {
   unlock(); if (spinning) return;
   if (!Wt.n || !Wb.n) { toast("Add a top and a bottom first"); return; }
   if (Wt.hold && Wb.hold) { toast("Both wheels are held. Release one to spin."); return; }
-  const now = performance.now(); let moved = false; const notes = [];
-  for (const w of [Wt, Wb]) {
-    if (w.hold) continue; const cur = curIdx(w), name = w === Wt ? "top" : "bottom";
-    let pool = []; for (let i = 0; i < w.n; i++) if (i !== cur && !isDirty(w.items[i])) pool.push(i);
-    if (!pool.length) {
-      if (!isDirty(w.items[cur]) || w.n < 2) { notes.push(w.n < 2 ? "Only one " + name + " in the closet" : "Only one clean " + name); continue; }
-      for (let i = 0; i < w.n; i++) if (i !== cur) pool.push(i); notes.push("Every " + name + " is in the wash");
-    }
-    let k = mod(pool[Math.floor(Math.random() * pool.length)] - cur, w.n); const least = w === Wt ? 13 : 17; while (k < least) k += w.n;
+  const now = performance.now(), wheel = w => ({ ids: w.items.map(x => x.id), cur: curIdx(w), hold: w.hold }); let moved = false;
+  const { top, bot, notes } = pickOutfit({ top: wheel(Wt), bot: wheel(Wb), dirty: S.dirty, log: S.log, today: ymd(new Date()) });
+  for (const [w, to] of [[Wt, top], [Wb, bot]]) {
+    if (to === null) continue;
+    let k = mod(to - curIdx(w), w.n); const least = w === Wt ? 13 : 17; while (k < least) k += w.n;
     w.tgt += k; moved = true;
     if (still) { w.pos = w.tgt; w.last = Math.round(w.pos); } else w.spin = { from: w.pos, to: w.tgt, t0: now, dur: (w === Wt ? 1500 : 2150) + Math.min(700, k * 9) };
   }
