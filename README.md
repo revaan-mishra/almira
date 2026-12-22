@@ -1,25 +1,108 @@
-# Almira
+<a href="https://revaan-mishra.github.io/almira/">
+<picture>
+  <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset=".github/readme/hero-phone-still.webp">
+  <source media="(max-width: 600px)" srcset=".github/readme/hero-phone.svg">
+  <source media="(prefers-reduced-motion: reduce)" srcset=".github/readme/hero-still.webp">
+  <img src=".github/readme/hero.svg" width="100%" alt="Almira. The letter i is an outfit of real clothes. It spins into the next one: Street, Old money, Main character, All black, Gallery day, Clean.">
+</picture>
+</a>
 
-A private closet that puts outfits together from your own clothes: a top, a bottom, a layer worn open or closed, and shoes. Pick a vibe and spin, or build it by hand. Log what you wore.
+# Your closet, spun into outfits
 
-Plain HTML, CSS and JavaScript. No build step, account or packages.
+Almira styles the clothes you already own. Pick a vibe and press Spin. It puts together a top, a bottom and shoes, and adds a layer when the look wants one.
 
-## Use it online
-https://revaan-mishra.github.io/almira/
+**[Open Almira](https://revaan-mishra.github.io/almira/)**
 
-Your clothes and log stay in the browser you add them in. Nothing is uploaded, and nothing carries over between devices or between the online and local versions.
+It's free and runs in your browser, with no account and nothing to install. Sample clothes are already hanging in it, so you can spin straight away.
 
-## Run it on your Mac
+## Pick a vibe
+
+<picture>
+  <source media="(max-width: 600px)" srcset=".github/readme/vibes-phone.webp">
+  <img src=".github/readme/vibes.webp" width="100%" alt="Eight outfits from one closet, each with the name of its vibe: Street, Old money, Clean, All black, Main character, Date night, Gallery day and Off duty.">
+</picture>
+
+One closet, eight ways to leave the house. Each vibe looks for its own kind of outfit in whatever you own. Rename them, remove them, or turn an outfit you love into a new one.
+
+## Keep one piece, spin the rest
+
+<picture>
+  <source media="(max-width: 600px)" srcset=".github/readme/keep-phone.webp">
+  <img src=".github/readme/keep.webp" width="100%" alt="A red striped polo, then the same polo in different outfits.">
+</picture>
+
+Already know what you want to wear? Keep it, and Almira builds the rest around it.
+
+## Wear it open or closed
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset=".github/readme/open-phone-still.webp">
+  <source media="(max-width: 600px)" srcset=".github/readme/open-phone.webp">
+  <source media="(prefers-reduced-motion: reduce)" srcset=".github/readme/open-still.webp">
+  <img src=".github/readme/open.webp" width="100%" alt="A charcoal cardigan opens to show the pale blue shirt under it, then closes again.">
+</picture>
+
+You add one photo of a jacket, zipped up and laid flat. Almira opens it for you and shows what you're wearing underneath.
+
+## Turn it around
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset=".github/readme/turn-phone-still.webp">
+  <source media="(max-width: 600px)" srcset=".github/readme/turn-phone.webp">
+  <source media="(prefers-reduced-motion: reduce)" srcset=".github/readme/turn-still.webp">
+  <img src=".github/readme/turn.webp" width="100%" alt="The same outfit in 3D, turning from side to side on a round stand.">
+</picture>
+
+See any outfit in 3D, made from the same flat photos. In the app, you turn it by dragging.
+
+## One screen, one outfit
+
+<picture>
+  <source media="(max-width: 600px)" srcset=".github/readme/app-phone.webp">
+  <img src=".github/readme/app.webp" width="100%" alt="The Outfit screen: one outfit in the middle, its pieces listed with Change and Keep, and a yellow Spin button.">
+</picture>
+
+Spin when you want ideas, or change any piece by hand. Press **Wear it today** to add the outfit to your week, and later spins lean towards clothes you haven't worn in a while.
+
+## Hang your own clothes
+
+Lay a piece flat, take a photo and add it. Almira cuts out the background, reads the colour and hangs it with the rest.
+
+Your photos and log stay in the browser you add them in. Nothing is uploaded. **Save a backup** in Closet puts everything in one file, which you can restore in another browser or on another device.
+
+The name comes from *almirah*, the South Asian word for a wardrobe.
+
+---
+
+## Under the lining
+
+Plain HTML, CSS and JavaScript. No build step, no packages, and no requests to anywhere else.
+
+<details>
+<summary><b>Run it on your Mac</b></summary>
+
 Double-click `start.command`, or run:
 
-    python3 -m http.server 8123 --bind 127.0.0.1
+```bash
+python3 -m http.server 8123 --bind 127.0.0.1
+```
 
-Then open http://127.0.0.1:8123. Always use this address: the browser keeps your clothes and log under it.
+Then open http://127.0.0.1:8123. Always use this address: the browser keeps your clothes and log under it. The online and local versions don't share clothes.
 
-## Back up
-In Closet, **Save a backup** downloads one file with your clothes, photos, vibes and log. **Restore a backup** adds what is missing and keeps what is already there, so it also works for copying a closet to another browser or device. The file is not locked: anyone who has it can see your photos and log.
+</details>
 
-## Files
+<details>
+<summary><b>Back up and restore</b></summary>
+
+In Closet, **Save a backup** downloads one file with your clothes, photos, vibes and log. **Restore a backup** adds what is missing and keeps what is already there.
+
+The file is not locked: anyone who has it can see your photos and log.
+
+</details>
+
+<details>
+<summary><b>Find your way around the code</b></summary>
+
 - `index.html`: layout and styles
 - `app.js`: the screens, closet and log
 - `stage.js`: what is on now, and how it moves
@@ -34,12 +117,17 @@ In Closet, **Save a backup** downloads one file with your clothes, photos, vibes
 
 When a change goes online, raise the number after `?v=` in `index.html` and in every `import` line, all to the same number. Browsers then never mix old and new files; a test checks it.
 
-## Tests
-With Node installed, run this in the repo folder. Nothing needs installing.
+With Node installed, run the tests in the repo folder. Nothing needs installing.
 
-    node --test
+```bash
+node --test
+```
 
-## Credits
+</details>
+
+<details>
+<summary><b>Credits and licences</b></summary>
+
 Almira grew out of an earlier closet app called Hunting Tooth. Some of the code and 18 sample photos of tops and bottoms come from it. No licence for reuse has been set. Hangers and background were cleaned out of those photos.
 
 The sample jacket was cut out from a free photo:
@@ -53,3 +141,7 @@ The sample shoes are pictures made from 3D scans of real shoes: [Scanned Objects
 - Red slip-ons: `Timberland_Mens_Earthkeepers_Casco_Bay_Canvas_SlipOn`
 
 The typeface is Mona Sans, under the SIL Open Font License in `fonts/`.
+
+The pictures on this page are made from the same photos, with Almira's own drawing code.
+
+</details>
