@@ -3,8 +3,8 @@ const ISO = /^\d{4}-\d\d-\d\d$/, HEX = /^#[0-9a-f]{6}$/i, UID = /^u-[a-z0-9]{4,1
 const num = (v, a, b, d) => typeof v === "number" && isFinite(v) ? Math.min(b, Math.max(a, v)) : d;
 const str = (v, n) => typeof v === "string" ? v.slice(0, n) : "";
 /* own: added pieces (k: top, bot, lay or sho; front: the size of a second photo, for shoes seen from the front). dirty: from when Almira kept track of washing; nothing reads it now, it is only passed on as it was. log: day -> [top, bottom], or [top, bottom, layers, shoes] when more was worn; layers is a list of [id, worn open].
-   facts: piece id -> what Rev said about it. vibes: null while the starting set is untouched. vibe: the one Spin aims for, or "any". layers: false when layers are switched off. front: shoes are shown from the front. */
-export const blank = () => ({ v: 2, log: {}, dirty: [], hidden: [], own: [], sound: true, facts: {}, vibes: null, vibe: "any", layers: true, front: false });
+   facts: piece id -> what Rev said about it. vibes: null while the starting set is untouched. vibe: the one Spin aims for, or "any". layers: false when layers are switched off. front: shoes are shown from the front. ask: a question put to a friend that is still open, see cleanAsk. */
+export const blank = () => ({ v: 2, log: {}, dirty: [], hidden: [], own: [], sound: true, facts: {}, vibes: null, vibe: "any", layers: true, front: false, ask: null });
 const FIRST = ["top", "bot"], LATER = ["lay", "sho"], isId = s => typeof s === "string" && s.length > 0 && s.length <= 16;
 export function cleanOwn(a, kinds = FIRST) {
   const out = [], seen = new Set(); if (!Array.isArray(a)) return out;
@@ -48,16 +48,23 @@ const cleanVibes = a => {
   }
   return r;
 };
+/* A question put to a friend. k: the kind of piece, ids: what they choose from, in the order of the letters, o: the outfit it was about, why: what it is for. */
+export const cleanAsk = q => {
+  if (!q || typeof q !== "object" || !["lay", "top", "bot", "sho"].includes(q.k) || !Array.isArray(q.o)) return null;
+  const ids = cleanIds(q.ids).slice(0, 3), o = outfit(...q.o); return ids.length > 1 && o ? { k: q.k, ids, o, why: str(q.why, 40) } : null;
+};
+/* The same outfit with one piece changed. open: how a layer is worn. */
+export function withPiece([t, b, l = [], s = null], k, id, open) { return outfit(k === "top" ? id : t, k === "bot" ? id : b, k === "lay" ? [[id, !!open]] : l, k === "sho" ? id : s); }
 /* Saved data lives under two names. The first keeps the form it has always had, so an older copy of the app, still open in a tab or kept by the browser,
    can go on saving without dropping what it has never heard of. Everything since then is under the second. */
 const base = S => { const log = {}; for (const k in S.log) log[k] = S.log[k].slice(0, 2); return { v: 2, log, dirty: S.dirty, hidden: S.hidden, own: S.own.filter(x => FIRST.includes(x.k)), sound: S.sound }; };
-const extras = S => { const days = {}; for (const k in S.log) if (S.log[k].length > 2) days[k] = S.log[k]; return { v: 1, own: S.own.filter(x => LATER.includes(x.k)), facts: S.facts, vibes: S.vibes, vibe: S.vibe, layers: S.layers, front: S.front, days }; };
+const extras = S => { const days = {}; for (const k in S.log) if (S.log[k].length > 2) days[k] = S.log[k]; return { v: 1, own: S.own.filter(x => LATER.includes(x.k)), facts: S.facts, vibes: S.vibes, vibe: S.vibe, layers: S.layers, front: S.front, days, ...(S.ask && { ask: S.ask }) }; };
 const NOTHING = JSON.stringify(extras(blank()));
 export const fill = (S, d, more) => {
   const x = more && typeof more === "object" ? more : {}, days = x.days && typeof x.days === "object" ? x.days : {}, late = cleanOwn(x.own, LATER), moved = new Set(late.map(p => p.id));
   S.log = cleanLog(d.log); S.dirty = cleanIds(d.dirty); S.hidden = cleanIds(d.hidden); S.own = [...cleanOwn(d.own).filter(p => !moved.has(p.id)), ...late]; S.sound = d.sound !== false;
   for (const k in S.log) { const v = Array.isArray(days[k]) && outfit(...days[k]); if (v && v[0] === S.log[k][0] && v[1] === S.log[k][1]) S.log[k] = v; }      // an older copy may have replaced the day's outfit since
-  S.facts = cleanFacts(x.facts); S.vibes = cleanVibes(x.vibes); S.vibe = typeof x.vibe === "string" && VID.test(x.vibe) ? x.vibe : "any"; S.layers = x.layers !== false; S.front = x.front === true;
+  S.facts = cleanFacts(x.facts); S.vibes = cleanVibes(x.vibes); S.vibe = typeof x.vibe === "string" && VID.test(x.vibe) ? x.vibe : "any"; S.layers = x.layers !== false; S.front = x.front === true; S.ask = cleanAsk(x.ask);
 };
 
 /* One closet, any number of open tabs. Call pull() before each change, so the change is made to what is stored now and not to what this tab last saw.
