@@ -1,11 +1,11 @@
-import { loadImage, cutout, measure, toBlob, readURL } from "./cut.js?v=6";
-import { blank, cleanIds, FACE, keeper, merge, outfit, packBackup, photosOf, readBackup, sameOutfit } from "./data.js?v=6";
-import { ideas, lookbook, pickOutfit, seeded } from "./pick.js?v=6";
-import { KINDS, describe, factsOf, looksOf, rater, startVibes, wear } from "./style.js?v=6";
-import { DEMO, FIRST18, T0, B0 } from "./samples.js?v=6";
-import { cloth, draw, extent } from "./figure.js?v=6";
-import { guessLine, lineOf, shapeFrom } from "./layer.js?v=6";
-import { ORDER, W, cur, look, makeStage } from "./stage.js?v=6";
+import { loadImage, cutout, measure, toBlob, readURL } from "./cut.js?v=7";
+import { blank, cleanIds, FACE, keeper, merge, outfit, packBackup, photosOf, readBackup, sameOutfit } from "./data.js?v=7";
+import { ideas, lookbook, pickOutfit, seeded } from "./pick.js?v=7";
+import { KINDS, describe, factsOf, looksOf, rater, startVibes, wear } from "./style.js?v=7";
+import { DEMO, FIRST18, T0, B0 } from "./samples.js?v=7";
+import { cloth, draw, extent } from "./figure.js?v=7";
+import { guessLine, lineOf, shapeFrom } from "./layer.js?v=7";
+import { ORDER, W, cur, look, makeStage } from "./stage.js?v=7";
 
 const DEMO_ID = new Set(DEMO.map(x => x.id));
 
@@ -520,7 +520,7 @@ function renderFit() {
 }
 async function openFit() {
   const me = fitNow = saved(); if (!me) return; const p = asPieces(me); $("fit").hidden = false; $("fitFlat").hidden = true; renderFit(); cover(); $("fDone").focus({ preventScroll: true });
-  try { fitMod = fitMod || await import("./fit.js?v=6"); fitApi = fitApi || fitMod.createFit($("fitC"), { still }); } catch (e) { fitApi = null; }
+  try { fitMod = fitMod || await import("./fit.js?v=7"); fitApi = fitApi || fitMod.createFit($("fitC"), { still }); } catch (e) { fitApi = null; }
   await wanted([p.top, p.bot, p.lay, p.sho]); if (fitNow !== me) return; const f = x => x && pics[x.id] ? shape(x) : null, o = { top: f(p.top), bot: f(p.bot), lay: f(p.lay), sho: f(look(p.sho)), open: p.open };
   if (fitApi && o.top && o.bot) { $("fitC").hidden = false; fitApi.show(o, pics); }
   else { $("fitC").hidden = true; const box = $("fitFlat"); box.textContent = ""; box.hidden = false; box.append(hang(p)); }      // no 3D here: the same outfit, flat

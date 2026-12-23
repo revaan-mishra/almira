@@ -1,4 +1,4 @@
-import { SIZE, beside, parts } from "./figure.js?v=6";
+import { SIZE, beside, parts } from "./figure.js?v=7";
 /* The fit, standing up. Each flat cut-out is inflated into a soft volume: the further a point is from the
    garment's edge, the further it stands off the page, up to a body's thickness. Front and back sheets share
    the one photo (the back is the front, darkened: nobody photographed the back). Plain WebGL2, no library. */

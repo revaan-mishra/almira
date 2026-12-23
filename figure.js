@@ -1,5 +1,5 @@
 /* One outfit on a canvas: shoes, bottom, top, layer. U: pixels for one unit, the width the wheels are measured in. x: the centre line, y: the waist. */
-import { edges, fronts, opening } from "./layer.js?v=6";
+import { edges, fronts, opening } from "./layer.js?v=7";
 export const OV = .035;
 const TOPW = .5, LAYW = .56, BOTW = .4, HIGH = 1.03, kept = new Map(), seen = new WeakMap();
 const mid = it => it.neck.mid || (it.neck.l[0][0] + it.neck.r[0][0]) / 2;
@@ -27,6 +27,10 @@ function pixels(it, img, W) {                              // the layer's photo 
 export function extent({ top, bot, lay, sho }, imgs) {
   const sides = [lay ? [lay, LAYW / lay.bw] : top && [top, TOPW / top.bw], bot && [bot, BOTW / bot.ww]].filter(Boolean), s = sho && beside(sho, bot, imgs);
   return { x0: Math.min(-.2, ...sides.map(([p, w]) => -p.ax * w)), x1: Math.max(.2, ...sides.map(([p, w]) => (1 - p.ax) * w), s ? s.x + s.w / 2 : 0) };
+}
+/* Keeps an outfit that reaches from x0 to x1 inside a picture this wide: moved aside first, and made smaller only if it still does not fit. x: where its centre line would like to be. Gives the scale and the move. */
+export function room({ x0, x1 }, { width, x, U, edge }) {
+  const k = Math.min(1, (width - 2 * edge) / ((x1 - x0) * U)); return { k, dx: Math.max(edge - x0 * U * k, Math.min(width - edge - x1 * U * k, x)) - x };
 }
 /* One piece alone, hanging from the waist line: up for a top, down for a bottom. */
 export function piece(g, it, img, { x = 0, y = 0, U, up }) { const w = (up ? TOPW / it.bw : BOTW / it.ww) * U, h = w * it.h / it.w; g.drawImage(img, x - it.ax * w, up ? y + OV * U - h * (1 - (it.dy || 0)) : y - OV * U, w, h); }
