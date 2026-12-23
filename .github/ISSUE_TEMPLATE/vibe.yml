@@ -1,0 +1,37 @@
+name: Suggest a vibe
+description: A look the closet is missing.
+title: "Vibe: "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Almira starts with Street, Old money, Clean, All black, Main character, Date night, Gallery day and Off duty. What should hang next to them?
+  - type: input
+    id: name
+    attributes:
+      label: What's it called?
+      description: Something you'd say out loud on your way out of the house.
+      placeholder: Sunday market
+    validations:
+      required: true
+  - type: textarea
+    id: feeling
+    attributes:
+      label: What are you pulling off?
+      description: Where you're going and how you want to look.
+    validations:
+      required: true
+  - type: textarea
+    id: clothes
+    attributes:
+      label: What would you wear?
+      description: Kinds of clothes, colours, loose or slim, layered or not. One or two full outfits is perfect.
+      placeholder: Loose linen shirt, faded jeans, white trainers. No jacket.
+    validations:
+      required: true
+  - type: input
+    id: different
+    attributes:
+      label: Which vibe is closest, and what makes this one different?
+      placeholder: Off duty, but lighter and a bit more dressed.

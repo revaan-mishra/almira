@@ -1,0 +1,65 @@
+<picture>
+  <source media="(max-width: 600px)" srcset="readme/contributing-phone.webp">
+  <img src="readme/contributing.webp" width="100%" alt="A shirt, then the same shirt with trousers, then with a cardigan over it, then with shoes.">
+</picture>
+
+# Add a piece
+
+Every outfit starts with one thing. So does helping: a bug you spotted, a vibe we're missing, or a line of code.
+
+## No code needed
+
+- **[Something looks off](https://github.com/revaan-mishra/almira/issues/new?template=bug.yml).** A jacket that opens strangely, a cut-out with a missing sleeve, a button that does nothing.
+- **[Suggest a vibe](https://github.com/revaan-mishra/almira/issues/new?template=vibe.yml).** Name the look and what you'd wear for it.
+- **[Share an idea](https://github.com/revaan-mishra/almira/issues/new?template=idea.yml).** Tell us what you were trying to do when you wished for it.
+
+Everything posted here is public. Keep your backup file to yourself: it holds your photos and your log.
+
+## Try it on
+
+There is nothing to install. Fork the repo, then run this in its folder:
+
+```bash
+python3 -m http.server 8123 --bind 127.0.0.1
+```
+
+Open http://127.0.0.1:8123 and spin. The [README](../README.md) shows which file does what, under **Find your way around the code**.
+
+Planning something big? Open an idea first, so you don't sew a whole coat nobody ordered.
+
+## What makes it Almira
+
+**The clothes are the loudest thing on screen.** Everything around them is concrete and graphite.
+
+**Yellow means Spin.** Nothing else gets it, apart from one tiny marker in the 3D view.
+
+**One job per screen.** If a screen needs explaining, it's carrying too much.
+
+**Plain words, one typeface.** Sentence case, Mona Sans, and names people would say out loud.
+
+**It stays in your browser.** No accounts, no uploads, no trackers, no requests to anywhere else.
+
+**Plain HTML, CSS and JavaScript.** No packages and no build step.
+
+A few things were left out on purpose: marking clothes for the wash, explaining each spin, learning your taste from your log, and advice about your closet.
+
+## Before you send it
+
+1. **Run the tests.** You need Node, and nothing else.
+
+   ```bash
+   node --test
+   ```
+
+2. **Look at it.** Try a wide window and a phone-sized one.
+3. **Protect what people have saved.** Clothes and logs from older versions must still open. Never rename the storage keys in `app.js`, or saved clothes will disappear.
+4. **Changed an app file?** Raise the number after `?v=` in `index.html` and in every `import` line, all to the same number.
+5. **Adding a photo?** Only use one whose licence allows a public app, and add its source to the credits in the README.
+
+Then open a pull request. Keep it to one change, and add a before and after picture if it changes how something looks.
+
+## About the licence
+
+Almira is open source under the [MIT licence](../LICENSE), and anything you add is shared under it too. The sample jacket, the shoes and the typeface keep their own licences, listed in the [README](../README.md) under **Credits and licences**.
+
+Be kind while you're here. The [code of conduct](CODE_OF_CONDUCT.md) is short.

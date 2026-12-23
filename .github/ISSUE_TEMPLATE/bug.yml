@@ -1,0 +1,39 @@
+name: Something looks off
+description: A loose thread, a missing sleeve, a button that does nothing.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for spotting it. Everything here is public, so please don't attach your backup file: it holds your photos and your log.
+  - type: textarea
+    id: what
+    attributes:
+      label: What went wrong?
+      description: What you saw, and what you expected instead.
+      placeholder: I opened the cardigan and the shirt under it disappeared.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it too?
+      description: The steps, one per line. If it also happens with the sample clothes, say so.
+      placeholder: |
+        1. Pick Gallery day
+        2. Press Spin
+        3. Press Open
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Which browser and device?
+      placeholder: Safari on an iPhone 15
+    validations:
+      required: true
+  - type: textarea
+    id: picture
+    attributes:
+      label: Got a picture?
+      description: Drop a screenshot here, but only one you're happy for anyone to see.

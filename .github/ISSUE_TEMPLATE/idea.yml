@@ -1,0 +1,23 @@
+name: Share an idea
+description: Something Almira could do, or do better.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: moment
+    attributes:
+      label: What were you trying to do?
+      description: Start with the moment, not the feature.
+      placeholder: I was packing for three days and wanted outfits that share one pair of shoes.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+      description: A rough idea is fine. So is a sketch.
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: |
+        Almira stays in your browser, with no accounts, uploads or trackers. Ideas that work that way fit best.

@@ -13,7 +13,7 @@ Almira styles the clothes you already own. Pick a vibe and press Spin. It puts t
 
 **[Open Almira](https://revaan-mishra.github.io/almira/)**
 
-It's free and runs in your browser, with no account and nothing to install. Sample clothes are already hanging in it, so you can spin straight away.
+It's free, open source and runs in your browser, with no account and nothing to install. Sample clothes are already hanging in it, so you can spin straight away.
 
 ## Pick a vibe
 
@@ -128,7 +128,9 @@ node --test
 <details>
 <summary><b>Credits and licences</b></summary>
 
-Almira grew out of an earlier closet app called Hunting Tooth. Some of the code and 18 sample photos of tops and bottoms come from it. No licence for reuse has been set. Hangers and background were cleaned out of those photos.
+Almira is open source under the [MIT licence](LICENSE). Use it, change it and share it, and keep the licence notice with it. The jacket, the shoes and the typeface below come from other people and keep their own licences.
+
+Almira grew out of an earlier closet app called Hunting Tooth. Some of the code and 18 sample photos of tops and bottoms come from it. Hangers and background were cleaned out of those photos.
 
 The sample jacket was cut out from a free photo:
 - Zip jacket: [Bulbul Ahmed](https://unsplash.com/photos/blue-zip-up-hoodie-jacket-TcRaVI3LXds), Unsplash License

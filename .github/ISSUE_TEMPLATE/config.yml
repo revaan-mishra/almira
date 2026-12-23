@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Keep it zipped
+    url: https://github.com/revaan-mishra/almira/security/policy
+    about: Found a way into someone's closet? Tell us privately, not in an issue.
