@@ -1,6 +1,6 @@
 <picture>
-  <source media="(max-width: 600px)" srcset="readme/conduct-phone.webp">
-  <img src="readme/conduct.webp" width="100%" alt="Four very different outfits side by side, all from one closet.">
+  <source media="(max-width: 600px)" srcset="https://github.com/revaan-mishra/almira/raw/main/.github/readme/conduct-phone.webp">
+  <img src="https://github.com/revaan-mishra/almira/raw/main/.github/readme/conduct.webp" width="100%" alt="Four very different outfits side by side, all from one closet.">
 </picture>
 
 # Every vibe is welcome

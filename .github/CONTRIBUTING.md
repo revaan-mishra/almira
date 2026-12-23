@@ -1,6 +1,6 @@
 <picture>
-  <source media="(max-width: 600px)" srcset="readme/contributing-phone.webp">
-  <img src="readme/contributing.webp" width="100%" alt="A shirt, then the same shirt with trousers, then with a cardigan over it, then with shoes.">
+  <source media="(max-width: 600px)" srcset="https://github.com/revaan-mishra/almira/raw/main/.github/readme/contributing-phone.webp">
+  <img src="https://github.com/revaan-mishra/almira/raw/main/.github/readme/contributing.webp" width="100%" alt="A shirt, then the same shirt with trousers, then with a cardigan over it, then with shoes.">
 </picture>
 
 # Add a piece
@@ -23,7 +23,7 @@ There is nothing to install. Fork the repo, then run this in its folder:
 python3 -m http.server 8123 --bind 127.0.0.1
 ```
 
-Open http://127.0.0.1:8123 and spin. The [README](../README.md) shows which file does what, under **Find your way around the code**.
+Open http://127.0.0.1:8123 and spin. The [README](https://github.com/revaan-mishra/almira/blob/main/README.md) shows which file does what, under **Find your way around the code**.
 
 Planning something big? Open an idea first, so you don't sew a whole coat nobody ordered.
 
@@ -60,6 +60,6 @@ Then open a pull request. Keep it to one change, and add a before and after pict
 
 ## About the licence
 
-Almira is open source under the [MIT licence](../LICENSE), and anything you add is shared under it too. The sample jacket, the shoes and the typeface keep their own licences, listed in the [README](../README.md) under **Credits and licences**.
+Almira is open source under the [MIT licence](https://github.com/revaan-mishra/almira/blob/main/LICENSE), and anything you add is shared under it too. The sample jacket, the shoes and the typeface keep their own licences, listed in the [README](https://github.com/revaan-mishra/almira/blob/main/README.md) under **Credits and licences**.
 
-Be kind while you're here. The [code of conduct](CODE_OF_CONDUCT.md) is short.
+Be kind while you're here. The [code of conduct](https://github.com/revaan-mishra/almira/blob/main/.github/CODE_OF_CONDUCT.md) is short.

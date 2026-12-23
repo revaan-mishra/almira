@@ -1,6 +1,6 @@
 <picture>
-  <source media="(max-width: 600px)" srcset="readme/security-phone.webp">
-  <img src="readme/security.webp" width="100%" alt="A blue jacket, zipped all the way up.">
+  <source media="(max-width: 600px)" srcset="https://github.com/revaan-mishra/almira/raw/main/.github/readme/security-phone.webp">
+  <img src="https://github.com/revaan-mishra/almira/raw/main/.github/readme/security.webp" width="100%" alt="A blue jacket, zipped all the way up.">
 </picture>
 
 # Keep it zipped
