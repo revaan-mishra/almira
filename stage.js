@@ -1,9 +1,9 @@
 /* The outfit on screen: what hangs where, how it is drawn, and how it moves from one outfit to the next. */
-import { beside, draw, extent, piece, room, stand } from "./figure.js?v=8";
+import { beside, draw, extent, piece, room, stand } from "./figure.js?v=9";
 export const ORDER = ["lay", "top", "bot", "sho"];
 const mod = (a, n) => ((a % n) + n) % n;
 const peg = () => ({ items: [], i: 0, hold: false });
-/* One peg for each kind of piece: what could hang there, which one does, and whether it is kept. The first place on the layer peg is null, for no layer. open: the layer is worn open. */
+/* One peg for each kind of piece: what could hang there, which one does, and whether it is locked. The first place on the layer peg is null, for no layer. open: the layer is worn open. */
 export const W = { lay: { ...peg(), items: [null] }, top: peg(), bot: peg(), sho: peg(), open: false, front: false };
 /* A pair of shoes the way it is to be seen: from the front when that is asked for and there is a picture of it. */
 export const look = s => W.front && s && s.front && s.front.src ? s.front : s;

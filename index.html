@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Almira</title><style>
+<title>Almira</title>
+<meta name="description" content="Spin the clothes you own into outfits. Free and private: your photos stay in your browser.">
+<link rel="canonical" href="https://revaan-mishra.github.io/almira/">
+<link rel="icon" href="favicon.ico" sizes="32x32"><link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#d9dcda"><meta name="apple-mobile-web-app-title" content="Almira">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Almira"><meta property="og:title" content="Almira: your closet, spun into outfits"><meta property="og:description" content="Spin the clothes you own into outfits. Free and private: your photos stay in your browser."><meta property="og:url" content="https://revaan-mishra.github.io/almira/"><meta property="og:image" content="https://revaan-mishra.github.io/almira/icons/card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Almira. Three outfits made from one closet."><meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="modulepreload" href="app.js?v=9"><link rel="modulepreload" href="cut.js?v=9"><link rel="modulepreload" href="data.js?v=9"><link rel="modulepreload" href="pick.js?v=9"><link rel="modulepreload" href="style.js?v=9"><link rel="modulepreload" href="samples.js?v=9"><link rel="modulepreload" href="figure.js?v=9"><link rel="modulepreload" href="layer.js?v=9"><link rel="modulepreload" href="stage.js?v=9"><link rel="modulepreload" href="share.js?v=9"><style>
 @font-face{font-family:Mona;src:url(fonts/mona-sans.woff2) format("woff2");font-weight:200 900;font-stretch:75% 125%;font-display:swap}
 /* Concrete, graphite, one sulphur-yellow control. Yellow is reserved for Spin: nothing else may use it. */
 :root{color-scheme:light;--paper:#d9dcda;--slab:#e6e8e7;--ink:#1c2225;--ink2:#525c60;--ink3:#879094;--line:rgba(28,34,37,.16);--signal:#dfe02e;--wash:#93392a;--ease:cubic-bezier(.2,.7,.2,1);
@@ -8,15 +14,16 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--paper);color:var(--ink);font:450 15px/1.4 Mona,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
-button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 button:disabled{cursor:default;opacity:.4}
 :focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:2px}
 h1,h2,h3,p,ol,ul{margin:0;padding:0;list-style:none;font:inherit}
 [hidden]{display:none!important}
 /* One rule for words: ink can be pressed, grey cannot. */
 .t{font-weight:550;padding:8px 0;white-space:nowrap}.t:hover:not(:disabled),.lnk:hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1.5px}
+.t:active:not(:disabled){opacity:.55}
 #head{position:absolute;inset:0 0 auto 0;height:var(--head);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 var(--side);z-index:62}
-.mark{font-weight:650;font-size:18px;font-stretch:118%;letter-spacing:-.02em}
+.mark{justify-self:start;padding:10px 0;font-weight:650;font-size:18px;font-stretch:118%;letter-spacing:-.02em}
 nav{display:flex;gap:36px}nav button{padding:10px 0;color:var(--ink2)}nav button:hover{color:var(--ink)}nav button[aria-pressed=true]{color:var(--ink);font-weight:650}
 #add{justify-self:end}
 #app{position:absolute;inset:0;overflow:hidden}
@@ -27,9 +34,10 @@ nav{display:flex;gap:36px}nav button{padding:10px 0;color:var(--ink2)}nav button
 #vibe{font-weight:650;font-size:41px;line-height:1;font-stretch:120%;letter-spacing:-.04em;text-wrap:balance;margin-left:-2px;overflow-wrap:anywhere}
 .ways{display:flex;gap:26px;margin-top:14px}
 #foot{margin-top:auto}
-#spin{position:relative;display:block;width:100%;height:88px;border-radius:4px;background:var(--signal);overflow:hidden;padding:0 26px;font-weight:650;font-size:30px;font-stretch:120%;letter-spacing:-.035em;transition:transform .16s var(--ease)}#spin:active{transform:translateY(2px)}
+#spins{display:flex;gap:10px;width:100%}#undo{flex:none;width:88px;border-radius:4px;background:var(--slab);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-weight:550;font-size:14px;transition:background .2s,transform .16s var(--ease)}#undo:hover:not(:disabled){background:#f0f2f1}#undo:active:not(:disabled){transform:translateY(2px)}#undo:disabled{opacity:1;color:var(--ink3)}#undo svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#spin{position:relative;display:block;flex:1;height:88px;border-radius:4px;background:var(--signal);overflow:hidden;padding:0 26px;line-height:1.15;font-weight:650;font-size:30px;font-stretch:120%;letter-spacing:-.035em;transition:transform .16s var(--ease)}#spin:active{transform:translateY(2px)}
 #spin em{position:absolute;right:0;top:0;bottom:0;width:44%;background:repeating-linear-gradient(90deg,rgba(40,41,4,.6) 0 3px,rgba(255,255,220,.55) 3px 4px,transparent 4px 11px);background-position-x:var(--r,0);-webkit-mask:linear-gradient(90deg,transparent,#000 60%);mask:linear-gradient(90deg,transparent,#000 60%)}
-#spin.told em{display:none}#say{display:block;font-weight:500;font-size:15px;letter-spacing:0;font-stretch:100%}
+#spin.told em{display:none}#spin.stay em{width:20%}#say{display:block;font-weight:500;font-size:14.5px;line-height:1.3;letter-spacing:-.005em;font-stretch:100%;white-space:nowrap}
 #log{display:block;width:100%;height:56px;margin-top:10px;border-radius:4px;background:var(--ink);color:#eef0ef;font-weight:600;font-size:16px;padding:0 26px}#log[aria-pressed=true]{background:none;color:var(--ink);box-shadow:0 0 0 1.5px var(--ink) inset}
 .go{display:flex;gap:26px;margin-top:12px}
 /* ── building it by hand ── */
@@ -38,8 +46,12 @@ nav{display:flex;gap:36px}nav button{padding:10px 0;color:var(--ink2)}nav button
 .pic{display:block;width:84px;height:96px;border-radius:4px;transition:background .2s}.pic:hover{background:rgba(255,255,255,.4)}.pic img{display:block;width:100%;height:100%;object-fit:contain;padding:6px;filter:var(--photo)}
 .pic.none{display:flex;align-items:center;justify-content:center;border:1.5px dashed #8b9497;font-weight:500;font-size:30px;line-height:1;color:var(--ink2)}.pic.none i{font-style:normal}
 #wear .r b{display:block;font-weight:450;font-size:16px;color:var(--ink2);line-height:1.3}
-.do{display:flex;gap:18px}.do [aria-pressed=true]{font-weight:700;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
-.slot{display:none}.loose{align-self:flex-start}
+.do{display:flex;gap:18px}.do [aria-pressed=true]:not(.lk){font-weight:700;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.slot{display:none}
+/* The lock: open and outlined, or closed and filled, like every other thing here that is switched on. */
+.do{align-items:center}.do>*{flex:none}.lk{display:inline-flex;align-items:center;gap:6px;padding:5px 11px 5px 8px;border-radius:4px;box-shadow:0 0 0 1px var(--line) inset;line-height:1.3;transition:background .18s,color .18s}.lk:hover:not(:disabled){text-decoration:none;box-shadow:0 0 0 1.5px var(--ink) inset}.lk[aria-pressed=true]{background:var(--ink);color:#f1f3f2;box-shadow:none}
+.lk svg{width:16px;height:16px;flex:none;overflow:visible;fill:currentColor}.lk path{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}.lk .on,.lk[aria-pressed=true] .un{display:none}.lk[aria-pressed=true] .on{display:inline}.lk.snap .on{animation:snap .3s var(--ease)}@keyframes snap{0%{transform:translateY(-2.500px)}55%{transform:translateY(.9px)}}
+.loose{align-self:flex-start}
 #wear .r.opens{row-gap:4px}#wear .r.opens .pic{grid-row:1/3}
 #oc{position:relative;display:grid;grid-template-columns:1fr 1fr;width:160px;height:40px;padding:3px;border-radius:6px;background:rgba(255,255,255,.5)}#oc button{position:relative;text-align:center;font-weight:550;transition:color .3s}#oc [aria-pressed=true]{color:#eef0ef}
 #oc::before{content:"";position:absolute;left:3px;top:3px;bottom:3px;width:calc(50% - 3px);border-radius:4px;background:var(--ink);transition:transform .45s cubic-bezier(.6,0,.2,1)}#oc.shutd::before{transform:translateX(100%)}
@@ -133,7 +145,7 @@ nav{display:flex;gap:36px}nav button{padding:10px 0;color:var(--ink2)}nav button
 #shIds{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:82px;gap:6px;max-height:176px;overflow-y:auto;padding:3px;margin:0 -3px;scrollbar-width:thin}#shIds .pic,#asked .pic{position:relative;width:100%;height:100%}#shIds [aria-pressed=true]{background:rgba(255,255,255,.55);box-shadow:0 0 0 2px var(--ink)}#shIds :focus-visible{outline-offset:-4px}
 #shIds i,#asked i{position:absolute;left:4px;top:4px;width:22px;height:22px;border-radius:3px;background:var(--ink);color:#f1f3f2;font-style:normal;font-weight:650;font-size:13px;line-height:22px;text-align:center}
 #asked{margin:auto 0;padding:14px 16px 16px;border-radius:4px;background:var(--slab)}.qh{display:grid;grid-template-columns:1fr auto;align-items:center}.qh b{font-weight:650;font-size:17px;letter-spacing:-.015em}.qh span{grid-row:2;color:var(--ink2)}.qs{display:flex;gap:8px;margin-top:10px}#asked .pic{height:84px;background:rgba(255,255,255,.4)}#asked .pic:hover{background:rgba(255,255,255,.75)}#app.build #asked{display:none}#sh .dbtn{position:sticky;bottom:-28px;margin-bottom:-28px;padding:10px 0 28px;background:var(--slab);z-index:2}
-@media(min-width:1024px) and (max-width:1199px){:root{--side:32px}#stage{inset:0 326px 0 270px}#wear{left:32px;width:236px}#panel{right:32px;width:280px}#vibe{font-size:36px}#wear .r{grid-template-columns:60px 1fr;gap:12px}#wear .r .pic{width:60px;height:72px}.do{gap:14px}#wear .r b{font-size:15px}.tabs{gap:9px}.tabs button{font-size:14.5px;letter-spacing:-.02em;font-stretch:100%}.tabs .t{font-size:14.5px}#grid{grid-auto-rows:88px}}
+@media(min-width:1024px) and (max-width:1199px){:root{--side:32px}#stage{inset:0 326px 0 270px}#wear{left:32px;width:236px}#panel{right:32px;width:280px}#vibe{font-size:36px}#wear .r{grid-template-columns:60px 1fr;gap:12px}#wear .r .pic{width:60px;height:72px}.do{gap:10px}.lk{gap:4px;padding:5px 8px 5px 5px}#undo{width:72px}#spin{padding:0 20px}#spin.stay em{display:none}#say{font-size:13.5px;letter-spacing:-.015em}#wear .r b{font-size:15px}.tabs{gap:9px}.tabs button{font-size:14.5px;letter-spacing:-.02em;font-stretch:100%}.tabs .t{font-size:14.5px}#grid{grid-auto-rows:88px}}
 @media(min-width:1024px) and (max-height:740px){:root{--head:64px}#panel{padding:92px 0 28px}#wear{top:88px;bottom:24px}#wear .r{margin-bottom:14px}#wear .r .pic{height:84px}#grid{grid-auto-rows:92px}#vibe{font-size:36px}#spin{height:66px;font-size:26px}#log{height:48px;margin-top:8px}.go{margin-top:6px}}
 @media(max-width:1023px){
  :root{--head:56px;--nav:calc(56px + env(safe-area-inset-bottom,0px));--side:20px}
@@ -143,16 +155,17 @@ nav{display:flex;gap:36px}nav button{padding:10px 0;color:var(--ink2)}nav button
  #low{position:absolute;left:20px;right:20px;bottom:var(--nav);display:flex;flex-direction:column}#panel{display:contents}
  #top{order:2;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}#vibe{font-size:24px;letter-spacing:-.035em}.ways{margin:0;gap:16px;flex:none}.t{padding:12px 0}
  #wear{order:1;position:static;width:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:0}
- .loose{display:none}#wear .r{display:block;margin:0;position:relative}#wear .r>div{display:none}
+ .loose{display:none}#wear .r{display:block;margin:0;position:relative}#wear .r>div:not(#oc),#wear .r .do{display:contents}#wear .r b,#wear .r .do .t:not(.lk){display:none}#wear .r .lk{width:100%;height:36px;justify-content:center;padding:0;border-radius:0 0 4px 4px;font-size:14px;background:rgba(255,255,255,.38);box-shadow:0 1px 0 var(--paper) inset}#wear .r .lk[aria-pressed=true]{background:var(--ink)}#wear .r:has(.lk) .pic{border-radius:4px 4px 0 0}#undo{width:66px}
  #wear .r #oc{display:grid;position:absolute;left:0;right:0;bottom:100%;width:auto;height:42px;border-radius:6px 6px 0 0;background:var(--slab)}#wear .r #oc button{font-size:13.5px;letter-spacing:-.02em}#wear .r.opens .pic{border-radius:0 0 4px 4px;background:var(--slab)}
  #wear .r .pic{display:flex;align-items:center;gap:8px;width:100%;height:60px;border:0;background:rgba(255,255,255,.38);padding:0 8px;font-size:15px;color:var(--ink);justify-content:flex-start}#wear .r .pic img{width:38px;height:52px;padding:0}#wear .r .none i{font-size:24px;width:26px;text-align:center}
- .slot{display:block;font-weight:550;line-height:1.2}.slot.kept{font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+ .none .slot{display:block;font-weight:550;line-height:1.2}
  #wear.four{grid-template-columns:repeat(4,1fr)}#wear.four.sw{grid-template-columns:1.55fr 1fr 1fr 1fr}#wear.four .r .pic{flex-direction:column;justify-content:center;gap:2px;height:76px;padding:4px 2px;font-size:14px}#wear.four .r .pic img{width:44px;height:46px}#wear.four .r .none i{height:46px;line-height:46px}
- .now #oc{width:150px;margin:0}
+ #wear .r:not(:has(.lk)) .pic{height:100%}
+ .now .lk{height:40px;padding:0 11px 0 8px}.now #oc{width:150px;margin:0}
  #foot{order:3;margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding-bottom:6px}#spin{height:66px;font-size:26px;padding:0 20px}#log{flex:1;width:auto;height:48px;margin:0;padding:0 12px;font-size:15px;letter-spacing:-.01em;white-space:nowrap;text-align:center}.go{margin:0;gap:18px}
  #app.build #top,#app.build #foot{display:none}#app.build #wear{display:flex;height:var(--rest,330px);margin:0}
  #grid{flex:1;grid-template-columns:repeat(4,1fr);grid-auto-rows:88px;gap:6px}.tabs{margin-bottom:6px;gap:18px}.tabs button{padding:9px 0}.tabs .t{padding:9px 0 9px 12px}
- .now{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 14px;padding:6px 0 4px}.now.opens{grid-template-columns:1fr auto auto}.now b{font-size:15px;line-height:1.25}.now p{grid-column:1/-1;margin:0}
+ .now{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 14px;padding:6px 0 4px}.now.opens{grid-template-columns:auto 1fr;row-gap:6px}.now.opens b{grid-column:1/-1}.now.opens .do{justify-content:flex-end}.now b{font-size:15px;line-height:1.25}.now p{grid-column:1/-1;margin:0}
  .page{padding:0 20px 32px}.hd{flex-wrap:wrap;gap:4px 24px;padding:20px 0 0;margin-bottom:28px}.hd h2{font-size:26px}.hd p{width:100%}.hd p:empty{display:none}
  .line,.line.wk{grid-template-columns:1fr 1fr;gap:32px 12px}.line canvas{height:270px}.line.wk{grid-template-columns:repeat(3,1fr)}.line.wk canvas{height:165px}.line .none::before{top:62px}
  #toast{top:62px;bottom:auto;transform:translate(-50%,-8px)}
@@ -169,21 +182,22 @@ nav{display:flex;gap:36px}nav button{padding:10px 0;color:var(--ink2)}nav button
  .lg{display:none}#log{min-width:max-content}#asked{order:3;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;margin:0 0 10px;padding:8px 10px}.qh{display:block}.qh b{display:block;font-size:15px;line-height:1.2}.qh span{display:none}.qh .t{padding:4px 0;color:var(--ink2)}.qs{margin:0;gap:6px}#asked .pic{width:60px;height:60px;padding:0}
  .fhead{top:8px;max-width:none;right:20px}#fNames{font-size:15px;line-height:1.35}#fKick{margin-top:2px;font-size:14px}#fitC{top:104px;height:calc(100% - 172px)}.fbar{bottom:14px;gap:8px;flex-wrap:nowrap}.fbar button{padding:0 14px;font-size:14px;white-space:nowrap}
 }
-@media(max-width:1023px) and (max-height:700px){:root{--head:48px}#top{min-height:46px}#wear{margin-bottom:8px}#wear .r .pic{height:52px}#wear .r .pic img{height:46px}#wear.four .r .pic{height:64px}#wear.four .r .pic img{height:38px}#wear.four .r .none i{height:38px;line-height:38px}#spin{height:56px}#log{height:44px}#grid{grid-auto-rows:78px}}
+@media(max-width:1023px) and (max-height:700px){:root{--head:48px}#top{min-height:46px}#wear{margin-bottom:8px}#wear .r .pic{height:52px}#wear .r .pic img{height:46px}#wear.four .r .pic{height:64px}#wear.four .r .pic img{height:38px}#wear.four .r .none i{height:38px;line-height:38px}#wear.four .r:not(:has(.lk)) .pic{height:100%}#spin{height:56px;font-size:24px}#log{height:44px}#grid{grid-auto-rows:78px}}
 @media(max-width:430px){.ways{gap:14px}#vibe{font-size:20px}}
 @media(max-width:1023px) and (max-height:620px){#app:not(.build):has(#asked:not([hidden])) #top{display:none}#asked{padding:5px 10px;margin:8px 0}}
-@media(max-width:360px){#sh .seg span{font-size:13.5px;padding:9px 2px;white-space:nowrap}#asked .pic{width:48px;height:48px}.ways{gap:10px}#vibe{font-size:17px}.go{gap:12px}#log{padding:0 12px}}
+@media(max-width:360px){#sh .seg span{font-size:13.5px;padding:9px 2px;white-space:nowrap}#asked .pic{width:48px;height:48px}.ways{gap:10px}#vibe{font-size:17px}.go{gap:10px}#foot{gap:8px 10px}#log{padding:0 8px;font-size:14.5px}#log[aria-pressed=true]{padding:0 4px;font-size:13.5px;letter-spacing:-.025em}#undo{width:56px}#spin{padding:0 16px}#spin.stay em{display:none}#say{font-size:13px;letter-spacing:-.015em}#wear .r .lk{height:32px;gap:4px;font-size:13.5px}.tabs{gap:12px}.now{grid-template-columns:1fr;row-gap:2px}.now .do{justify-content:space-between}.now .lk{height:36px;padding:0 8px 0 5px;gap:3px}.now.opens{column-gap:6px}.now.opens .do{gap:9px}.now #oc{width:114px}.now #oc button{font-size:13px;letter-spacing:-.02em}#toast{padding:13px 14px}#toast button{margin-left:6px}}
 @media(hover:hover){#parts .rm{opacity:0}#parts li:hover .rm,#parts .rm:focus-visible,#parts .rm.ask{opacity:1}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
-<header id="head"><div class="mark">Almira</div>
+<noscript><p style="position:absolute;inset:40% 32px auto;z-index:99;text-align:center">Almira needs JavaScript. Turn it on for this page and your closet opens.</p></noscript>
+<header id="head"><button class="mark" id="home" type="button" aria-label="Almira, back to the outfit">Almira</button>
 <nav aria-label="Views"><button type="button" data-view="outfit" aria-pressed="true">Outfit</button><button type="button" data-view="closet" aria-pressed="false">Closet</button><button type="button" data-view="pairs" aria-pressed="false">Pairs</button></nav>
 <button class="t" id="add" type="button">Add clothes</button></header>
 <main id="app">
 <section id="stage" aria-label="The outfit"><canvas id="cv" aria-hidden="true"></canvas><div id="oc" role="group" aria-label="How the layer is worn"><button type="button" id="ocO" data-f="ocO">Open</button><button type="button" id="ocC" data-f="ocC">Closed</button></div></section>
 <div id="low"><div id="panel"><div id="top"><h1 id="vibe" aria-live="polite"></h1><div class="ways"><button class="t" id="next" type="button">Another vibe</button><button class="t" id="all" type="button">All vibes</button></div></div>
 <section id="asked" aria-label="Your question to a friend" hidden></section>
-<div id="foot"><button id="spin" type="button">Spin<span id="say" role="status"></span><em></em></button><button id="log" type="button" aria-pressed="false">Wear it today</button><div class="go"><button class="t" id="week" type="button">Your week</button><button class="t" id="d3" type="button" aria-label="See it in 3D"><span class="lg">See it in </span>3D</button><button class="t" id="share" type="button">Share</button></div></div></div>
+<div id="foot"><div id="spins"><button id="spin" type="button" title="Space bar">Spin<span id="say" role="status"></span><em></em></button><button id="undo" type="button" disabled title="Back to the outfit before"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 5 4 9.500 8.500 14M4.500 9.500H14a5.500 5.500 0 0 1 0 11h-3"/></svg>Undo</button></div><button id="log" type="button" aria-pressed="false">Wear it today</button><div class="go"><button class="t" id="week" type="button">Your week</button><button class="t" id="d3" type="button" aria-label="See it in 3D"><span class="lg">See it in </span>3D</button><button class="t" id="share" type="button">Share</button></div></div></div>
 <section id="wear" aria-label="Build it yourself"></section></div>
 <section id="vCloset" class="view" hidden><div class="vhead"><h2>Closet</h2><p id="cStat"></p></div><ul id="parts"></ul><p class="note" id="samples"></p><p class="note" id="store"></p><p class="note">A backup is one file with your clothes, photos, vibes and log. Restoring adds what is missing and keeps what is here.</p><div class="acts"><button class="t" id="bBackup" type="button">Save a backup</button><button class="t" id="bRestore" type="button">Restore a backup</button><button class="t" id="snd" type="button">Turn sound off</button><input id="fRestore" type="file" accept=".json,application/json" hidden></div></section>
 <section id="vPairs" class="view" hidden><div class="vhead"><h2>Pairs</h2><p id="mStat"></p></div><div id="map"></div></section>
@@ -277,4 +291,4 @@ nav{display:flex;gap:36px}nav button{padding:10px 0;color:var(--ink2)}nav button
     </div>
   </form>
 </div>
-</main><script type="module" src="app.js?v=8"></script></body></html>
+</main><script type="module" src="app.js?v=9"></script></body></html>

@@ -24,14 +24,14 @@ It's free, open source and runs in your browser, with no account and nothing to 
 
 One closet, eight ways to leave the house. Each vibe looks for its own kind of outfit in whatever you own. Rename them, remove them, or turn an outfit you love into a new one.
 
-## Keep one piece, spin the rest
+## Lock one piece, spin the rest
 
 <picture>
   <source media="(max-width: 600px)" srcset=".github/readme/keep-phone.webp">
   <img src=".github/readme/keep.webp" width="100%" alt="A red striped polo, then the same polo in different outfits.">
 </picture>
 
-Already know what you want to wear? Keep it, and Almira builds the rest around it.
+Already know what you want to wear? Press **Lock** on it, and Almira builds the rest around it. Spun past something good? **Undo** brings it back.
 
 ## Wear it open or closed
 
@@ -59,7 +59,7 @@ See any outfit in 3D, made from the same flat photos. In the app, you turn it by
 
 <picture>
   <source media="(max-width: 600px)" srcset=".github/readme/app-phone.webp">
-  <img src=".github/readme/app.webp" width="100%" alt="The Outfit screen: one outfit in the middle, its pieces listed with Change and Keep, and a yellow Spin button.">
+  <img src=".github/readme/app.webp" width="100%" alt="The Outfit screen: one outfit in the middle, its pieces listed with Change and Lock, and a yellow Spin button.">
 </picture>
 
 Spin when you want ideas, or change any piece by hand. Press **Wear it today** to add the outfit to your week, and later spins lean towards clothes you haven't worn in a while.
@@ -67,6 +67,8 @@ Spin when you want ideas, or change any piece by hand. Press **Wear it today** t
 ## Hang your own clothes
 
 Lay a piece flat, take a photo and add it. Almira cuts out the background, reads the colour and hangs it with the rest.
+
+Add Almira to your Home Screen and it opens like any other app, even without a connection. A Home Screen app can have its own separate closet, so bring your clothes across with a backup.
 
 Your photos and log stay in the browser you add them in. Nothing is uploaded. **Save a backup** in Closet puts everything in one file, which you can restore in another browser or on another device.
 
@@ -114,8 +116,11 @@ The file is not locked: anyone who has it can see your photos and log.
 - `cut.js`: background removal
 - `fit.js`: 3D view
 - `samples.js`: the sample clothes
+- `share.js`: the pictures you send to a friend
+- `sw.js`: opening without a connection
+- `icons/`, `manifest.webmanifest`: the tab icon, Home Screen icon and link picture
 
-When a change goes online, raise the number after `?v=` in `index.html` and in every `import` line, all to the same number. Browsers then never mix old and new files; a test checks it.
+When a change goes online, raise every number after `?v=` in `index.html` and the `.js` files, all to the same number. Browsers then never mix old and new files; a test checks it.
 
 With Node installed, run the tests in the repo folder. Nothing needs installing.
 

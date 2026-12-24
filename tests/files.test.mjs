@@ -6,10 +6,17 @@ import { DEMO } from "../samples.js";
 
 const root = new URL("../", import.meta.url), read = f => readFileSync(new URL(f, root), "utf8"), files = ["index.html", ...readdirSync(root).filter(f => f.endsWith(".js"))];
 test("every file is loaded under the same version number, so a browser never mixes old and new ones", () => {
-  const seen = new Set(); for (const f of files) for (const [, name, v] of read(f).matchAll(/(?:from |import\(|src=)"(?:\.\/)?([a-z]+\.js)(?:\?v=(\d+))?"/g)) { assert.ok(v, f + " loads " + name + " without a number"); seen.add(v); } assert.equal(seen.size, 1, [...seen].join());
+  const seen = new Set(); for (const f of files) for (const [, name, v] of read(f).matchAll(/(?:from |import\(|src=|href=|\[)"(?:\.\/)?([a-z]+\.js)(?:\?v=(\d+))?"/g)) { assert.ok(v, f + " loads " + name + " without a number"); seen.add(v); } assert.equal(seen.size, 1, [...seen].join());
 });
-/* The one fetch allowed reads a photo out of a backup file that is already open. */
-test("nothing is fetched from anywhere else", () => { for (const f of files) assert.ok(!/https?:\/\/|fetch\(|XMLHttpRequest|sendBeacon/.test(read(f).replaceAll("http://www.w3.org/", "").replace("fetch(r.photos[", "")), f); });
+/* Two fetches are allowed: a photo out of a backup file that is already open, and Almira's own files for opening without a connection. The page may name its own address for link previews; nothing is loaded from it. */
+const own = s => s.replace(/<(?:meta property="og:(?:url|image)" content|link rel="canonical" href)="https:\/\/revaan-mishra\.github\.io\/almira\/[\w./-]*">/g, "");
+test("nothing is fetched from anywhere else", () => { for (const f of files) assert.ok(!/https?:\/\/|fetch\(|XMLHttpRequest|sendBeacon/.test(own(read(f)).replaceAll("http://www.w3.org/", "").replace("fetch(r.photos[", "").replace(f === "sw.js" ? "e.respondWith(fetch(q)" : "-", "")), f); assert.match(read("sw.js"), /!u\.href\.startsWith\(ROOT\)\) return;/); });
+test("the icons, the link picture and the home screen file are there", () => {
+  const html = read("index.html"), man = JSON.parse(read("manifest.webmanifest")), png = f => { const b = readFileSync(new URL(f, root)); return b.readUInt32BE(16) + "x" + b.readUInt32BE(20); };
+  for (const [, f] of html.matchAll(/<link rel="(?:icon|apple-touch-icon|manifest|preload|modulepreload)" href="([^"?]+)/g)) assert.ok(existsSync(new URL(f, root)), f);
+  for (const i of man.icons) assert.equal(png(i.src), i.sizes, i.src); assert.equal(png("icons/apple-touch-icon.png"), "180x180"); assert.ok(man.icons.some(i => i.purpose === "maskable")); assert.ok(existsSync(new URL("icons/card.jpg", root)));
+  assert.equal(new Set(["index.html", "404.html"].map(f => read(f).match(/theme-color" content="([^"]+)/)[1]).concat(man.theme_color)).size, 1);
+});
 test("every sample has its photo", () => { for (const x of DEMO) { assert.ok(existsSync(new URL(x.src, root)), x.src); if (x.k === "sho") assert.ok(existsSync(new URL(x.front.src, root)), x.front.src); } });
 test("the page has everything the app asks for", () => { const html = read("index.html"), app = read("app.js"); for (const [, id] of app.matchAll(/\$\("(\w+)"\)/g)) assert.ok(id === "grid" || html.includes('id="' + id + '"'), id); });
 test("whatever a file uses from another one, it loads", () => {
