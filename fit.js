@@ -1,4 +1,4 @@
-import { SIZE, beside, parts } from "./figure.js?v=10";
+import { SIZE, beside, parts } from "./figure.js?v=11";
 /* The fit, standing up. Each flat cut-out is inflated into a soft volume: the further a point is from the
    garment's edge, the further it stands off the page, up to a body's thickness. Front and back sheets share
    the one photo (the back is the front, darkened: nobody photographed the back). Plain WebGL2, no library. */
@@ -6,11 +6,11 @@ import { SIZE, beside, parts } from "./figure.js?v=10";
 const VS = `#version 300 es
 in vec3 aPos; in vec3 aNor; in vec2 aUv;
 uniform mat4 uProj, uView; uniform mat3 uRot;
-out vec2 vUv; out vec3 vN;
-void main(){ vUv=aUv; vN=uRot*aNor; gl_Position=uProj*(uView*vec4(aPos,1.)); }`;
+out vec2 vUv; out vec3 vN; out float vOut;
+void main(){ vUv=aUv; vN=uRot*aNor; vOut=abs(aNor.z); gl_Position=uProj*(uView*vec4(aPos,1.)); }`;
 const FS = `#version 300 es
 precision highp float;
-in vec2 vUv; in vec3 vN;
+in vec2 vUv; in vec3 vN; in float vOut;
 uniform sampler2D uTex; uniform float uTint;
 out vec4 o;
 void main(){
@@ -18,6 +18,8 @@ void main(){
   float a=clamp((t.a-.5)/max(fwidth(t.a),1e-4)+.5,0.,1.);
   if(a<.004) discard;
   vec3 n=normalize(vN);
+  float rim=1.-smoothstep(.2,.8,vOut);                 // where the cloth turns to the side, one column of the photo is pulled wide: there a soft average of the cloth around it is used
+  if(rim>0.){ vec4 m=texture(uTex,vUv,5.); t.rgb=mix(t.rgb,min(m.rgb/max(m.a,.05),vec3(1.)),rim*.85); }
   float d=dot(n,normalize(vec3(-.42,.5,.76)));
   float sh=mix(.5,1.1,smoothstep(-.25,1.,d))*mix(.62,1.,smoothstep(0.,.6,abs(n.z)));
   o=vec4(t.rgb*sh*uTint,a);
@@ -128,7 +130,7 @@ export function createFit(canvas, opt) {
   let scene = []; const free = () => { for (const m of scene.flat()) { gl.deleteVertexArray(m.vao); gl.deleteBuffer(m.vb); gl.deleteBuffer(m.ib); gl.deleteTexture(m.back); if (m.front !== m.back) gl.deleteTexture(m.front); } scene = []; };
   /* The outfit as groups, inside out. Within a group things hide each other by depth; a later group always covers an earlier one: the top hangs outside the waistband from every side. */
   function build({ top, bot, lay, sho, open }, imgs) {
-    const w = SIZE.BOTW / bot.ww, h = w * bot.h / bot.w, B = { x: -bot.ax * w, y: OV, w, h, NX: 84, deep: .092 }, p = sho && beside(sho, bot, imgs), floor = p ? .026 - p.y - p.h / 2 : OV - h - .012; let out, high, wideAt = w, round = 0;
+    const w = SIZE.BOTW / bot.ww, h = w * bot.h / bot.w, over = SIZE.reach(bot), B = { x: -bot.ax * w, y: over, w, h, NX: 84, deep: .092 }, p = sho && beside(sho, bot, imgs), floor = p ? .026 - p.y - p.h / 2 : over - h - .012; let out, high, wideAt = w, round = 0;
     if (lay) {
       const q = parts({ top, lay, open }, imgs), H = q.H, L = mesh(imgs[lay.id], { x: H.x, y: -H.y, w: H.w, h: H.h, NX: 120, deep: .15 }, q.front), T = mesh(q.inner, { x: H.x, y: -H.y + q.above, w: H.w, h: H.h + q.above, NX: 120, deep: .125, inside: L.zAt, most: .84 });
       const b = mesh(imgs[bot.id], { ...B, inside: L.zAt, most: .66 }); out = [[b, T, L]]; high = -H.y + (H.hood ? q.above : 0); wideAt = Math.max(w, H.w);
@@ -144,7 +146,7 @@ export function createFit(canvas, opt) {
   function resize() { const dpr = Math.min(2, window.devicePixelRatio || 1), w = Math.max(2, Math.round(canvas.clientWidth * dpr)), h = Math.max(2, Math.round(canvas.clientHeight * dpr)); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } if (still || !run) render(); }
   function render() {
     if (!scene.length || !canvas.width) return; const W = canvas.width, H = canvas.height, asp = W / H, fov = .5, tf = Math.tan(fov / 2);
-    const dist = Math.max((tall / 2) / tf / .68, (wide / 2) / (tf * asp) / .86), proj = persp(fov, asp, .1, dist + 20), v = view(yaw, .13 + pitch, mid, dist);
+    const snug = canvas.clientHeight < 700, dist = Math.max((tall / 2) / tf / (snug ? .8 : .68), (wide / 2) / (tf * asp) / (snug ? .92 : .86)), proj = persp(fov, asp, .1, dist + 20), v = view(yaw, .13 + pitch, mid, dist);
     gl.viewport(0, 0, W, H); gl.clearColor(paper[0], paper[1], paper[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.disable(gl.DEPTH_TEST); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
     gl.useProgram(F); gl.uniformMatrix4fv(FU.proj, false, proj); gl.uniformMatrix4fv(FU.view, false, v.m); gl.uniform1f(FU.y, floorY); gl.uniform1f(FU.r, round);

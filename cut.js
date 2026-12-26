@@ -141,7 +141,7 @@ export function cutout(src, { tol = 50, keep = false, pair = false } = {}) {
       r = carve(i => near(BG, i) < near(FG, i) * lean);
     }
   }
-  const M = r.M, frac = r.frac;
+  const M = r.M, frac = r.frac; let out = 0; for (let x = 0; x < w; x++) out += M[x] + M[(h - 1) * w + x]; for (let y = 0; y < h; y++) out += M[y * w] + M[y * w + w - 1];      // how much of the photo's border is cloth: more than a little, and the piece goes on outside it
   if (frac > .93) return whole("The piece and the background are too close in colour to separate, so the whole photo is kept. A plain floor or bed sheet works best.");
   if (frac < .03) return whole("Nothing stood out from the background, so the whole photo is kept.");
 
@@ -163,7 +163,7 @@ export function cutout(src, { tol = 50, keep = false, pair = false } = {}) {
       A[i] = Math.round(255 * Math.max(own * nearIn, (a - 150) / 105));
     }
   }
-  return crop(A, "cut");
+  return { ...crop(A, "cut"), edge: out > .08 * Math.min(w, h) };
 }
 
 /* What the wheels and the colour map need to know about a cut-out: its tone, where its body or waistband sits, how wide that is. */

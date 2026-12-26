@@ -1,6 +1,6 @@
 /* The outfit on screen: what hangs where, how it is drawn, and how it moves from one outfit to the next. */
-import { beside, draw, extent, piece, room, stand } from "./figure.js?v=10";
-import { follow, give, landing, ring, row, spring } from "./drag.js?v=10";
+import { beside, draw, extent, piece, room, stand } from "./figure.js?v=11";
+import { follow, give, landing, ring, row, spring } from "./drag.js?v=11";
 export const ORDER = ["lay", "top", "bot", "sho"];
 const mod = (a, n) => ((a % n) + n) % n;
 const peg = () => ({ items: [], i: 0, hold: false });
@@ -15,8 +15,8 @@ export const clash = (k, x) => !!x && (k === "lay" && x === cur("top") || k === 
 /* pics: piece id -> loaded photo. shape: gives a piece its neck and front line (see layer.js). wanted: loads photos, given ids. tick: a click as a piece passes. */
 export function makeStage(cv, { pics, shape, wanted, tick, still }) {
   const g = cv.getContext("2d"), was = document.createElement("canvas"), fig = document.createElement("canvas"); let runs = [], live = false, memo = "", G = {}, busy = false, turnNo = 0, lifted = () => false, hand = null, held = null, left = null, after = null, soon = 0, put = () => { };
-  /* The pegs in W say what is on; M says what the picture shows, which catches up. top, bot, lay, sho: where each one stands in its list in L. nt, nb: how far the other pieces of a wheel have come into view; they stay away until it turns. dress: the layer is on. open: how open it is. step: the shoes are in place. fade: what is left of the picture before. k, dx: how much smaller and how far aside the outfit is, so that all of it shows. */
-  const M = { top: 0, bot: 0, lay: 0, sho: 0, nt: 0, nb: 0, dress: 1, open: 0, step: 1, fade: 0, k: 1, dx: 0 }, L = Object.fromEntries(ORDER.map(k => [k, W[k].items])), NEAR = { top: "nt", bot: "nb" };
+  /* The pegs in W say what is on; M says what the picture shows, which catches up. top, bot, lay, sho: where each one stands in its list in L. nt, nb: how far the other pieces of a wheel have come into view; they stay away until it turns. dress: the layer is on. open: how open it is. step: the shoes are in place. fade: what is left of the picture before. k, dx, dy: how much smaller and how far aside, up or down the outfit is, so that all of it shows. */
+  const M = { top: 0, bot: 0, lay: 0, sho: 0, nt: 0, nb: 0, dress: 1, open: 0, step: 1, fade: 0, k: 1, dx: 0, dy: 0 }, L = Object.fromEntries(ORDER.map(k => [k, W[k].items])), NEAR = { top: "nt", bot: "nb" }, MOVES = ["k", "dx", "dy"];
   const ease = { io: u => u < .5 ? 4 * u ** 3 : 1 - (-2 * u + 2) ** 3 / 2, out: u => 1 - (1 - u) ** 4, lin: u => u }, smooth = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
   const wake = () => { if (!live) { live = true; requestAnimationFrame(frame); } }, stop = k => { const old = runs.filter(r => r.k === k); runs = runs.filter(r => r.k !== k); for (const r of old) r.done(); };
   function go(k, to, ms, e = "io", wait = 0) {
@@ -48,12 +48,13 @@ export function makeStage(cv, { pics, shape, wanted, tick, still }) {
   /* How open a layer is: the one that is on, the one just taken off, or one still to come, which goes on open if it can. */
   const openOf = it => it === cur("lay") ? M.open : left && left.it === it ? left.open : shape(it).seam ? 1 : 0;
   const whole = v => Math.abs(v - Math.round(v)) < .001, at = (k, v = M[k]) => L[k].length ? L[k][mod(Math.round(v), L[k].length)] : null, has = it => it && pics[it.id] ? it : null;
-  const aim = (top, bot, lay, sho) => room(extent({ top: has(top), bot: has(bot), lay: has(top) && has(lay), sho: has(look(sho)) }, pics), { width: G.W, x: G.mid, U: G.full, edge: 20 });
-  const calm = () => !busy && !hand && !runs.some(r => r.k === "k" || r.k === "dx"), worn = () => aim(...["top", "bot", "lay", "sho"].map(cur));
+  const aim = (top, bot, lay, sho) => room(extent({ top: has(top) && shape(top), bot: has(bot), lay: has(top) && has(lay) && shape(lay), sho: has(look(sho)) }, pics), { width: G.W, x: G.mid, U: G.full, edge: G.wide ? 20 : 10, high: G.high, waist });
+  const waist = U => (G.high - G.tall * U) / 2 + .99 * U;
+  const calm = () => !busy && !hand && !runs.some(r => MOVES.includes(r.k)), worn = () => aim(...["top", "bot", "lay", "sho"].map(cur));
   /* The outfit with its layer. While the outfit changes size the layer is only scaled, not worked out again for every frame. */
   function dressed(c, o) { const z = runs.some(r => r.k === "k") ? M.k : 1, q = G.d / z; c.setTransform(z, 0, 0, z, 0, 0); draw(c, o, pics, { x: G.x * q, y: G.y * q, U: G.U * q, open: M.open, ...o, ...(o.lays && { lays: o.lays.map(l => ({ ...l, at: l.at * q })) }) }); }
   function paint() {
-    if (!G.W) return; if (calm()) Object.assign(M, worn()); G.U = G.full * M.k; G.x = G.mid + M.dx; G.y = G.top + (G.high - G.tall * G.U) / 2 + .99 * G.U; g.imageSmoothingQuality = "high";
+    if (!G.W) return; if (calm()) Object.assign(M, worn()); G.U = G.full * M.k; G.x = G.mid + M.dx; G.y = G.top + waist(G.U) + M.dy; g.imageSmoothingQuality = "high";
     const a = has(at("top")), b = has(at("bot")), lays = a && M.dress > .001 ? strip("lay") : [], slides = lays.length > 0 && !(whole(M.lay) && whole(M.bot)), on = lays.length > 0 && !slides;
     g.setTransform(G.d, 0, 0, G.d, 0, 0); g.clearRect(0, 0, G.W, G.H);
     if (M.step > .001) for (const { it, d, a } of strip("sho")) { const s = look(it); g.save(); g.globalAlpha = M.step * a; shade(.16); stand(g, s, null, pics, { x: G.x + d * slot("sho"), y: G.y, U: G.U, step: M.step, p: stands(s) }); g.restore(); }
@@ -76,7 +77,7 @@ export function makeStage(cv, { pics, shape, wanted, tick, still }) {
   }
   /* top, low: room to leave above and below, in pixels. */
   function size(top, low, wide) {
-    const d = Math.min(3, devicePixelRatio || 1), W_ = cv.clientWidth, H = cv.clientHeight; if (!W_ || !H) return; const tall = W.sho.items.length ? 2.08 : 2.03, U = Math.max(40, Math.min((H - top - low) / tall, W_ * (wide ? .8 : .86)));
+    const d = Math.min(3, devicePixelRatio || 1), W_ = cv.clientWidth, H = cv.clientHeight; if (!W_ || !H) return; const tall = W.sho.items.length ? 2.045 : 1.995, U = Math.max(40, Math.min((H - top - low) / tall, W_ * (wide ? .8 : .92)));
     if (G.W !== W_ || G.H !== H) M.fade = 0; G = { best: d, W: W_, H, full: U, mid: W_ / 2 - (W.sho.items.length ? .15 * U : 0), top, high: H - top - low, wide, tall }; res(live ? Math.min(2, d) : d); memo = ""; paint();
   }
   /* A piece that has arrived: its list is whole again, and it stands where its peg says. */
@@ -91,7 +92,7 @@ export function makeStage(cv, { pics, shape, wanted, tick, still }) {
     W.top.i = o.t; W.bot.i = o.b; W.lay.i = o.l; W.sho.i = o.s; W.open = !!o.open; await wanted(ORDER.map(cur)); if (me !== turnNo) return false;
     const off = []; if (wore && !same) off.push(go("open", 0, M.open ? 260 : 1), go("dress", 0, 280, "io", M.open ? 120 : 0)); if (shod && !feet) off.push(go("step", 0, 240)); await Promise.all(off); if (me !== turnNo) return false;
     const roll = (k, near, to, ms) => { const n = W[k].items.length; if (!n) return null; let d = mod(to - mod(Math.round(M[k]), n), n); if (!d) return null; go(near, 1, 200); if (spun) while (d < 6 || d < n) d += n; else if (d > n / 2) d -= n; return go(k, Math.round(M[k]) + d, spun ? ms : 620, spun ? "out" : "io"); };
-    const view = worn(); await Promise.all([roll("top", "nt", o.t, 1300), roll("bot", "nb", o.b, 1700), ...["k", "dx"].map(k => Math.abs(M[k] - view[k]) > .001 && go(k, view[k], stay ? 320 : 620))]); if (me !== turnNo) return false;
+    const view = worn(); await Promise.all([roll("top", "nt", o.t, 1300), roll("bot", "nb", o.b, 1700), ...MOVES.map(k => Math.abs(M[k] - view[k]) > .001 && go(k, view[k], stay ? 320 : 620))]); if (me !== turnNo) return false;
     ORDER.forEach(rest); if (!feet) M.step = 0; if (!same && cur("lay") && !lifted()) M.dress = 0; after = null; told(); go("nt", 0, 500); go("nb", 0, 500); if (!feet) go("step", 1, 420, "out");
     if (cur("lay") && !lifted()) { await go("dress", 1, 420); if (me !== turnNo) return false; await go("open", W.open ? 1 : 0, W.open !== !!M.open ? 760 : 1, "lin"); if (me !== turnNo) return false; }
     busy = false; sharpen(); return true;
@@ -102,7 +103,7 @@ export function makeStage(cv, { pics, shape, wanted, tick, still }) {
   const kindOf = k => k === "top" && cur("lay") && !lifted() ? "lay" : k, sliding = k => runs.some(r => r.k === k && r.path);
   function hold(k) { k = kindOf(k); if (k && sliding(k)) { stop(k); held = k; } }
   function grab(k) {
-    if (busy) finish(); k = kindOf(k); stop("k"); stop("dx"); const other = { top: "lay", lay: "top" }[k]; if (other && sliding(other)) { stop(other); rest(other); }
+    if (busy) finish(); k = kindOf(k); MOVES.forEach(stop); const other = { top: "lay", lay: "top" }[k]; if (other && sliding(other)) { stop(other); rest(other); }
     if (held !== k) { L[k] = W[k].items.filter(x => !clash(k, x)); M[k] = L[k].indexOf(W[k].items[W[k].i]); } const caught = held === k, was = M[k]; held = null;
     const n = L[k].length, r = NEAR[k] ? ring(n, slot(k)) : row(slot(k)), from = r.px(M[k]), most = .25 * G.U; hand = { k, r, dx: 0, was, caught, at: () => r.at(from - (n < 2 ? give(hand.dx, most) : hand.dx)) };
     if (NEAR[k]) go(NEAR[k], 1, 160); wanted([-1, 1].map(d => at(k, M[k] + d)));
@@ -114,7 +115,7 @@ export function makeStage(cv, { pics, shape, wanted, tick, still }) {
     const near = at => Math.round((at - i) / n) * n + i, to = back || n < 2 ? near(M[k]) : landing(M[k], s, h.caught ? near(h.was) : undefined, M[k] - h.was), x = L[k][mod(to, n)], j = W[k].items.indexOf(x), now = j !== W[k].i;
     if (now) put(k, j, change => { if (k !== "lay") { change(); return; } const o = x ? openOf(x) : 0; left = { it: cur("lay"), open: M.open }; stop("open"); change(); M.open = o; });
     if (still) rest(k); else { const p = spring(M[k], to, s); stop(k); runs.push({ k, to, path: p.at, ms: p.ms, at: performance.now(), wait: 0, from: 0, thud: now, done() { } }); wake(); }
-    if (NEAR[k]) go(NEAR[k], 0, 300, "io", 140); const view = worn(); for (const q of ["k", "dx"]) if (Math.abs(M[q] - view[q]) > .001) go(q, view[q], 320); if (k === "lay" && x && M.open !== +W.open) go("open", +W.open, 760, "lin"); if (still) { paint(); sharpen(); }
+    if (NEAR[k]) go(NEAR[k], 0, 300, "io", 140); const view = worn(); for (const q of MOVES) if (Math.abs(M[q] - view[q]) > .001) go(q, view[q], 320); if (k === "lay" && x && M.open !== +W.open) go("open", +W.open, 760, "lin"); if (still) { paint(); sharpen(); }
   }
   /* One piece swapped by hand: change() moves the pegs, and the new picture comes up through the old one. */
   function swap(change) { was.width = cv.width; was.height = cv.height; was.getContext("2d").drawImage(cv, 0, 0); change(); settle(); M.fade = still ? 0 : 1; paint(); if (!still) go("fade", 0, 260); }

@@ -61,7 +61,7 @@ See any outfit in 3D, made from the same flat photos. In the app, you turn it by
 
 <picture>
   <source media="(max-width: 600px)" srcset=".github/readme/app-phone.webp">
-  <img src=".github/readme/app.webp" width="100%" alt="The Today screen: one outfit in the middle, its pieces listed with Change and Lock, and a yellow Spin button.">
+  <img src=".github/readme/app.webp" width="100%" alt="The Today screen: one large outfit, its pieces beside it, each with a Lock, and a yellow Spin button.">
 </picture>
 
 Spin when you want ideas, or change any piece by hand. **Save** keeps an outfit for later. **Wear it today** remembers what you wore, and later spins lean towards clothes you haven't worn in a while.
