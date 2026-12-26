@@ -51,4 +51,4 @@ export const S0 = [
 ];
 /* The first eighteen: whoever cleared all of these does not want the later samples either. */
 export const FIRST18 = [...T0, ...B0].map(x => x.c);
-export const DEMO = [["top", T0], ["bot", B0], ["lay", L0], ["sho", S0]].flatMap(([k, set]) => set.map(x => ({ bw: .7, ww: .7, ax: .5, ...x, k }))).map(x => ({ ...x, id: x.c, src: "img/" + x.c + ".webp", demo: true })).map(x => x.front ? { ...x, front: { ...x.front, src: "img/" + x.c + "-front.webp" } } : x);
+export const DEMO = [["top", T0], ["bot", B0], ["lay", L0], ["sho", S0]].flatMap(([k, set]) => set.map(x => ({ bw: .7, ww: .7, ax: .5, ...x, k }))).map(x => ({ ...x, id: x.c, src: "img/" + x.c + ".webp", small: "img/small/" + x.c + ".webp", demo: true })).map(x => x.front ? { ...x, front: { ...x.front, src: "img/" + x.c + "-front.webp" } } : x);

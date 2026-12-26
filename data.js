@@ -3,8 +3,8 @@ const ISO = /^\d{4}-\d\d-\d\d$/, HEX = /^#[0-9a-f]{6}$/i, UID = /^u-[a-z0-9]{4,1
 const num = (v, a, b, d) => typeof v === "number" && isFinite(v) ? Math.min(b, Math.max(a, v)) : d;
 const str = (v, n) => typeof v === "string" ? v.slice(0, n) : "";
 /* own: added pieces (k: top, bot, lay or sho; front: the size of a second photo, for shoes seen from the front). dirty: from when Almira kept track of washing; nothing reads it now, it is only passed on as it was. log: day -> [top, bottom], or [top, bottom, layers, shoes] when more was worn; layers is a list of [id, worn open].
-   facts: piece id -> what Rev said about it. vibes: null while the starting set is untouched. vibe: the one Spin aims for, or "any". layers: false when layers are switched off. front: shoes are shown from the front. ask: a question put to a friend that is still open, see cleanAsk. */
-export const blank = () => ({ v: 2, log: {}, dirty: [], hidden: [], own: [], sound: true, facts: {}, vibes: null, vibe: "any", layers: true, front: false, ask: null });
+   facts: piece id -> what Rev said about it. vibes: null while the starting set is untouched. vibe: the one Spin aims for, or "any". layers: false when layers are switched off. front: shoes are shown from the front. ask: a question put to a friend that is still open, see cleanAsk. saved: outfits kept for later. sets: the list of vibes already has the occasions in it (see grown in style.js). */
+export const blank = () => ({ v: 2, log: {}, dirty: [], hidden: [], own: [], sound: true, facts: {}, vibes: null, vibe: "any", layers: true, front: false, ask: null, saved: [], sets: false });
 const FIRST = ["top", "bot"], LATER = ["lay", "sho"], isId = s => typeof s === "string" && s.length > 0 && s.length <= 16;
 export function cleanOwn(a, kinds = FIRST) {
   const out = [], seen = new Set(); if (!Array.isArray(a)) return out;
@@ -58,13 +58,14 @@ export function withPiece([t, b, l = [], s = null], k, id, open) { return outfit
 /* Saved data lives under two names. The first keeps the form it has always had, so an older copy of the app, still open in a tab or kept by the browser,
    can go on saving without dropping what it has never heard of. Everything since then is under the second. */
 const base = S => { const log = {}; for (const k in S.log) log[k] = S.log[k].slice(0, 2); return { v: 2, log, dirty: S.dirty, hidden: S.hidden, own: S.own.filter(x => FIRST.includes(x.k)), sound: S.sound }; };
-const extras = S => { const days = {}; for (const k in S.log) if (S.log[k].length > 2) days[k] = S.log[k]; return { v: 1, own: S.own.filter(x => LATER.includes(x.k)), facts: S.facts, vibes: S.vibes, vibe: S.vibe, layers: S.layers, front: S.front, days, ...(S.ask && { ask: S.ask }) }; };
+const extras = S => { const days = {}; for (const k in S.log) if (S.log[k].length > 2) days[k] = S.log[k]; return { v: 1, own: S.own.filter(x => LATER.includes(x.k)), facts: S.facts, vibes: S.vibes, vibe: S.vibe, layers: S.layers, front: S.front, days, ...(S.ask && { ask: S.ask }), ...(S.saved.length && { saved: S.saved }), ...(S.sets && { sets: true }) }; };
+const cleanSaved = a => { const r = []; for (const x of (Array.isArray(a) ? a : []).slice(0, 500)) { const o = Array.isArray(x) && outfit(...x); if (o && !r.some(y => sameOutfit(y, o))) r.push(o); } return r; };
 const NOTHING = JSON.stringify(extras(blank()));
 export const fill = (S, d, more) => {
   const x = more && typeof more === "object" ? more : {}, days = x.days && typeof x.days === "object" ? x.days : {}, late = cleanOwn(x.own, LATER), moved = new Set(late.map(p => p.id));
   S.log = cleanLog(d.log); S.dirty = cleanIds(d.dirty); S.hidden = cleanIds(d.hidden); S.own = [...cleanOwn(d.own).filter(p => !moved.has(p.id)), ...late]; S.sound = d.sound !== false;
   for (const k in S.log) { const v = Array.isArray(days[k]) && outfit(...days[k]); if (v && v[0] === S.log[k][0] && v[1] === S.log[k][1]) S.log[k] = v; }      // an older copy may have replaced the day's outfit since
-  S.facts = cleanFacts(x.facts); S.vibes = cleanVibes(x.vibes); S.vibe = typeof x.vibe === "string" && VID.test(x.vibe) ? x.vibe : "any"; S.layers = x.layers !== false; S.front = x.front === true; S.ask = cleanAsk(x.ask);
+  S.facts = cleanFacts(x.facts); S.vibes = cleanVibes(x.vibes); S.vibe = typeof x.vibe === "string" && VID.test(x.vibe) ? x.vibe : "any"; S.layers = x.layers !== false; S.front = x.front === true; S.ask = cleanAsk(x.ask); S.saved = cleanSaved(x.saved); S.sets = x.sets === true;
 };
 
 /* One closet, any number of open tabs. Call pull() before each change, so the change is made to what is stored now and not to what this tab last saw.
@@ -107,12 +108,12 @@ export function readBackup(text) {
 }
 /* Restoring only adds. Where both have the same day, piece or detail, what is here wins. An empty closet takes the backup as it is. */
 export function merge(here, there) {
-  if (!Object.keys(here.log).length && !here.own.length && !here.dirty.length && !here.hidden.length && !here.vibes && !Object.keys(here.facts).length) return { ...there };
+  if (!Object.keys(here.log).length && !here.own.length && !here.dirty.length && !here.hidden.length && !here.vibes && !here.saved.length && !Object.keys(here.facts).length) return { ...there };
   const have = new Set(here.own.map(x => x.id)), fresh = there.own.filter(x => !have.has(x.id)), added = new Set(fresh.map(x => x.id));
   let vibes = here.vibes || there.vibes;
   if (here.vibes && there.vibes) {
     const mine = new Set(here.vibes.map(v => v.id)), joined = v => { const t = there.vibes.find(x => x.id === v.id); return t ? { ...v, like: [...v.like, ...t.like.filter(a => !v.like.some(b => sameOutfit(a.o, b.o)))] } : v; };
     vibes = [...here.vibes.map(joined), ...there.vibes.filter(v => !mine.has(v.id))];
   }
-  return { ...here, log: { ...there.log, ...here.log }, own: [...here.own, ...fresh], hidden: [...new Set([...here.hidden, ...there.hidden])], dirty: [...here.dirty, ...there.dirty.filter(id => added.has(id))], facts: { ...there.facts, ...here.facts }, vibes };
+  return { ...here, log: { ...there.log, ...here.log }, own: [...here.own, ...fresh], hidden: [...new Set([...here.hidden, ...there.hidden])], dirty: [...here.dirty, ...there.dirty.filter(id => added.has(id))], facts: { ...there.facts, ...here.facts }, vibes, sets: here.vibes ? here.sets : there.sets, saved: cleanSaved([...here.saved, ...there.saved]) };
 }

@@ -1,12 +1,12 @@
-name: Suggest a vibe
-description: A look the closet is missing.
-title: "Vibe: "
+name: Suggest an occasion or a style
+description: Something the closet should dress you for.
+title: "Occasion: "
 labels: [enhancement]
 body:
   - type: markdown
     attributes:
       value: |
-        Almira starts with Street, Old money, Clean, All black, Main character, Date night, Gallery day and Off duty. What should hang next to them?
+        Almira dresses you for Everyday, Work, Weekend, Date night, Party and Formal, or in Streetwear, Minimal, Classic, Sporty, All black and Bold. What should hang next to them?
   - type: input
     id: name
     attributes:
@@ -33,5 +33,5 @@ body:
   - type: input
     id: different
     attributes:
-      label: Which vibe is closest, and what makes this one different?
-      placeholder: Off duty, but lighter and a bit more dressed.
+      label: Which one is closest, and what makes this one different?
+      placeholder: Weekend, but lighter and a bit more dressed.

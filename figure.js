@@ -1,5 +1,5 @@
 /* One outfit on a canvas: shoes, bottom, top, layer. U: pixels for one unit, the width the wheels are measured in. x: the centre line, y: the waist. */
-import { edges, fronts, opening } from "./layer.js?v=9";
+import { edges, fronts, opening } from "./layer.js?v=10";
 export const OV = .035;
 const TOPW = .5, LAYW = .56, BOTW = .4, HIGH = 1.03, kept = new Map(), seen = new WeakMap();
 const mid = it => it.neck.mid || (it.neck.l[0][0] + it.neck.r[0][0]) / 2;
@@ -16,12 +16,12 @@ export function beside(sho, bot, imgs) {
   const foot = bot.photo ? 1 : (low + 1) / 100; let far = bot.photo ? 100 : 50; if (!bot.photo) for (let y = Math.max(0, Math.floor(low - h / hB * 100)); y <= low; y++) for (let x = 99; x > far; x--) if (on(x, y)) { far = x; break; }
   return { x: (far / 100 - bot.ax) * wB + .015 + w / 2, y: foot * hB - OV + .03 - h / 2, w, h, lies };
 }
-export function stand(g, sho, bot, imgs, { x, y, U, step = 1 }) {
-  const p = beside(sho, bot, imgs); g.drawImage(imgs[sho.id], x + (p.x - p.w / 2 + (1 - step) * .06) * U, y + (p.y - p.h / 2) * U, p.w * U, p.h * U);
+export function stand(g, sho, bot, imgs, { x, y, U, step = 1, p = beside(sho, bot, imgs) }) {
+  g.drawImage(imgs[sho.id], x + (p.x - p.w / 2 + (1 - step) * .06) * U, y + (p.y - p.h / 2) * U, p.w * U, p.h * U);
 }
 function pixels(it, img, W) {                              // the layer's photo at the size it is drawn, kept so a move only bends it
-  const key = it.src + "|" + W; if (kept.has(key)) return kept.get(key); if (kept.size > 40) kept.clear(); const h = Math.round(W * it.h / it.w), c = new OffscreenCanvas(W, h), g = c.getContext("2d", { willReadFrequently: true }); g.imageSmoothingQuality = "high"; g.drawImage(img, 0, 0, W, h);
-  const r = { h, c, src: g.getImageData(0, 0, W, h).data, out: new ImageData(W, h), top: new OffscreenCanvas(W, h) }; kept.set(key, r); return r;
+  const key = it.src + "|" + W; let r = kept.get(key); if (r) { kept.delete(key); kept.set(key, r); return r; } while (kept.size > 5) kept.delete(kept.keys().next().value); const h = Math.round(W * it.h / it.w), c = new OffscreenCanvas(W, h), g = c.getContext("2d", { willReadFrequently: true }); g.imageSmoothingQuality = "high"; g.drawImage(img, 0, 0, W, h);
+  r = { h, c, src: g.getImageData(0, 0, W, h).data, out: new ImageData(W, h), top: new OffscreenCanvas(W, h) }; kept.set(key, r); return r;
 }
 /* How far an outfit reaches to each side of its centre line, in units. */
 export function extent({ top, bot, lay, sho }, imgs) {
@@ -41,21 +41,41 @@ export function hang(top, lay, open = 0) {
   const big = open > 0 || lay.seam ? Math.max(1, Math.min(1.5, (.085 - y - ny - nape) / (th * (1 - (top.dy || 0)) - nape))) : 1, wide = Math.min(big, 1.14), nx = (mid(lay) * w - mid(top) * tw) / 100, sx = (nx + lay.ax * w - top.ax * tw) / 2;      // the top is tucked in at the waist
   return { x, y, w, h, back, hood: nape > .18 && over > .05, tx: x + (open > 0 ? nx + (sx - nx) * open : nx) - mid(top) / 100 * tw * (wide - 1), ty: y + ny - nape * (big - 1), tw: tw * wide, th: th * big };
 }
-/* The outfit. Any piece may be missing. A layer needs its neck and the top's (see layer.js). open: 0 closed to 1 open. */
-export function draw(g, { top, bot, lay, sho }, imgs, { x, y, U, open = 0 }) {
+/* Where each piece of an outfit is, in units from the waist and the centre line: its left and upper edge, and its size. */
+export function places({ top, bot, lay, sho }, imgs, open = 0) {
+  const out = {}; if (bot) { const w = BOTW / bot.ww; out.bot = { x: -bot.ax * w, y: -OV, w, h: w * bot.h / bot.w }; } if (top) { const w = TOPW / top.bw, h = w * top.h / top.w; out.top = { x: -top.ax * w, y: OV - h * (1 - (top.dy || 0)), w, h }; }
+  if (lay && top) { const H = hang(top, lay, open); out.lay = { x: H.x, y: H.y, w: H.w, h: H.h }; out.top = { x: H.tx, y: H.ty, w: H.tw, h: H.th }; } if (sho) { const s = beside(sho, bot, imgs); out.sho = { x: s.x - s.w / 2, y: s.y - s.h / 2, w: s.w, h: s.h }; } return out;
+}
+/* A layer's fronts at this size, bent as far open as asked, and the opening to see through. Kept until the layer or the opening changes, so moving it costs little. */
+function sheet(top, lay, img, U, open) {
+  const H = hang(top, lay, open), w = Math.round(H.w * U), P = pixels(lay, img, w), F = P.top.getContext("2d"); if (P.lay === lay && P.open === open && P.hood === H.hood) return { H, P, w };
+  const rows = edges(lay, w, P.h, open); Object.assign(P, { lay, open, hood: H.hood, path: opening(rows, P.h, H.hood ? U : .09 * U) }); fronts(P.src, P.out.data, w, P.h, rows); F.putImageData(P.out, 0, 0);
+  if (H.hood) { F.save(); F.globalCompositeOperation = "destination-out"; F.beginPath(); F.clip(P.path); F.fillRect(0, 0, w, H.back * U); F.restore(); }
+  /* the shade the fronts throw inwards. It starts at nothing at the back of the neck, or a line would show across the collar */
+  const S = P.shade || (P.shade = document.createElement("canvas")); S.width = w; S.height = P.h; const s = S.getContext("2d"), y0 = Math.max(0, rows.findIndex(e => e.on)); s.shadowColor = "rgba(8,12,14,.75)"; s.shadowBlur = .05 * U; s.shadowOffsetY = .008 * U; s.drawImage(P.top, 0, 0); s.shadowColor = "transparent";
+  if (!H.hood) { const m = s.createLinearGradient(0, y0, 0, y0 + .08 * U); m.addColorStop(0, "#000"); m.addColorStop(1, "transparent"); s.globalCompositeOperation = "destination-out"; s.fillStyle = m; s.fillRect(0, 0, w, y0 + .08 * U); }
+  return { H, P, w };
+}
+/* The outfit. Any piece may be missing. A layer needs its neck and the top's (see layer.js). open: 0 closed to 1 open.
+   While a layer slides, lays holds each one in sight, the nearest first: { lay, open, at: how far aside, in pixels, a: how much of it shows }, and loose says how far the top has come out from under it: 0 tucked in, 1 hanging by itself. bots(g, flat) draws the bottoms while they move; flat: without a shadow. */
+export function draw(g, { top, bot, lay, sho }, imgs, { x, y, U, open = 0, lays = lay ? [{ lay, open, at: 0, a: 1 }] : [], loose = 0, bots }) {
   g.imageSmoothingQuality = "high"; const cast = (k, a = .22) => { g.shadowColor = "rgba(28,34,37," + a + ")"; g.shadowBlur = .06 * U * k; g.shadowOffsetY = .045 * U * k; }, plain = () => { g.shadowColor = "transparent"; g.shadowBlur = g.shadowOffsetY = 0; };
-  g.save(); cast(1); if (sho) stand(g, sho, bot, imgs, { x, y, U }); if (bot) piece(g, bot, imgs[bot.id], { x, y, U });
-  if (!lay || !top) { if (top) piece(g, top, imgs[top.id], { x, y, U, up: true }); g.restore(); return; }
+  const waist = (flat, x, y) => bots ? bots(g, flat) : bot && piece(g, bot, imgs[bot.id], { x, y, U }); g.save(); cast(1); if (sho) stand(g, sho, bot, imgs, { x, y, U }); waist(false, x, y);
+  if (!lays.length || !top) { if (top) piece(g, top, imgs[top.id], { x, y, U, up: true }); g.restore(); return; }
   plain();
-  const H = hang(top, lay, open), wL = Math.round(H.w * U), P = pixels(lay, imgs[lay.id], wL), hL = P.h, rows = edges(lay, wL, hL, open), path = opening(rows, hL, H.hood ? U : .09 * U), F = P.top.getContext("2d"), under = () => g.drawImage(imgs[top.id], (H.tx - H.x) * U, (H.ty - H.y) * U, H.tw * U, H.th * U);
-  fronts(P.src, P.out.data, wL, hL, rows); F.putImageData(P.out, 0, 0); g.translate(x + H.x * U, y + H.y * U);
-  if (H.hood) { F.save(); F.globalCompositeOperation = "destination-out"; F.beginPath(); F.clip(path); F.fillRect(0, 0, wL, H.back * U); F.restore(); g.save(); g.beginPath(); g.rect(-U, -U, 3 * U, (1.08 + H.back) * U); g.clip(); cast(1, .24); under(); g.restore(); plain(); }      // a hood comes out behind the shoulders and hides the back of the collar
-  /* inside the piece: the back of its neck and, once it opens, its lining */
-  g.save(); g.beginPath(); g.clip(path); if (!H.hood) g.drawImage(P.c, 0, 0); if (lay.seam && open > 0) { const s = lay.neck.l[lay.neck.l.length - 1][1] / 100 * hL, d = hL * (1 - (lay.dy || 0)) * .955 - s; g.fillStyle = lay.tone; g.fillRect(0, s, wL, d); g.fillStyle = "rgba(8,10,12,.62)"; g.fillRect(0, s, wL, d); }
-  under(); if (lay.seam && open > 0 && bot) piece(g, bot, imgs[bot.id], { x: -H.x * U, y: -H.y * U, U });       // the waistband shows below the top
-  /* shade thrown by the fronts and by the collar */
-  g.globalCompositeOperation = "source-atop"; g.shadowColor = "rgba(8,12,14,.75)"; g.shadowBlur = .05 * U; g.shadowOffsetY = .008 * U; g.drawImage(P.top, 0, 0); plain(); g.restore();
-  cast(1, .24); g.drawImage(P.top, 0, 0); g.restore();
+  const on = lays.map(l => ({ ...l, ...sheet(top, l.lay, imgs[l.lay.id], U, l.open) })), h = on[0].H, w = TOPW / top.bw, high = w * top.h / top.w, mix = (a, b) => (a + (b - a) * loose) * U, T = [mix(h.tx, -top.ax * w), mix(h.ty, OV - high * (1 - (top.dy || 0))), mix(h.tw, w), mix(h.th, high)], under = (ox = 0, oy = 0) => g.drawImage(imgs[top.id], T[0] - ox, T[1] - oy, T[2], T[3]);
+  if (loose) { g.save(); g.translate(x, y); cast(1); g.globalAlpha = loose; under(); g.restore(); }
+  for (const { lay, open, at, a, H, P, w } of on) {
+    const ox = H.x * U + at, oy = H.y * U, lined = lay.seam && open > 0; g.save(); g.translate(x + ox, y + oy);
+    if (H.hood && loose < 1) { g.save(); g.beginPath(); g.rect(-U, -U, 3 * U, (1.08 + H.back) * U); g.clip(); cast(1, .24); under(ox, oy); g.restore(); }      // a hood comes out behind the shoulders and hides the back of the collar
+    /* inside the piece: the back of its neck and, once it opens, its lining */
+    g.beginPath(); g.clip(P.path); g.globalAlpha = a; if (!H.hood) g.drawImage(P.c, 0, 0); if (lined) { const s = lay.neck.l[lay.neck.l.length - 1][1] / 100 * P.h, d = P.h * (1 - (lay.dy || 0)) * .955 - s; g.fillStyle = lay.tone; g.fillRect(0, s, w, d); g.fillStyle = "rgba(8,10,12,.62)"; g.fillRect(0, s, w, d); }
+    g.globalAlpha = 1; if (lined && loose) waist(true, -ox, -oy); under(ox, oy); if (lined && loose < 1) { g.globalAlpha = 1 - loose; waist(true, -ox, -oy); }       // the waistband shows below a top that is tucked in
+    /* shade thrown by the fronts and by the collar */
+    g.globalAlpha = a; g.globalCompositeOperation = "source-atop"; g.drawImage(P.shade, 0, 0); g.restore();
+  }
+  for (const { at, a, H, P } of on) { cast(1, .24); g.globalAlpha = a; g.drawImage(P.top, x + H.x * U + at, y + H.y * U); }
+  g.restore();
 }
 
 /* For the 3D view, the same outfit in parts. front: the layer's front sheet, open or closed, with the neck cut away. inner: what shows of the top, in the layer's own frame but starting `above` higher, for a hood, and kept a little inside the layer's outline so it never peeks out at the side. */

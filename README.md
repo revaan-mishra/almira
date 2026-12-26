@@ -3,26 +3,26 @@
   <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset=".github/readme/hero-phone-still.webp">
   <source media="(max-width: 600px)" srcset=".github/readme/hero-phone.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset=".github/readme/hero-still.webp">
-  <img src=".github/readme/hero.svg" width="100%" alt="Almira. The letter i is an outfit of real clothes. It spins into the next one: Street, Old money, Main character, All black, Gallery day, Clean.">
+  <img src=".github/readme/hero.svg" width="100%" alt="Almira. The letter i is an outfit of real clothes. It spins into the next one: Everyday, Work, Date night, Weekend, Formal, Party.">
 </picture>
 </a>
 
-# Your closet, spun into outfits
+# Can't decide what to wear?
 
-Almira styles the clothes you already own. Pick a vibe and press Spin. It puts together a top, a bottom and shoes, and adds a layer when the look wants one.
+Almira makes outfits from the clothes you already own. Say what it's for and press Spin. It puts together a top, a bottom and shoes, and adds a layer when the outfit wants one.
 
 **[Open Almira](https://revaan-mishra.github.io/almira/)**
 
 It's free, open source and runs in your browser, with no account and nothing to install. Sample clothes are already hanging in it, so you can spin straight away.
 
-## Pick a vibe
+## Dressed for where you're going
 
 <picture>
   <source media="(max-width: 600px)" srcset=".github/readme/vibes-phone.webp">
-  <img src=".github/readme/vibes.webp" width="100%" alt="Eight outfits from one closet, each with the name of its vibe: Street, Old money, Clean, All black, Main character, Date night, Gallery day and Off duty.">
+  <img src=".github/readme/vibes.webp" width="100%" alt="Eight outfits from one closet, each with what it is for or how it looks: Everyday, Work, Weekend, Date night, Party, Formal, Streetwear and All black.">
 </picture>
 
-One closet, eight ways to leave the house. Each vibe looks for its own kind of outfit in whatever you own. Rename them, remove them, or turn an outfit you love into a new one.
+Choose an occasion: everyday, work, weekend, date night, party or formal. Or choose a style: streetwear, minimal, classic, sporty, all black or bold. Say if the day is warm or cold, and the layers follow. **Ideas** shows an outfit for each one side by side. Rename them, remove them, or turn an outfit you love into an occasion of its own.
 
 ## Lock one piece, spin the rest
 
@@ -32,6 +32,8 @@ One closet, eight ways to leave the house. Each vibe looks for its own kind of o
 </picture>
 
 Already know what you want to wear? Press **Lock** on it, and Almira builds the rest around it. Spun past something good? **Undo** brings it back.
+
+On a phone, drag any piece sideways to change just that one.
 
 ## Wear it open or closed
 
@@ -55,14 +57,16 @@ You add one photo of a jacket, zipped up and laid flat. Almira opens it for you 
 
 See any outfit in 3D, made from the same flat photos. In the app, you turn it by dragging.
 
-## One screen, one outfit
+## One outfit at a time
 
 <picture>
   <source media="(max-width: 600px)" srcset=".github/readme/app-phone.webp">
-  <img src=".github/readme/app.webp" width="100%" alt="The Outfit screen: one outfit in the middle, its pieces listed with Change and Lock, and a yellow Spin button.">
+  <img src=".github/readme/app.webp" width="100%" alt="The Today screen: one outfit in the middle, its pieces listed with Change and Lock, and a yellow Spin button.">
 </picture>
 
-Spin when you want ideas, or change any piece by hand. Press **Wear it today** to add the outfit to your week, and later spins lean towards clothes you haven't worn in a while.
+Spin when you want ideas, or change any piece by hand. **Save** keeps an outfit for later. **Wear it today** remembers what you wore, and later spins lean towards clothes you haven't worn in a while.
+
+**Closet** hangs everything on its own rail: jackets, sweaters, shirts, jeans, shoes. Press a piece to see how often you've worn it and what with.
 
 ## Hang your own clothes
 
@@ -96,7 +100,7 @@ Then open http://127.0.0.1:8123. Always use this address: the browser keeps your
 <details>
 <summary><b>Back up and restore</b></summary>
 
-In Closet, **Save a backup** downloads one file with your clothes, photos, vibes and log. **Restore a backup** adds what is missing and keeps what is already there.
+In Closet, **Save a backup** downloads one file with your clothes, photos, occasions, saved outfits and log. **Restore a backup** adds what is missing and keeps what is already there.
 
 The file is not locked: anyone who has it can see your photos and log.
 
@@ -108,15 +112,17 @@ The file is not locked: anyone who has it can see your photos and log.
 - `index.html`: layout and styles
 - `app.js`: the screens, closet and log
 - `stage.js`: what is on now, and how it moves
+- `drag.js`: clothes that follow your finger
 - `figure.js`: drawing one outfit
 - `layer.js`: how a layer opens and closes over a top, worked out from one photo
-- `style.js`: kinds of clothes, and the vibes
+- `style.js`: kinds of clothes, and the occasions and styles
 - `pick.js`: which outfit a spin lands on
 - `data.js`: checking and saving data, and backups
 - `cut.js`: background removal
 - `fit.js`: 3D view
 - `samples.js`: the sample clothes
 - `share.js`: the pictures you send to a friend
+- `sheet.js`: windows, which on a phone can be pulled down to close
 - `sw.js`: opening without a connection
 - `icons/`, `manifest.webmanifest`: the tab icon, Home Screen icon and link picture
 

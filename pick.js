@@ -80,6 +80,6 @@ export function lookbook({ top, bot, lay, sho, log = {}, today, raters, looks, r
 export const seeded = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 /* A few looks to open the day with, each in another vibe and with other clothes. from: which vibe to begin at, so the days take turns. Returns [{ v: place in raters, o: outfit }], fewer when the closet is too small for more. */
 export function ideas({ raters, n = 3, from = 0, ...closet }) {
-  const order = raters.map((_, i) => (i * 3 + from) % raters.length), turn = [...new Set([...order, ...raters.keys()])].slice(0, n), seen = new Set();
+  const step = raters.length % 3 ? 3 : 5, order = raters.map((_, i) => (i * step + from) % raters.length), turn = [...new Set([...order, ...raters.keys()])].slice(0, n), seen = new Set();
   return lookbook({ ...closet, raters: turn.map(i => raters[i]) }).map((o, k) => ({ v: turn[k], o })).filter(({ o }) => { const k = [o.t, o.b, o.l, o.open, o.s].join(); return !seen.has(k) && seen.add(k); });
 }

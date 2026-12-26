@@ -164,3 +164,13 @@ test("where a piece opens is saved with it, and nonsense is not", () => {
   const box = browser(), a = tab(box); a.edit(S => { S.facts["u-aaaa"] = { kind: "jacket", open: true, line: [40, 1.04, 60, 1, 50, 9, 51, 960] }; S.facts["u-bbbb"] = { kind: "jacket", line: [1, 2, "x"] }; });
   assert.deepEqual(tab(box).S.facts, { "u-aaaa": { kind: "jacket", open: true, line: [40, 1, 60, 1, 50, 9, 51, 100] }, "u-bbbb": { kind: "jacket" } });
 });
+
+/* ── saved outfits, and the occasions ── */
+test("a saved outfit is still there after a reload, once, and goes into a backup", () => {
+  const box = browser(); tab(box).edit(S => { S.saved = [["SH-01", "DN-01", [["KN-01", true]], "BT-01"], ["SH-01", "DN-01"]]; }); const S = tab(box).S; assert.equal(S.saved.length, 2); assert.deepEqual(S.saved[0], ["SH-01", "DN-01", [["KN-01", true]], "BT-01"]);
+  const r = readBackup(packBackup(S, {}, "x")); assert.deepEqual(r.state.saved, S.saved); const here = { ...blank(), log: { "2026-12-20": ["a", "b"] }, saved: [["SH-01", "DN-01"], ["SH-02", "TR-01"]] }; assert.equal(merge(here, r.state).saved.length, 3);
+});
+test("nonsense among the saved outfits is dropped", () => {
+  const box = browser(), k = "more"; tab(box).edit(S => { S.front = true; }); const d = JSON.parse(box.getItem(k)); d.saved = [["a", "b"], ["a", "b"], ["a"], 7, null, { a: 1 }]; box.setItem(k, JSON.stringify(d)); assert.deepEqual(tab(box).S.saved, [["a", "b"]]);
+});
+test("which list of vibes it is, is remembered", () => { const box = browser(); tab(box).edit(S => { S.vibes = [{ id: "work", n: "Work", like: [] }]; S.sets = true; }); assert.equal(tab(box).S.sets, true); assert.equal(tab(browser()).S.sets, false); });

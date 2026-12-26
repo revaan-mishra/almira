@@ -1,7 +1,7 @@
 {
   "name": "Almira",
   "short_name": "Almira",
-  "description": "Your closet, spun into outfits.",
+  "description": "Outfits from the clothes you own.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

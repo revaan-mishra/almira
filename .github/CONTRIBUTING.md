@@ -5,12 +5,12 @@
 
 # Add a piece
 
-Every outfit starts with one thing. So does helping: a bug you spotted, a vibe we're missing, or a line of code.
+Every outfit starts with one thing. So does helping: a bug you spotted, an occasion we're missing, or a line of code.
 
 ## No code needed
 
 - **[Something looks off](https://github.com/revaan-mishra/almira/issues/new?template=bug.yml).** A jacket that opens strangely, a cut-out with a missing sleeve, a button that does nothing.
-- **[Suggest a vibe](https://github.com/revaan-mishra/almira/issues/new?template=vibe.yml).** Name the look and what you'd wear for it.
+- **[Suggest an occasion or a style](https://github.com/revaan-mishra/almira/issues/new?template=vibe.yml).** Name it and say what you'd wear.
 - **[Share an idea](https://github.com/revaan-mishra/almira/issues/new?template=idea.yml).** Tell us what you were trying to do when you wished for it.
 
 Everything posted here is public. Keep your backup file to yourself: it holds your photos and your log.

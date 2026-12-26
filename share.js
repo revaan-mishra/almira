@@ -1,7 +1,7 @@
 /* Pictures of an outfit to send to someone. Everything is drawn here in the browser; nothing leaves the device until a person sends it.
    askPicture: the outfit without one piece, and two or three it could take, lettered so a friend can answer with a letter.
    laidPicture: every piece whole, at its true size next to the others. */
-import { draw } from "./figure.js?v=9";
+import { draw } from "./figure.js?v=10";
 
 const PAPER = "#d9dcda", INK = "#1c2225", GREY = "#525c60", W = 1080, H = 1350, EDGE = 48;
 export const LETTERS = ["A", "B", "C"], WHICH = { lay: "Which layer?", top: "Which top?", bot: "Which bottoms?", sho: "Which shoes?" };
@@ -36,7 +36,7 @@ function words(g, t, x, y, size, { wide, weight = 650, ink = INK, right, room = 
   const set = n => { g.font = weight + (wide ? " expanded " : " ") + n + 'px Mona, "Helvetica Neue", Arial, sans-serif'; if ("letterSpacing" in g) g.letterSpacing = -.03 * n + "px"; }; set(size); const w = g.measureText(t).width; if (w > room) set(Math.floor(size * room / w)); g.fillStyle = ink; g.textAlign = right ? "right" : "left"; g.fillText(t, x, y);
 }
 /* Small, and only here: a name, and where to find it. */
-function mark(g, at) { words(g, "Almira", EDGE, H - 44, 32, { weight: 700, room: 200 }); if (at) words(g, at, W - EDGE, H - 44, 26, { weight: 450, ink: GREY, right: true, room: 700 }); }
+function mark(g, at, mine) { words(g, mine ? "My own clothes, put together with Almira" : "Almira", EDGE, H - 44, mine ? 28 : 32, { weight: mine ? 600 : 700, room: mine ? 600 : 200 }); if (at) words(g, at, W - EDGE, H - 44, mine ? 22 : 26, { weight: 450, ink: GREY, right: true, room: mine ? 370 : 700 }); }
 const onPaper = (clothes, write) => { const [c, g] = sheet(W, H); g.fillStyle = PAPER; g.fillRect(0, 0, W, H); g.drawImage(clothes, 0, 0); write(g); return c; };
 const inside = (w, h, bw, bh) => Math.min(bw / w, bh / h);
 
@@ -48,10 +48,10 @@ export function askPicture(o, k, list, pics, { why = "", at = "" } = {}) {
 }
 
 /* How big a piece is next to the others, in the units figure.js draws in. */
-const sized = x => { const r = x.w / x.h, w = x.k === "bot" ? .4 / x.ww : x.k === "sho" ? Math.min(r > 1.15 ? .45 : .34, .41 * r) : (x.k === "lay" ? .56 : .5) / x.bw; return { x, w, h: w / r }; };
-export function laidPicture({ top, bot, lay, sho }, pics, { at = "" } = {}) {
+export const sized = x => { const r = x.w / x.h, w = x.k === "bot" ? .4 / x.ww : x.k === "sho" ? Math.min(r > 1.15 ? .45 : .34, .41 * r) : (x.k === "lay" ? .56 : .5) / x.bw; return { x, w, h: w / r }; };
+export function laidPicture({ top, bot, lay, sho }, pics, { at = "", mine = false } = {}) {
   const cols = (lay ? [[lay && { ...lay, k: "lay" }, top], [bot, sho]] : [[top, sho], [bot]]).map(l => l.filter(Boolean).map(sized)).filter(l => l.length), [c, g] = sheet(W, H), y0 = 36, room = H - 100 - y0, wide = l => Math.max(...l.map(p => p.w)), tall = l => l.reduce((n, p) => n + p.h, 0), all = cols.reduce((n, l) => n + wide(l), 0);
   const U = Math.min((W - 2 * EDGE - 30 * (cols.length - 1)) / all, ...cols.map(l => (room - 30 * l.length) / tall(l))), gap = (W - all * U) / (cols.length + 1); let x = gap; shade(g);
   for (const l of cols) { const spare = (room - tall(l) * U) / l.length; let y = y0 + spare / 2; for (const p of l) { g.drawImage(pics[p.x.id], x + (wide(l) - p.w) * U / 2, y, p.w * U, p.h * U); y += p.h * U + spare; } x += wide(l) * U + gap; }
-  return onPaper(tint(c, g), p => mark(p, at));
+  return onPaper(tint(c, g), p => mark(p, at, mine));
 }
