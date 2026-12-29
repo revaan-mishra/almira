@@ -114,6 +114,7 @@ The file is not locked: anyone who has it can see your photos and log.
 - `expert.js`: what a style expert knows: goals, shapes, and how clothes serve them
 - `style-guide.js`: that knowledge as data
 - `coach.js`: Ask: what is going on in an outfit, and a change that helps
+- `sync.js`: makes one closet out of two devices' closets. The page does not use it yet
 - `data.js`: checking and saving the closet and the log
 - `more.js`: checking and saving everything that came later
 - `backup.js`: making and restoring a backup

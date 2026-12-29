@@ -1,7 +1,7 @@
 /* Everything Almira keeps that came after the first two names in data.js: extras and one-pieces, details, what Rev never wears together, plans, and what was learned.
    It lives under a name of its own, so an older copy of the app, still open somewhere, saves around it without losing any of it. */
-import { cleanIds, cleanOwn, ISO, num, outfit, sameOutfit, str } from "./data.js?v=39";
-import { CUT, TRAITS } from "./style.js?v=39";
+import { cleanIds, cleanOwn, ISO, num, outfit, sameOutfit, str } from "./data.js?v=40";
+import { CUT, TRAITS } from "./style.js?v=40";
 /* items: extras (k: "ext") and one-pieces (k: "one"), in the form of own; what kind they are is with all other details, in facts.
    Lists by name, all { key: value }. with: a day, or an outfit as text -> ids of the extras. info: id -> { brand, price, got, note, fav }. away, out: id -> true, for put away and never suggested.
    never, suits: "a|b" -> true, two pieces never together or always together. felt: day -> 1 or -1. plan: day -> outfit. shots: day -> { w, h }, the size of a photo of that day.
@@ -10,6 +10,7 @@ import { CUT, TRAITS } from "./style.js?v=39";
    Single things. picks: how Almira picks. you: what Rev said about themself. taste: whether it learns, and from which day. note: what the coach last noticed, { id, day, notice, idea, outfit }. coach: whether it may notice things.
    A backup and syncing go through these two lists, so a new name only has to be added here. */
 export const MAPS = ["with", "info", "away", "out", "never", "suits", "felt", "plan", "shots", "cuts", "ctx", "pins", "since", "told"], SINGLES = ["picks", "you", "taste", "note", "coach"];
+export const ABOUT = ["info", "away", "out", "never", "suits", "cuts", "since"], WORN = ["with", "ctx", "felt"];          // what belongs to a piece, and what belongs to the outfit of a day
 export const DAYPIC = "~d";          // the photo of a day is kept as <day>~d
 const SAYS = ["goals", "show", "soften", "comfort", "like", "avoid"], CUTS = ["rise", "length", "neck", "leg", "sleeve", "surface", "pattern"], WORD = /^[a-z0-9][a-z0-9 -]{0,23}$/;
 export const blankMore = () => ({ v: 1, items: [], ...Object.fromEntries(MAPS.map(n => [n, {}])), picks: { rest: 7, less: false, vary: 1 }, you: { goals: [], show: [], soften: [], fit: "", comfort: [], like: [], avoid: [] }, taste: { on: true, from: null }, note: null, coach: true });
@@ -55,7 +56,7 @@ export function moreKeeper(box, name, M) {
 /* What a backup adds to what is here. here and there: the two closets, for the days they were worn. What is here wins, and what belongs to an outfit only comes along when that is still the outfit of that day. */
 export function joinMore(mine, theirs, here, there) {
   const none = blankMore(), r = { ...mine }, have = new Set(mine.items.map(x => x.id)); r.items = [...mine.items, ...theirs.items.filter(x => !have.has(x.id))];
-  const other = d => here.log[d] && !sameOutfit(here.log[d], there.log[d]); for (const n of MAPS) { const t = { ...theirs[n] }; if (["with", "ctx", "felt"].includes(n)) for (const d of Object.keys(t)) if (isDay(d) && other(d)) delete t[d]; r[n] = { ...t, ...mine[n] }; }
+  const other = d => here.log[d] && !sameOutfit(here.log[d], there.log[d]); for (const n of MAPS) { const t = { ...theirs[n] }; if (WORN.includes(n)) for (const d of Object.keys(t)) if (isDay(d) && other(d)) delete t[d]; r[n] = { ...t, ...mine[n] }; }
   for (const n of SINGLES) if (JSON.stringify(mine[n]) === JSON.stringify(none[n])) r[n] = theirs[n]; return cleanMore(r);
 }
 
@@ -66,7 +67,7 @@ export function sayCut(M, id, part, v) { const was = { ...M.cuts[id] }, own = (w
 
 /* A piece goes, and with it what is known of it here. The days it was worn stay. Returns what puts it back. */
 export function takeOut(M, id) {
-  const gone = []; for (const n of ["info", "away", "out", "never", "suits", "cuts", "since"]) for (const k of Object.keys(M[n])) if (k.split("|").includes(id)) { gone.push([n, k, M[n][k]]); delete M[n][k]; }
+  const gone = []; for (const n of ABOUT) for (const k of Object.keys(M[n])) if (k.split("|").includes(id)) { gone.push([n, k, M[n][k]]); delete M[n][k]; }
   return () => { for (const [n, k, v] of gone) M[n][k] = v; };
 }
 
