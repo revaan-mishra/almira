@@ -6,7 +6,7 @@
 <link rel="icon" href="favicon.ico" sizes="32x32"><link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#d9dcda"><meta name="color-scheme" content="only light"><meta name="apple-mobile-web-app-title" content="Almira">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Almira"><meta property="og:title" content="Can't decide what to wear?"><meta property="og:description" content="Almira makes outfits from the clothes you own. Free and private: your photos stay in your browser."><meta property="og:url" content="https://revaan-mishra.github.io/almira/"><meta property="og:image" content="https://revaan-mishra.github.io/almira/icons/card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Almira. Three outfits made from one closet."><meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="modulepreload" href="app.js?v=11"><link rel="modulepreload" href="cut.js?v=11"><link rel="modulepreload" href="data.js?v=11"><link rel="modulepreload" href="pick.js?v=11"><link rel="modulepreload" href="style.js?v=11"><link rel="modulepreload" href="samples.js?v=11"><link rel="modulepreload" href="figure.js?v=11"><link rel="modulepreload" href="layer.js?v=11"><link rel="modulepreload" href="stage.js?v=11"><link rel="modulepreload" href="drag.js?v=11"><link rel="modulepreload" href="share.js?v=11"><link rel="modulepreload" href="sheet.js?v=11"><style>
+<link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="modulepreload" href="app.js?v=12"><link rel="modulepreload" href="cut.js?v=12"><link rel="modulepreload" href="data.js?v=12"><link rel="modulepreload" href="pick.js?v=12"><link rel="modulepreload" href="style.js?v=12"><link rel="modulepreload" href="samples.js?v=12"><link rel="modulepreload" href="figure.js?v=12"><link rel="modulepreload" href="layer.js?v=12"><link rel="modulepreload" href="stage.js?v=12"><link rel="modulepreload" href="drag.js?v=12"><link rel="modulepreload" href="share.js?v=12"><link rel="modulepreload" href="sheet.js?v=12"><style>
 @font-face{font-family:Mona;src:url(fonts/mona-sans.woff2) format("woff2");font-weight:200 900;font-stretch:75% 125%;font-display:swap}
 /* Concrete, graphite, one sulphur-yellow control. Yellow is reserved for Spin: nothing else may use it. */
 :root{color-scheme:only light;--paper:#d9dcda;--slab:#e6e8e7;--ink:#1c2225;--ink2:#525c60;--ink3:#879094;--line:rgba(28,34,37,.16);--signal:#dfe02e;--wash:#93392a;--ease:cubic-bezier(.2,.7,.2,1);
@@ -246,8 +246,12 @@ nav{display:flex;gap:36px}nav button{padding:10px 0;color:var(--ink2)}nav button
 /* Without a touch screen there is nothing to pull with, and the wheel or an arrow key should not close a window. */
 @media (max-width:1023px) and (not (any-pointer:coarse)){.box{overflow:hidden}.dbox::before{background:var(--slab)}}
 /* ══ end of windows ══ */
-</style></head><body>
-<noscript><p style="position:absolute;inset:40% 32px auto;z-index:99;text-align:center">Almira needs JavaScript. Turn it on for this page and your closet opens.</p></noscript>
+/* Nothing shows before it works: the script takes "boot" away once the first outfit is laid out. */
+.boot :is(header,main)>*{visibility:hidden}
+.boot::after{content:"Opening your closet";position:fixed;inset:46% 0 auto;text-align:center;color:var(--ink2);opacity:0;animation:opening .3s 2s forwards}
+@keyframes opening{to{opacity:1}}
+</style></head><body class="boot">
+<noscript><style>.boot::after{content:none}</style><p style="position:absolute;inset:40% 32px auto;z-index:99;text-align:center">Almira needs JavaScript. Turn it on for this page and your closet opens.</p></noscript>
 <header id="head"><button class="mark" id="home" type="button" aria-label="Almira: see your closet turn into an outfit">Almira</button>
 <nav aria-label="Views"><button type="button" data-view="outfit" aria-pressed="true">Today</button><button type="button" data-view="ideas" aria-pressed="false">Ideas</button><button type="button" data-view="closet" aria-pressed="false">Closet</button></nav>
 <button class="t" id="add" type="button">Add clothes</button></header>
@@ -366,4 +370,4 @@ nav{display:flex;gap:36px}nav button{padding:10px 0;color:var(--ink2)}nav button
     </div>
   </form>
 </div>
-</main><div id="mom" hidden><p>Can't decide what to wear?</p></div><script type="module" src="app.js?v=11"></script></body></html>
+</main><div id="mom" hidden><p>Can't decide what to wear?</p></div><script type="module" src="app.js?v=12"></script></body></html>

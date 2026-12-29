@@ -1,13 +1,13 @@
-import { loadImage, cutout, measure, toBlob, readURL } from "./cut.js?v=11";
-import { blank, cleanIds, FACE, keeper, merge, outfit, packBackup, photosOf, readBackup, sameOutfit, withPiece } from "./data.js?v=11";
-import { ideas, lookbook, pickOutfit, seeded } from "./pick.js?v=11";
-import { DAYS_OUT, KINDS, describe, factsOf, groupOf, grown, looksOf, railOf, rails, rater, startVibes, wear } from "./style.js?v=11";
-import { DEMO, FIRST18, T0, B0 } from "./samples.js?v=11";
-import { cloth, draw, extent, places, room, tuck } from "./figure.js?v=11";
-import { guessLine, lineOf, shapeFrom } from "./layer.js?v=11";
-import { ORDER, W, clash, cur, look, makeStage } from "./stage.js?v=11";
-import { LETTERS, WHICH, askPicture, askWords, laidPicture, rivals, sized } from "./share.js?v=11";
-import { begin, sheets } from "./sheet.js?v=11";
+import { loadImage, cutout, measure, toBlob, readURL } from "./cut.js?v=12";
+import { blank, cleanIds, FACE, keeper, merge, outfit, packBackup, photosOf, readBackup, sameOutfit, withPiece } from "./data.js?v=12";
+import { ideas, lookbook, pickOutfit, seeded } from "./pick.js?v=12";
+import { DAYS_OUT, KINDS, describe, factsOf, groupOf, grown, looksOf, railOf, rails, rater, startVibes, wear } from "./style.js?v=12";
+import { DEMO, FIRST18, T0, B0 } from "./samples.js?v=12";
+import { cloth, draw, extent, places, room, tuck } from "./figure.js?v=12";
+import { guessLine, lineOf, shapeFrom } from "./layer.js?v=12";
+import { ORDER, W, clash, cur, look, makeStage } from "./stage.js?v=12";
+import { LETTERS, WHICH, askPicture, askWords, laidPicture, rivals, sized } from "./share.js?v=12";
+import { begin, sheets } from "./sheet.js?v=12";
 
 const DEMO_ID = new Set(DEMO.map(x => x.id));
 
@@ -695,7 +695,7 @@ function renderFit() {
 }
 async function openFit() {
   const me = fitNow = saved(); if (!me) return; const p = asPieces(me); $("fit").hidden = false; $("fitFlat").hidden = true; renderFit(); cover(); trail("fit"); $("fDone").focus({ preventScroll: true });
-  try { fitMod = fitMod || await import("./fit.js?v=11"); fitApi = fitApi || fitMod.createFit($("fitC"), { still }); } catch (e) { fitApi = null; }
+  try { fitMod = fitMod || await import("./fit.js?v=12"); fitApi = fitApi || fitMod.createFit($("fitC"), { still }); } catch (e) { fitApi = null; }
   await wanted([p.top, p.bot, p.lay, p.sho]); if (fitNow !== me) return; const f = x => x && pics[x.id] ? shape(x) : null, o = { top: f(p.top), bot: f(p.bot), lay: f(p.lay), sho: f(look(p.sho)), open: p.open };
   if (fitApi && o.top && o.bot) { $("fitC").hidden = false; fitApi.show(o, pics); }
   else { $("fitC").hidden = true; const box = $("fitFlat"); box.textContent = ""; box.hidden = false; box.append(hang(p)); }      // no 3D here: the same outfit, flat
@@ -731,7 +731,7 @@ async function moment() {
   const tucked = o => o.k === "top" && go.lay, moves = all.map(o => { const q = o.k && go[o.k]; return q ? o.im.animate([{ transform: o.to(o.x, o.y) }, ...(tucked(o) ? [{ opacity: 1, offset: .8 }] : []), { transform: o.to(r.left + s.x + q.x * s.U, r.top + s.y + q.y * s.U, q.w * s.U / o.w), ...(tucked(o) && { opacity: 0 }) }], { duration: 820, delay: 160, easing: "cubic-bezier(.45,0,.1,1)", fill: "both" }).finished : (o.im.animate([{ opacity: 1, transform: o.to(o.x, o.y) }, { opacity: 0, transform: o.to(o.x, o.y + 40, .92) }], { duration: 320, delay: o.at * 11, easing: "ease-in", fill: "both" }), 0); });
   await Promise.all(moves).catch(() => { }); if (over) return; host.classList.add("off"); await wait(320); if (over) return; mo();
 }
-rebuild(); openToday(); renderAll(); size(); if (firstVisit && fromAddress() === "outfit") moment();
+rebuild(); openToday(); renderAll(); size(); document.body.classList.remove("boot"); if (firstVisit && fromAddress() === "outfit") moment();
 wanted(ORDER.map(cur)).then(() => { began = true; st.paint(); return wanted([...BY.values()].filter(x => x.src)); }).then(() => { if (!st.busy()) st.paint(); });
 if (fromAddress() !== "fit") goTo(fromAddress());
 let shape0 = ""; new ResizeObserver(() => { const now = [innerWidth, innerHeight].join(); size(); if (now !== shape0) { shape0 = now; if (!$("vCloset").hidden) days(); if (!$("vIdeas").hidden) book(); } if (fitApi && !$("fit").hidden) fitApi.resize(); }).observe($("app"));
@@ -743,5 +743,5 @@ loadOwn().then(() => { if (S.own.some(x => urls.has(x.id))) { rebuild(); if (!ha
 /* On the web, a copy of the files is kept so Almira opens without a connection (see sw.js). The first visit fills it. */
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").then(async () => {
   if (navigator.serviceWorker.controller) return; await wanted([...BY.values()].filter(x => x.demo)); const here = new URL("./", location).href, had = performance.getEntriesByType("resource").map(e => e.name).filter(u => u.startsWith(here) && !u.endsWith("/sw.js"));
-  await (await caches.open("almira-files")).addAll([...new Set([here, ...had, ...["fit.js?v=11", "manifest.webmanifest", "favicon.ico", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"].map(f => new URL(f, here).href)])]);
+  await (await caches.open("almira-files")).addAll([...new Set([here, ...had, ...["fit.js?v=12", "manifest.webmanifest", "favicon.ico", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"].map(f => new URL(f, here).href)])]);
 }).catch(() => { });

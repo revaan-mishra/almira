@@ -18,6 +18,11 @@ test("the icons, the link picture and the home screen file are there", () => {
   assert.equal(new Set(["index.html", "404.html"].map(f => read(f).match(/theme-color" content="([^"]+)/)[1]).concat(man.theme_color)).size, 1);
 });
 test("every sample has its photo", () => { for (const x of DEMO) { assert.ok(existsSync(new URL(x.src, root)), x.src); if (x.k === "sho") assert.ok(existsSync(new URL(x.front.src, root)), x.front.src); } });
+test("nothing shows before it works", () => {
+  const html = read("index.html"), app = read("app.js"), start = app.indexOf('document.body.classList.remove("boot")');
+  assert.match(html, /<body class="boot">/); assert.match(html, /\.boot :is\(header,main\)>\*\{visibility:hidden\}/);
+  assert.ok(start > 0 && start < app.indexOf("moment();", start), "the controls come back before the first outfit moves");
+});
 test("the page has everything the app asks for", () => { const html = read("index.html"), app = read("app.js"); for (const [, id] of app.matchAll(/\$\("(\w+)"\)/g)) assert.ok(id === "grid" || html.includes('id="' + id + '"'), id); });
 test("whatever a file uses from another one, it loads", () => {
   const code = Object.fromEntries(files.filter(f => f.endsWith(".js")).map(f => [f, read(f).replace(/\/\*[\s\S]*?\*\/|\/\/ .*$/gm, "")])), out = new Set();
