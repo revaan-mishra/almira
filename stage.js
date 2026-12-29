@@ -1,7 +1,8 @@
 /* The outfit on screen: what hangs where, how it is drawn, and how it moves from one outfit to the next. */
-import { BROW, draw, feet, hanger as hook, hangsIn, NECK, pair, piece, shoesOn, SIZE, standing } from "./figure.js?v=30";
-import { spots } from "./extras.js?v=30";
-import { follow, give, landing, ring, row, spring } from "./drag.js?v=30";
+import { BROW, draw, feet, hanger as hook, hangsIn, NECK, pair, piece, shoesOn, standing } from "./figure.js?v=31";
+import { crown, extrasAt, layDown } from "./extras.js?v=31";
+import { frontLine, ringOf } from "./rail.js?v=31";
+import { follow, give, landing, ring, row, spring } from "./drag.js?v=31";
 export const ORDER = ["lay", "top", "bot", "sho"];
 const mod = (a, n) => ((a % n) + n) % n;
 const peg = () => ({ items: [], i: 0, hold: false });
@@ -68,12 +69,14 @@ export function makeStage(cv, { pics, shape, wanted, tick, still, extras = () =>
 
   /* The room the shoes take: their middle, how wide the pair stands and how high it is, in units from the waist. */
   const stands = s => { const f = feet(s, cur("bot"), pics), h = f[0].h, x0 = Math.min(...f.map(q => q.x - q.w / 2)), x1 = Math.max(...f.map(q => q.x + q.w / 2)); return { x: (x0 + x1) / 2, w: x1 - x0, h, y: (G.floor - G.y) / G.U - h / 2 }; };
-  const extrasAt = () => { const t = has(cur("top")), l = has(cur("lay")), b = has(cur("bot")), list = extras(); if (!t || !list.length) return []; return spots(list, { top: shape(t), lay: l && shape(l) }, { floor: (G.floor - G.y) / G.U, leg: b ? Math.max(b.ax, 1 - b.ax) * SIZE.BOTW / b.ww : .2 }); };
+  /* The extras that are on. Working out where they lie takes a moment, so it is only done again when something moved. */
+  const own_ = () => { const t = has(cur("top")), l = has(cur("lay")), s = has(look(cur("sho"))); return { top: t && shape(t), bot: has(cur("bot")), lay: t && l && shape(l), sho: s }; }; let laid = { key: "", all: [] };
+  const extrasNow = () => { const list = extras().filter(has); if (!list.length || !has(cur("top"))) return []; const how = { floor: Math.round((G.floor - G.y) / G.U * 1e4) / 1e4, side: Math.round(Math.min(G.line.far, G.mid - (G.inset || 0) - 4) / G.U * 1e3) / 1e3 }, o = own_(), key = JSON.stringify([list.map(x => [x.id, x.kind]), Object.values(o).map(x => x && x.src), how]); if (laid.key !== key) laid = { key, all: extrasAt(list, o, pics, { ...how, rise: m => G.line.rise(m * G.U) / G.U }) }; return laid.all; };
   /* How open a layer is: the one that is on, the one just taken off, or one still to come, which goes on open if it can. */
   const openOf = it => it === cur("lay") ? M.open : left && left.it === it ? left.open : shape(it).seam ? 1 : 0;
   const whole = v => Math.abs(v - Math.round(v)) < .001, at = (k, v = M[k]) => L[k].length ? L[k][mod(Math.round(v), L[k].length)] : null, has = it => it && pics[it.id] ? it : null;
   /* Where an outfit hangs, told as moves away from the plain place (G.mid, G.floor). */
-  const aim = (top, bot, lay, sho) => { const p = standing({ top: has(top) && shape(top), bot: has(bot), lay: has(top) && has(lay) && shape(lay), sho: has(look(sho)) }, pics, { W: G.W, H: G.H, rail: G.rail, floor: G.floor, most: G.full }); return { k: p.U / G.full, dx: 0, dy: p.y - G.floor }; };
+  const aim = (top, bot, lay, sho) => { const p = standing({ top: has(top) && shape(top), bot: has(bot), lay: has(top) && has(lay) && shape(lay), sho: has(look(sho)) }, pics, { W: G.W, H: G.H, rail: G.rail, floor: G.floor, most: G.full, over: crown(extras().filter(has)) }); return { k: p.U / G.full, dx: 0, dy: p.y - G.floor }; };
   const calm = () => !busy && !hand && !runs.some(r => MOVES.includes(r.k)), worn = () => aim(...["top", "bot", "lay", "sho"].map(cur));
   /* The outfit with its layer. While the outfit changes size the layer is only scaled, not worked out again for every frame. */
   function dressed(c, o) { const z = runs.some(r => r.k === "k") ? M.k : 1, q = G.d / z; c.setTransform(z, 0, 0, z, 0, 0); draw(c, o, pics, { x: G.x * q, y: G.y * q, U: G.U * q, open: M.open, ...o, ...(o.lays && { lays: o.lays.map(l => ({ ...l, at: l.at * q })) }) }); }
@@ -95,13 +98,13 @@ export function makeStage(cv, { pics, shape, wanted, tick, still, extras = () =>
       if (key !== memo) { memo = key; fig.width = cv.width; fig.height = cv.height; dressed(fig.getContext("2d"), { top: A, bot: b, lay: l }); }
       g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = M.dress; g.drawImage(fig, 0, -(1 - M.dress) * .07 * G.U * G.d); g.globalAlpha = 1;
     }
-    if (M.ext > .001 && a) for (const { e, x, y, w, h } of extrasAt()) { const X = G.x + x * G.U, Y = G.y + (y - (1 - M.ext) * .08) * G.U; g.setTransform(G.d, 0, 0, G.d, 0, 0); g.save(); g.globalAlpha = M.ext; shade(.24); g.drawImage(e.img, X - w * G.U / 2, Y - h * G.U / 2, w * G.U, h * G.U); g.restore(); }
+    if (a) { const l = extrasNow(); if (l.length) { g.setTransform(G.d, 0, 0, G.d, 0, 0); g.save(); shade(.24); const as = { x: G.x, y: G.y, U: G.U }; layDown(g, l.filter(q => !q.x), pics, as); g.globalAlpha = M.ext; layDown(g, l.filter(q => q.x), pics, { ...as, drop: (1 - M.ext) * .08 }); g.restore(); } }
     if (M.fade > 0) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = M.fade; g.drawImage(was, 0, 0, cv.width, cv.height); g.globalAlpha = 1; }
   }
-  /* top, low: room to leave above and below, in pixels. */
-  function size(top, low, wide) {
+  /* inset: how much of each side the open doors take, in pixels. */
+  function size(inset) {
     const d = Math.min(3, devicePixelRatio || 1), W_ = cv.clientWidth, H = cv.clientHeight; if (!W_ || !H) return; const tall = 1.86, { rail, floor, full: U } = hangsIn(W_, H);
-    if (G.W !== W_ || G.H !== H) M.fade = 0; G = { best: d, W: W_, H, full: U, mid: W_ / 2, rail, floor, top: rail, wide, tall }; res(live ? Math.min(2, d) : d); memo = ""; paint();
+    if (G.W !== W_ || G.H !== H) M.fade = 0; G = { best: d, W: W_, H, full: U, mid: W_ / 2, rail, floor, line: frontLine(ringOf({ W: W_, H, full: U, rail, floor })), inset, tall }; res(live ? Math.min(2, d) : d); memo = ""; paint();
   }
   /* A piece that has arrived: its list is whole again, and it stands where its peg says. */
   function rest(k) { L[k] = W[k].items; M[k] = W[k].i; if (k === "lay") left = null; }
@@ -214,10 +217,10 @@ export function makeStage(cv, { pics, shape, wanted, tick, still, extras = () =>
   /* A finger on a piece moves that piece; anywhere else it moves the rail. */
   function drag(o) {
     put = o.put; const R = o.rail; let on = null; follow(cv, { kind: (x, y) => on = under(x, y, .36) || "rail", hold: k => { if (k !== "rail") hold(k); }, grab: k => { if (k === "rail") R.grab(); else { o.sliding(true); grab(k); } }, pull: dx => on === "rail" ? R.pull(dx) : pull(dx),
-      drop: (v, back) => { if (on === "rail") R.drop(back ? 0 : v); else { o.sliding(false); drop(v, back); } }, tap: (x, y) => { const e = M.ext > .5 && extrasAt().some(q => Math.abs(x - G.x - q.x * G.U) < q.w * G.U / 2 && Math.abs(y - G.y - q.y * G.U) < q.h * G.U / 2); const k = e ? "ext" : under(x, y); if (k) o.tap(k); else R.tap(x, y); } });
+      drop: (v, back) => { if (on === "rail") R.drop(back ? 0 : v); else { o.sliding(false); drop(v, back); } }, tap: (x, y) => { const e = M.ext > .5 && extrasNow().some(q => Math.abs(x - G.x - q.x * G.U) < q.w * G.U / 2 && Math.abs(y - G.y - q.y * G.U) < q.h * G.U / 2); const k = e ? "ext" : under(x, y); if (k) o.tap(k); else R.tap(x, y); } });
   }
-  /* The extras go on last, once the outfit has come round. */
-  const finishing = () => { if (still || !extras().length) return; M.ext = 0; go("ext", 1, 340, "out"); };
+  /* A hat comes round with the outfit. The rest is laid down last, once it hangs still. */
+  const finishing = () => { if (still || !extrasNow().some(q => q.x)) return; M.ext = 0; go("ext", 1, 340, "out"); };
   return { finishing, sharpen, /* How far the extras by the feet reach from the middle, in pixels. */
-    beside: () => G.W ? Math.max(0, ...extrasAt().map(q => Math.abs(q.x) + q.w / 2)) * G.U : 0, box: () => ({ W: G.W, H: G.H, rail: G.rail, floor: G.floor, full: G.full, mid: G.mid }), spot: () => ({ x: G.x, y: G.y, U: G.U }), size, paint, settle, finish, land, swap, flip, under, drag, dress: () => go("dress", lifted() ? 0 : 1, 300), lift: f => { lifted = f; }, busy: () => busy };
+    beside: () => G.W ? Math.max(0, ...extrasNow().filter(q => q.x).map(q => Math.abs(q.x) + q.w / 2)) * G.U : 0, box: () => ({ W: G.W, H: G.H, rail: G.rail, floor: G.floor, full: G.full, mid: G.mid }), spot: () => ({ x: G.x, y: G.y, U: G.U }), size, paint, settle, finish, land, swap, flip, under, drag, dress: () => go("dress", lifted() ? 0 : 1, 300), lift: f => { lifted = f; }, busy: () => busy };
 }

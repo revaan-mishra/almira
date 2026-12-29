@@ -1,5 +1,5 @@
 /* One outfit on a canvas: shoes, bottom, top, layer. U: pixels for one unit, the width the wheels are measured in. x: the centre line, y: the waist. */
-import { edges, fronts, opening } from "./layer.js?v=30";
+import { edges, fronts, opening } from "./layer.js?v=31";
 export const OV = .035;
 const TOPW = .5, LAYW = .56, BOTW = .4, HIGH = 1.03, kept = new Map(), seen = new WeakMap();
 const mid = it => it.neck.mid || (it.neck.l[0][0] + it.neck.r[0][0]) / 2;
@@ -123,9 +123,9 @@ export const BROW = (it, lay) => upper(it, lay)[0];
 const MEETS = p => p.front ? .44 : .26, LEG = .88;           // how much of a shoe's height the hem hangs over; how far below the waist an ankle is, so shorts do not stand in their shoes
 /* Where an outfit hangs in a wardrobe of W by H: how far down the rail and the floor are, and full, the pixels for one unit. As large as the height allows, but in a tall and narrow one, such as a phone's, no wider than leaves room beside it; there the rail hangs lower. */
 export function hangsIn(W, H) { const floor = H * .905, most = W * .6, tall = (floor - H * .066) * .925 / 1.9, full = Math.max(35, Math.min(most, tall)); return { floor, full, rail: most < tall ? floor - full * 1.9 / .925 : H * .066 }; }
-/* W, H: the space. rail, floor: how far down they are. most: the largest scale, so outfits next to each other are the same size. */
-export function standing({ top, bot, lay, sho }, imgs, { W, H, rail, floor, most = 1 / 0, side = .025 }) {
-  const e = extent({ top, bot, lay, sho: null }, imgs), p = sho && pair(sho), under = p ? Math.max(p.h * (1 - MEETS(p)), LEG + p.h * .5 - e.y1) : .04, tall = e.y1 - e.y0 + under;
+/* W, H: the space. rail, floor: how far down they are. most: the largest scale, so outfits next to each other are the same size. over: how far a hat reaches above the clothes. */
+export function standing({ top, bot, lay, sho }, imgs, { W, H, rail, floor, most = 1 / 0, side = .025, over = 0 }) {
+  const e = extent({ top, bot, lay, sho: null }, imgs), p = sho && pair(sho), under = p ? Math.max(p.h * (1 - MEETS(p)), LEG + p.h * .5 - e.y1) : .04, tall = e.y1 - e.y0 + over + under;
   const half = Math.max(-e.x0, e.x1), U = Math.min(most, W * (1 - 2 * side) / (2 * half), (floor - rail) * .925 / tall);
   return { U, x: W / 2, y: floor - (under + e.y1) * U, half, e, shoes: !!p };
 }

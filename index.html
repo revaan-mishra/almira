@@ -7,7 +7,7 @@
 <link rel="icon" href="favicon.ico" sizes="32x32"><link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f8f5f0"><meta name="color-scheme" content="only light"><meta name="apple-mobile-web-app-title" content="Almira">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Almira"><meta property="og:title" content="Can't decide what to wear?"><meta property="og:description" content="Almira makes outfits from the clothes you own. Free and private: your photos stay in your browser."><meta property="og:url" content="https://revaan-mishra.github.io/almira/"><meta property="og:image" content="https://revaan-mishra.github.io/almira/icons/card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Almira. Three outfits made from one closet."><meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="modulepreload" href="app.js?v=30"><link rel="modulepreload" href="cut.js?v=30"><link rel="modulepreload" href="data.js?v=30"><link rel="modulepreload" href="more.js?v=30"><link rel="modulepreload" href="backup.js?v=30"><link rel="modulepreload" href="pick.js?v=30"><link rel="modulepreload" href="style.js?v=30"><link rel="modulepreload" href="samples.js?v=30"><link rel="modulepreload" href="figure.js?v=30"><link rel="modulepreload" href="layer.js?v=30"><link rel="modulepreload" href="stage.js?v=30"><link rel="modulepreload" href="rail.js?v=30"><link rel="modulepreload" href="cord.js?v=30"><link rel="modulepreload" href="extras.js?v=30"><link rel="modulepreload" href="drag.js?v=30"><link rel="modulepreload" href="share.js?v=30"><link rel="modulepreload" href="sheet.js?v=30"><style>
+<link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="modulepreload" href="app.js?v=31"><link rel="modulepreload" href="cut.js?v=31"><link rel="modulepreload" href="data.js?v=31"><link rel="modulepreload" href="more.js?v=31"><link rel="modulepreload" href="backup.js?v=31"><link rel="modulepreload" href="pick.js?v=31"><link rel="modulepreload" href="style.js?v=31"><link rel="modulepreload" href="samples.js?v=31"><link rel="modulepreload" href="figure.js?v=31"><link rel="modulepreload" href="layer.js?v=31"><link rel="modulepreload" href="stage.js?v=31"><link rel="modulepreload" href="rail.js?v=31"><link rel="modulepreload" href="cord.js?v=31"><link rel="modulepreload" href="extras.js?v=31"><link rel="modulepreload" href="drag.js?v=31"><link rel="modulepreload" href="share.js?v=31"><link rel="modulepreload" href="sheet.js?v=31"><style>
 /* ── What everything shares ── */
 @font-face{font-family:Mona;src:url(fonts/mona-sans.woff2) format("woff2");font-weight:200 900;font-stretch:75% 125%;font-display:swap}
 :root{color-scheme:only light;--ink3:#879094;--wash:#93392a;--ease:cubic-bezier(.2,.7,.2,1);--nav:0px;--photo:none;--side:clamp(24px,5vw,90px);--paper:#f8f5f0;--slab:#efebe4;--ink:#28201e;--ink2:#665b55;--line:#49383229;--signal:#562d39;--pine:#562d39;--brushed:#9e7a57;--walnut:url("img/studio-walnut.webp");--serif:Baskerville, "Times New Roman", serif;--head:68px}
@@ -70,7 +70,7 @@ nav button{padding:10px 0;color:var(--ink2)}
 #app #hintline{margin:5px 0 0;color:var(--ink2);line-height:1.44;margin-top:5px;font-size:13px}
 #collection{font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:#6e5040}
 .few{display:flex;align-items:center;justify-content:center;gap:2px;height:100%;min-width:0;padding:5px}
-#app #grid .add{display:grid;place-content:center;justify-items:center;gap:1px;border:1px dashed #6d495159;border-radius:8px;color:var(--ink2);font-size:11px}
+#app #grid .add{display:grid;place-content:center;justify-items:center;gap:1px;border:1px dashed #6d495159;border-radius:8px;color:var(--ink2);font-size:12px}
 #app #grid .add i{font-style:normal;font-size:20px;line-height:1}
 
 /* ── The wardrobe ── */
@@ -281,6 +281,8 @@ nav button{padding:10px 0;color:var(--ink2)}
 .pr{display:block;transition:transform .2s var(--ease)}
 .pr:active{transform:scale(.96)}
 .pr img{display:block;width:calc(var(--w)*var(--u));aspect-ratio:var(--r);filter:var(--photo) drop-shadow(0 8px 8px rgba(28,34,37,.16))}
+/* An extra may be as small as a watch, and still has to be easy to press. */
+.pr.xs{display:grid;place-items:end center;min-width:44px;min-height:44px}
 .pr:focus-visible{outline-offset:-2px}
 #wore{margin-bottom:34px}
 #days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
@@ -590,7 +592,7 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
  .dform{display:flex;flex-direction:column}
  .dform>*{flex:none}
  .dbox{padding:22px 20px 0}
- .bare .dform>:not(.dbtn):not(.first){display:none}
+ .bare .dform>:not(.dbtn):not(.first):not(.pick){display:none}
  .bare .drop{aspect-ratio:auto;height:clamp(96px,38vh - 112px,280px);margin-bottom:10px}
  #dlgF:not(.bare) .sub{display:none}
  #dlgF:not(.bare) h2{margin-bottom:14px}
@@ -753,6 +755,7 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
           <label><input type="radio" name="kind" value="bot"><span>Bottom</span></label>
           <label><input type="radio" name="kind" value="lay"><span>Layer</span></label>
           <label><input type="radio" name="kind" value="sho"><span>Shoes</span></label>
+          <label><input type="radio" name="kind" value="ext"><span>Extra</span></label>
         </div></fieldset>
         <div id="dKind" class="pform"></div>
         <fieldset><legend>Background</legend><div class="seg">
@@ -835,6 +838,7 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
         <label><input type="radio" name="ek" value="bot"><span>Bottom</span></label>
         <label><input type="radio" name="ek" value="lay"><span>Layer</span></label>
         <label><input type="radio" name="ek" value="sho"><span>Shoes</span></label>
+        <label><input type="radio" name="ek" value="ext"><span>Extra</span></label>
       </div></fieldset>
       <fieldset id="edFace" hidden><legend>Front view</legend><div class="face"><canvas id="faceC" hidden></canvas><button class="t" id="faceB" type="button">Add a photo</button><button class="t" id="faceX" type="button">Remove</button><input id="faceF" type="file" accept="image/*" hidden></div></fieldset>
       <div id="eKind" class="pform"></div>
@@ -842,4 +846,4 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
     </div>
   </form>
 </div>
-</main><dialog id="picker" aria-labelledby="pickerName"><div class="pop"><div class="popHead"><h2 id="pickerName">Dress for</h2><button id="dismiss" aria-label="Close">×</button></div><div id="options"></div></div></dialog><script type="module" src="app.js?v=30"></script></body></html>
+</main><dialog id="picker" aria-labelledby="pickerName"><div class="pop"><div class="popHead"><h2 id="pickerName">Dress for</h2><button id="dismiss" aria-label="Close">×</button></div><div id="options"></div></div></dialog><script type="module" src="app.js?v=31"></script></body></html>

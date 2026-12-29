@@ -176,7 +176,7 @@ export function measure(canvas, kind, mode) {
   for (let y = y0; y < y1; y += 2) for (let X = x0; X < x1; X += 2) { const i = y * w + X; if (!on(i)) continue; lab(d[i * 4], d[i * 4 + 1], d[i * 4 + 2], t, 0); ch[0].push(t[0]); ch[1].push(t[1]); ch[2].push(t[2]); }
   const L = median(Float32Array.from(ch[0])), a = median(Float32Array.from(ch[1])), b = median(Float32Array.from(ch[2])), C = Math.hypot(a, b), hue = Math.atan2(b, a) * 180 / Math.PI;
   const out = { w: canvas.width, h: canvas.height, tone: labHex(L, a, b), L: Math.round(L), C: Math.round(C), earth: C >= 8 && C <= 42 && L < 56 && hue > 30 && hue < 100, photo: whole, bw: .78, ww: .8, ax: .5, dy: 0 };
-  if (whole || kind === "sho") return out;
+  if (whole || kind === "sho" || kind === "ext") return out;
   const up = kind !== "bot";
   const run = y => { let bs = 0, bl = 0, cs = -1; for (let X = 0; X <= w; X++) { const f = X < w && on(y * w + X); if (f && cs < 0) cs = X; if (!f && cs >= 0) { if (X - cs > bl) { bl = X - cs; bs = cs; } cs = -1; } } return [bs, bl]; };
   const band = up ? [.8, .93] : [.02, .09], ws = [], cs = [];

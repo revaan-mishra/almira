@@ -1,7 +1,8 @@
 /* Pictures of an outfit to send to someone. Everything is drawn here in the browser; nothing leaves the device until a person sends it.
    askPicture: the outfit without one piece, and two or three it could take, lettered so a friend can answer with a letter.
    laidPicture: every piece whole, at its true size next to the others. */
-import { draw } from "./figure.js?v=30";
+import { draw } from "./figure.js?v=31";
+import { extrasAt, fitted, layDown } from "./extras.js?v=31";
 
 const PAPER = "#f8f5f0", INK = "#28201e", GREY = "#665b55", W = 1080, H = 1350, EDGE = 48;
 export const LETTERS = ["A", "B", "C"], WHICH = { lay: "Which layer?", top: "Which top?", bot: "Which bottoms?", sho: "Which shoes?" };
@@ -30,7 +31,7 @@ function bounds(c) {
   return x1 < x0 ? null : { x: x0 / s, y: y0 / s, w: (x1 - x0 + 1) / s, h: (y1 - y0 + 1) / s };
 }
 /* The outfit as it hangs in the app. With no top, the layer hangs closed in its place. */
-function worn({ top, bot, lay, sho, open }, pics, U) { const [c, g] = sheet(3.4 * U, 3 * U); draw(g, { top: top || lay, bot, lay: top ? lay : null, sho }, pics, { x: 1.6 * U, y: 1.45 * U, U, open: open ? 1 : 0 }); return c; }
+function worn({ top, bot, lay, sho, open, ex = [] }, pics, U) { const [c, g] = sheet(3.4 * U, 3 * U), o = { top: top || lay, bot, lay: top ? lay : null, sho }, at = { x: 1.6 * U, y: 1.45 * U, U }; draw(g, o, pics, { ...at, open: open ? 1 : 0 }); g.shadowColor = "rgba(28,34,37,.22)"; g.shadowBlur = .06 * U; g.shadowOffsetY = .045 * U; layDown(g, extrasAt(ex, o, pics, { side: .8 }), pics, at); return c; }
 const shade = g => { g.imageSmoothingQuality = "high"; g.shadowColor = "rgba(28,34,37,.2)"; g.shadowBlur = 24; g.shadowOffsetY = 15; };
 function words(g, t, x, y, size, { wide, weight = 650, ink = INK, right, room = W - 2 * EDGE } = {}) {
   const set = n => { g.font = weight + (wide ? " expanded " : " ") + n + 'px Mona, "Helvetica Neue", Arial, sans-serif'; if ("letterSpacing" in g) g.letterSpacing = -.03 * n + "px"; }; set(size); const w = g.measureText(t).width; if (w > room) set(Math.floor(size * room / w)); g.fillStyle = ink; g.textAlign = right ? "right" : "left"; g.fillText(t, x, y);
@@ -48,10 +49,11 @@ export function askPicture(o, k, list, pics, { why = "", at = "" } = {}) {
 }
 
 /* How big a piece is next to the others, in the units figure.js draws in. */
-export const sized = x => { const r = x.w / x.h, w = x.k === "bot" ? .4 / x.ww : x.k === "sho" ? Math.min(r > 1.15 ? .45 : .34, .41 * r) : (x.k === "lay" ? .56 : .5) / x.bw; return { x, w, h: w / r }; };
-export function laidPicture({ top, bot, lay, sho }, pics, { at = "", mine = false } = {}) {
-  const cols = (lay ? [[lay && { ...lay, k: "lay" }, top], [bot, sho]] : [[top, sho], [bot]]).map(l => l.filter(Boolean).map(sized)).filter(l => l.length), [c, g] = sheet(W, H), y0 = 36, room = H - 100 - y0, wide = l => Math.max(...l.map(p => p.w)), tall = l => l.reduce((n, p) => n + p.h, 0), all = cols.reduce((n, l) => n + wide(l), 0);
-  const U = Math.min((W - 2 * EDGE - 30 * (cols.length - 1)) / all, ...cols.map(l => (room - 30 * l.length) / tall(l))), gap = (W - all * U) / (cols.length + 1); let x = gap; shade(g);
-  for (const l of cols) { const spare = (room - tall(l) * U) / l.length; let y = y0 + spare / 2; for (const p of l) { g.drawImage(pics[p.x.id], x + (wide(l) - p.w) * U / 2, y, p.w * U, p.h * U); y += p.h * U + spare; } x += wide(l) * U + gap; }
+export const sized = x => { if (x.k === "ext") { const { w, h } = fitted(x); return { x, w, h }; } const r = x.w / x.h, w = x.k === "bot" ? .4 / x.ww : x.k === "sho" ? Math.min(r > 1.15 ? .45 : .34, .41 * r) : (x.k === "lay" ? .56 : .5) / x.bw; return { x, w, h: w / r }; };
+export function laidPicture({ top, bot, lay, sho, ex = [] }, pics, { at = "", mine = false } = {}) {
+  const cols = (lay ? [[lay && { ...lay, k: "lay" }, top], [bot, sho]] : [[top, sho], [bot]]).map(l => l.filter(Boolean).map(sized)).filter(l => l.length), [c, g] = sheet(W, H), y0 = 36, room = H - 100 - y0, wide = l => Math.max(...l.map(p => p.w)), tall = l => l.reduce((n, p) => n + p.h, 0), all = cols.reduce((n, l) => n + wide(l), 0), row = ex.map(sized), high = Math.max(0, ...row.map(p => p.h)), long = row.reduce((n, p) => n + p.w, 0), last = row.length ? 34 : 0;      // extras lie in a row below
+  const U = Math.min((W - 2 * EDGE - 30 * (cols.length - 1)) / all, ...cols.map(l => (room - last - 30 * l.length) / (tall(l) + high)), ...(row.length ? [(W - 2 * EDGE - 34 * (row.length - 1)) / long] : [])), low = room - last - high * U, gap = (W - all * U) / (cols.length + 1); let x = gap; shade(g);
+  for (const l of cols) { const spare = (low - tall(l) * U) / l.length; let y = y0 + spare / 2; for (const p of l) { g.drawImage(pics[p.x.id], x + (wide(l) - p.w) * U / 2, y, p.w * U, p.h * U); y += p.h * U + spare; } x += wide(l) * U + gap; }
+  const apart = Math.min(80, (W - 2 * EDGE - long * U) / Math.max(1, row.length - 1)); x = (W - long * U - apart * (row.length - 1)) / 2; for (const p of row) { g.drawImage(pics[p.x.id], x, y0 + low + last + (high - p.h) * U / 2, p.w * U, p.h * U); x += p.w * U + apart; }
   return onPaper(tint(c, g), p => mark(p, at, mine));
 }

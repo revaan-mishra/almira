@@ -1,6 +1,6 @@
 /* Which outfits suit a vibe. An outfit is described by neutral traits, and a vibe leans towards some of them. No outfit is ever marked as wrong.
    No page or storage in here, so it can be tested on its own (see tests/). */
-import { lab } from "./cut.js?v=30";
+import { lab } from "./cut.js?v=31";
 
 /* What each kind of piece usually is, until Rev says otherwise. fit 1 slim, 3 loose. dress 1 casual, 3 smart. weight 1 light, 3 heavy. pat 0 plain, 1 fine, 2 bold.
    open: it opens at the front, so as a layer it can be worn open. */
@@ -23,11 +23,12 @@ export const KINDS = {
   sho: {
     trainers: { n: "Sneakers", fit: 2, dress: 1, weight: 1 }, runners: { n: "Running shoes", fit: 3, dress: 1, weight: 1 }, boots: { n: "Boots", fit: 3, dress: 2, weight: 3 },
     loafers: { n: "Loafers", fit: 1, dress: 3, weight: 1 }, formal: { n: "Dress shoes", fit: 1, dress: 3, weight: 2 }, heels: { n: "Heels", fit: 1, dress: 3, weight: 1 }, flats: { n: "Flats", fit: 1, dress: 2, weight: 1 }, sandals: { n: "Sandals", fit: 2, dress: 1, weight: 1 }
-  }
+  },
+  ext: Object.fromEntries(Object.entries({ hat: "Hat", scarf: "Scarf", tie: "Tie", belt: "Belt", bag: "Bag", watch: "Watch", glasses: "Glasses", jewel: "Jewellery", socks: "Socks", tights: "Tights" }).map(([k, n]) => [k, { n, fit: 2, dress: 2, weight: 1 }]))
 };
 /* The rails in the closet, in the order they hang: what people call these clothes, and the kinds on each. */
-export const RAILS = [["Jackets and coats", "jacket", "coat", "overshirt", "vest"], ["Blazers", "blazer"], ["Hoodies", "hoodie", "sweat"], ["Shirts", "shirt", "blouse"], ["Polos", "polo"], ["T-shirts", "tee", "tank"], ["Sweaters", "knit", "cardigan"], ["Jeans", "jeans"], ["Pants", "trousers", "chinos", "cargos", "easy", "joggers", "leggings"], ["Skirts", "skirt"], ["Shorts", "shorts"], ["Sneakers", "trainers", "runners"], ["Boots", "boots"], ["Smart shoes", "loafers", "formal", "heels", "flats"], ["Sandals", "sandals"]];
-const REST = { lay: "Other layers", top: "Other tops", bot: "Other bottoms", sho: "Other shoes" };
+export const RAILS = [["Jackets and coats", "jacket", "coat", "overshirt", "vest"], ["Blazers", "blazer"], ["Hoodies", "hoodie", "sweat"], ["Shirts", "shirt", "blouse"], ["Polos", "polo"], ["T-shirts", "tee", "tank"], ["Sweaters", "knit", "cardigan"], ["Jeans", "jeans"], ["Pants", "trousers", "chinos", "cargos", "easy", "joggers", "leggings"], ["Skirts", "skirt"], ["Shorts", "shorts"], ["Sneakers", "trainers", "runners"], ["Boots", "boots"], ["Smart shoes", "loafers", "formal", "heels", "flats"], ["Sandals", "sandals"], ["Hats", "hat"], ["Scarves and ties", "scarf", "tie"], ["Belts", "belt"], ["Bags", "bag"], ["Glasses", "glasses"], ["Watches and jewellery", "watch", "jewel"], ["Socks and tights", "socks", "tights"]];
+const REST = { lay: "Other layers", top: "Other tops", bot: "Other bottoms", sho: "Other shoes", ext: "Other extras" };
 export const railOf = (k, kind) => { const r = RAILS.find(r => r.includes(kind, 1)); return r ? r[0] : REST[k]; };
 const place = n => { const i = RAILS.findIndex(r => r[0] === n); return i < 0 ? RAILS.length : i; };
 /* Pieces on their rails: [[name, [piece, ...]], ...]. kind: tells what a piece is. */
@@ -35,7 +36,7 @@ export function rails(items, kind) {
   const by = new Map(); for (const x of items) { const n = railOf(x.k, kind(x)); by.set(n, [...(by.get(n) || []), x]); } return [...by].sort((a, b) => place(a[0]) - place(b[0]));
 }
 const OTHER = { n: "Something else", fit: 2, dress: 2, weight: 2 };
-for (const k in KINDS) KINDS[k].other = OTHER;
+for (const k in KINDS) if (k !== "ext") KINDS[k].other = OTHER;
 
 /* What is known about a piece: the usual for its kind, then what came with it (f), then what Rev said. */
 export function factsOf(it, said = {}) {

@@ -9,4 +9,3 @@ test("every window has a way to close, and so counts as open and can be pulled d
   for (const id of names) assert.match(known, new RegExp("\\b" + id + ": \\w+"), id);
 });
 test("every file the app loads at the start is asked for early", () => { for (const [, f] of app.matchAll(/^import .* from "\.\/([a-z]+\.js\?v=\d+)";$/gm)) assert.ok(html.includes('rel="modulepreload" href="' + f + '"'), f); });
-test("the styles and the script agree on when a phone counts as lying on its side", () => { const q = app.match(/side = matchMedia\("([^"]+)"\)/)[1]; assert.equal(html.split("@media" + q + "{").length, 2); });
