@@ -115,3 +115,13 @@ test("around one piece: the occasions it suits best, each named once", () => {
   const like = id => l => l.map(o => T3[o.t] === id ? 5 : 1), raters = [like("t0"), like("t1"), like("t2"), like("t1"), like("t1")];
   assert.deepEqual(around({ ...BIG, k: "top", i: 1, raters, rnd: seeded(3) }).map(o => o.v).sort(), [1, 3, 4]);
 });
+
+/* ── how it was ── */
+test("an outfit that was not quite right comes up half as often, until it was good again", () => {
+  const log = { "2026-12-10": ["t0", "b1"], "2026-12-01": ["t2", "b2"] }, at = felt => { const s = share(tally({ top: wheel(T3, 0, true), bot: wheel(B3), log, felt }), 1, 1); return s / (1 - s); };
+  near(at(undefined), 1); near(at({ "2026-12-10": 1 }), 1); near(at({ "2026-12-10": -1 }), .5); near(at({ "2026-12-09": -1 }), 1);
+  const again = { ...log, "2026-12-15": ["t0", "b1"], "2026-12-02": ["t2", "b2"] }, s = share(tally({ top: wheel(T3, 0, true), bot: wheel(B3), log: again, felt: { "2026-12-10": -1, "2026-12-15": 1 } }), 1, 1); near(s / (1 - s), 1);
+});
+test("ideas know it too", () => {
+  const c = { top: wheel(["t0"]), bot: wheel(["b0", "b1"]), log: { "2026-12-10": ["t0", "b0"] }, today: TODAY }; let n = [0, 0]; for (let i = 0; i < 3000; i++) [undefined, { "2026-12-10": -1 }].forEach((felt, j) => { n[j] += lookbook({ ...c, felt, raters: [FLAT[0]], rnd: seeded(i) })[0].b === 0; }); near(n[0] / 3000, .5); near(n[1] / 3000, 1 / 3);
+});

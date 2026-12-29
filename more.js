@@ -1,7 +1,7 @@
 /* Everything Almira keeps that came after the first two names in data.js: extras and one-pieces, details, what Rev never wears together, plans, and what was learned.
    It lives under a name of its own, so an older copy of the app, still open somewhere, saves around it without losing any of it. */
-import { cleanIds, cleanOwn, ISO, num, outfit, sameOutfit, str } from "./data.js?v=33";
-import { TRAITS } from "./style.js?v=33";
+import { cleanIds, cleanOwn, ISO, num, outfit, sameOutfit, str } from "./data.js?v=34";
+import { TRAITS } from "./style.js?v=34";
 /* items: extras (k: "ext") and one-pieces (k: "one"), in the form of own; what kind they are is with all other details, in facts.
    Lists by name, all { key: value }. with: a day, or an outfit as text -> ids of the extras. info: id -> { brand, price, got, note, fav }. away, out: id -> true, for put away and never suggested.
    never, suits: "a|b" -> true, two pieces never together or always together. felt: day -> 1 or -1. plan: day -> outfit. shots: day -> { w, h }, the size of a photo of that day.

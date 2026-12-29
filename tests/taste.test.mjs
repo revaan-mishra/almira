@@ -67,3 +67,6 @@ test("the closet stays in use: over 20 days, five Shuffles a day, it shows at le
     } all += seen.size; } return all; });
   assert.ok(used[1] >= .95 * used[0], used.join(" against ")); assert.ok(liked[1] > liked[0] * 1.02, "and it does lean: " + liked.map(v => v.toFixed(1)).join(" to "));
 });
+test("a good day counts half as much again, and one that was not quite right does not count", () => {
+  const e = evidence({ ...base, log: { [day(0)]: IDS[0], [day(1)]: IDS[40], [day(2)]: IDS[90] }, felt: { [day(0)]: 1, [day(1)]: -1 } }); assert.equal(e.length, 2); assert.equal(e[0].a, 1.5); assert.ok(e[1].a < 1);
+});

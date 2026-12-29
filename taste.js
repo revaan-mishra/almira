@@ -1,7 +1,7 @@
 /* What Almira learns from what Rev wears. Only numbers in here, no page and no storage.
    An outfit is seen as the eleven qualities in style.js. What was worn is held against what else was shown that day, so a closet full of black clothes does not pass for a liking for black. Qualities that go together, such as loose and heavy, are taken apart by how they go together in the closet itself.
    Everything learned stays small: it moves the odds a little, and it is only said out loud when it is sure. */
-import { TRAITS } from "./style.js?v=33";
+import { TRAITS } from "./style.js?v=34";
 /* ENOUGH: how many different outfits it takes. KEEP: how slowly it makes up its mind. HALF: after this many days something worn counts half. STRONG: how hard a lean pulls. LIMIT: and how far the odds of one outfit may ever move, as a power of e. CLEAR: the least that is worth saying, and the least pull of something Rev confirmed. */
 export const ENOUGH = 15; const KEEP = 6, HALF = 180, STRONG = 2, LIMIT = .9, CLEAR = .35, N = TRAITS.length;
 const mean = l => TRAITS.map((_, i) => l.length ? l.reduce((a, x) => a + x[i], 0) / l.length : 0), clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -17,11 +17,11 @@ export function usualOf(list) {
 }
 
 /* What was worn and saved, each as { key, a, x, m }: which outfit, how much it counts, its qualities, and those of what else there was. The newest wearing of an outfit counts whole, and each earlier one half as much as the one after it. */
-export function evidence({ log, saved = [], ctx = {}, from = null, today, see, isOwn, usual }) {
+export function evidence({ log, saved = [], ctx = {}, felt = {}, from = null, today, see, isOwn, usual }) {
   const out = [], times = {}, ids = v => [v[0], v[1], ...(v[2] || []).map(l => l[0]), v[3]].filter(Boolean), key = v => JSON.stringify([v[0], v[1], (v[2] || []).map(l => l[0]), v[3] || null]), seen = v => Array.isArray(v) && v[0] && ids(v).every(isOwn) ? see(v) : null;
   for (const day of Object.keys(log).sort().reverse()) {
-    if (from && day < from || day > today) continue; const v = log[day], x = seen(v); if (!x) continue; const k = key(v), again = times[k] = (times[k] ?? -1) + 1, c = ctx[day];
-    out.push({ key: k, a: .5 ** again * (c && c.own ? 1.5 : 1) * .5 ** ((Date.parse(today) - Date.parse(day)) / 864e5 / HALF), x, m: c ? c.m : usual.m });
+    if (from && day < from || day > today || felt[day] === -1) continue; const v = log[day], x = seen(v); if (!x) continue; const k = key(v), again = times[k] = (times[k] ?? -1) + 1, c = ctx[day];
+    out.push({ key: k, a: .5 ** again * (c && c.own ? 1.5 : 1) * (felt[day] === 1 ? 1.5 : 1) * .5 ** ((Date.parse(today) - Date.parse(day)) / 864e5 / HALF), x, m: c ? c.m : usual.m });
   }
   if (!from) for (const v of saved) { const x = seen(v); if (x) out.push({ key: key(v), a: .5, x, m: usual.m }); }      // nobody knows when it was saved, so after starting over it does not count
   return out;

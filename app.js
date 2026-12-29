@@ -1,20 +1,20 @@
-import { alikePrint, loadImage, loadLarge, cutout, measure, printOf, toBlob, readURL } from "./cut.js?v=33";
-import { blank, cleanBin, cleanIds, FACE, keeper, LARGE, lostPhotos, outfit, photosOf, sameOutfit, unsavedOf, withPiece } from "./data.js?v=33";
-import { merge, packBackup, readBackup } from "./backup.js?v=33";
-import { blankMore, DAYPIC, joinMore, moreKeeper, rulesOf, takeOut } from "./more.js?v=33";
-import { around, ideas, lookbook, pickOutfit, seeded } from "./pick.js?v=33";
-import { boost, eleven, ENOUGH, evidence, leans, learn, mean, sayings, sentence, usualOf } from "./taste.js?v=33";
-import { KINDS, describe, factsOf, groupOf, grown, looksOf, ownFirst, railOf, rails, rater, startVibes, wear } from "./style.js?v=33";
-import { DEMO, FIRST18, T0, B0 } from "./samples.js?v=33";
-import { cloth, draw, extent, room, tuck, hungUp } from "./figure.js?v=33";
-import { guessLine, lineOf, shapeFrom } from "./layer.js?v=33";
-import { SORTS, crown, extrasAt, layDown, placeOf, sameOn, sketched, swapped } from "./extras.js?v=33";
-import { makeRail } from "./rail.js?v=33";
-import { makeCord } from "./cord.js?v=33";
-import { ORDER, W, clash, cur, look, makeStage } from "./stage.js?v=33";
-import { LETTERS, WHICH, askPicture, askWords, laidPicture, rivals, sized } from "./share.js?v=33";
-import { begin, sheets } from "./sheet.js?v=33";
-import { colourName } from "./yours.js?v=33";
+import { alikePrint, loadImage, loadLarge, cutout, measure, printOf, toBlob, readURL } from "./cut.js?v=34";
+import { blank, cleanBin, cleanIds, FACE, keeper, LARGE, lostPhotos, outfit, photosOf, sameOutfit, unsavedOf, withPiece } from "./data.js?v=34";
+import { merge, packBackup, readBackup } from "./backup.js?v=34";
+import { blankMore, DAYPIC, joinMore, moreKeeper, rulesOf, takeOut } from "./more.js?v=34";
+import { around, ideas, lookbook, pickOutfit, seeded } from "./pick.js?v=34";
+import { boost, eleven, ENOUGH, evidence, leans, learn, mean, sayings, sentence, usualOf } from "./taste.js?v=34";
+import { KINDS, describe, factsOf, groupOf, grown, looksOf, ownFirst, railOf, rails, rater, startVibes, wear } from "./style.js?v=34";
+import { DEMO, FIRST18, T0, B0 } from "./samples.js?v=34";
+import { cloth, draw, extent, room, tuck, hungUp } from "./figure.js?v=34";
+import { guessLine, lineOf, shapeFrom } from "./layer.js?v=34";
+import { SORTS, crown, extrasAt, layDown, placeOf, sameOn, sketched, swapped } from "./extras.js?v=34";
+import { makeRail } from "./rail.js?v=34";
+import { makeCord } from "./cord.js?v=34";
+import { ORDER, W, clash, cur, look, makeStage } from "./stage.js?v=34";
+import { LETTERS, WHICH, askPicture, askWords, laidPicture, rivals, sized } from "./share.js?v=34";
+import { begin, sheets } from "./sheet.js?v=34";
+import { colourName } from "./yours.js?v=34";
 
 const DEMO_ID = new Set(DEMO.map(x => x.id)), SAMPLES = DEMO.filter(x => !x.retired);
 
