@@ -7,7 +7,7 @@
 <link rel="icon" href="favicon.ico" sizes="32x32"><link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f8f5f0"><meta name="color-scheme" content="only light"><meta name="apple-mobile-web-app-title" content="Almira">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Almira"><meta property="og:title" content="Can't decide what to wear?"><meta property="og:description" content="Almira makes outfits from the clothes you own. Free and private: your photos stay in your browser."><meta property="og:url" content="https://revaan-mishra.github.io/almira/"><meta property="og:image" content="https://revaan-mishra.github.io/almira/icons/card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Almira. Three outfits made from one closet."><meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="modulepreload" href="app.js?v=34"><link rel="modulepreload" href="cut.js?v=34"><link rel="modulepreload" href="data.js?v=34"><link rel="modulepreload" href="more.js?v=34"><link rel="modulepreload" href="backup.js?v=34"><link rel="modulepreload" href="pick.js?v=34"><link rel="modulepreload" href="style.js?v=34"><link rel="modulepreload" href="taste.js?v=34"><link rel="modulepreload" href="yours.js?v=34"><link rel="modulepreload" href="samples.js?v=34"><link rel="modulepreload" href="figure.js?v=34"><link rel="modulepreload" href="layer.js?v=34"><link rel="modulepreload" href="stage.js?v=34"><link rel="modulepreload" href="rail.js?v=34"><link rel="modulepreload" href="cord.js?v=34"><link rel="modulepreload" href="extras.js?v=34"><link rel="modulepreload" href="drag.js?v=34"><link rel="modulepreload" href="share.js?v=34"><link rel="modulepreload" href="sheet.js?v=34"><style>
+<link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="modulepreload" href="app.js?v=35"><link rel="modulepreload" href="cut.js?v=35"><link rel="modulepreload" href="data.js?v=35"><link rel="modulepreload" href="more.js?v=35"><link rel="modulepreload" href="backup.js?v=35"><link rel="modulepreload" href="pick.js?v=35"><link rel="modulepreload" href="style.js?v=35"><link rel="modulepreload" href="taste.js?v=35"><link rel="modulepreload" href="yours.js?v=35"><link rel="modulepreload" href="samples.js?v=35"><link rel="modulepreload" href="figure.js?v=35"><link rel="modulepreload" href="layer.js?v=35"><link rel="modulepreload" href="stage.js?v=35"><link rel="modulepreload" href="rail.js?v=35"><link rel="modulepreload" href="cord.js?v=35"><link rel="modulepreload" href="extras.js?v=35"><link rel="modulepreload" href="drag.js?v=35"><link rel="modulepreload" href="share.js?v=35"><link rel="modulepreload" href="sheet.js?v=35"><style>
 /* ── What everything shares ── */
 @font-face{font-family:Mona;src:url(fonts/mona-sans.woff2) format("woff2");font-weight:200 900;font-stretch:75% 125%;font-display:swap}
 :root{color-scheme:only light;--ink3:#879094;--wash:#93392a;--ease:cubic-bezier(.2,.7,.2,1);--nav:0px;--photo:none;--side:clamp(24px,5vw,90px);--paper:#f8f5f0;--slab:#efebe4;--ink:#28201e;--ink2:#665b55;--line:#49383229;--signal:#562d39;--pine:#562d39;--brushed:#9e7a57;--walnut:url("img/studio-walnut.webp");--serif:Baskerville, "Times New Roman", serif;--head:68px}
@@ -275,7 +275,7 @@ nav button{padding:10px 0;color:var(--ink2)}
 .rl li{flex:none}
 @property --fl{syntax:"<length>";inherits:false;initial-value:0px}
 @property --fr{syntax:"<length>";inherits:false;initial-value:0px}
-.rl ul,#oneW ul,#oneNL{transition:--fl .2s,--fr .2s;-webkit-mask:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);mask:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent)}
+.rl ul,#oneW ul,#oneNL,:is(#yoMost,#yoWait) ul,#lkL{transition:--fl .2s,--fr .2s;-webkit-mask:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);mask:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent)}
 .pastl{--fl:32px}
 .paste{--fr:44px}
 .pr{display:block;transition:transform .2s var(--ease)}
@@ -292,6 +292,45 @@ nav button{padding:10px 0;color:var(--ink2)}
 #days b{display:block;padding:4px 0;font-weight:500;color:var(--ink2)}
 #days [aria-current] b{color:var(--ink);font-weight:650}
 .note{color:var(--ink2);margin-top:8px;max-width:62ch}
+.wh{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:4px}
+#wore .wh h3{margin:0}
+#how{display:grid;grid-template-columns:64px 1fr auto;gap:4px 18px;align-items:center;width:fit-content;max-width:100%;margin-bottom:24px;padding:8px 20px 8px 8px;border-radius:7px;background:var(--slab)}
+#how canvas{display:block;width:64px;height:104px;filter:var(--photo)}
+#how b{font-weight:650}
+#how p{color:var(--ink2)}
+#how>div:last-child{display:flex;gap:24px;margin-left:24px}
+/* Your clothes: a month of outfits, every week on a rail of its own, and what they are made of. */
+.back{display:flex;align-items:center;gap:4px;margin:0 0 6px -6px;padding-right:8px;color:var(--ink2)}
+.back:focus-visible{outline-offset:-3px}
+.yo .wh{align-items:center}
+.back svg,.arr svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#vYours .vhead{display:block}
+.yo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:40px clamp(40px,5vw,90px);align-items:start}
+.yb{display:grid;gap:34px;padding-top:9px}
+.yo h3{font-weight:650;font-size:18px;letter-spacing:-.015em;font-stretch:112%}
+.arr{display:flex;gap:4px;margin-right:-10px;align-self:center}
+.arr button{display:grid;place-items:center;width:44px;height:44px}
+#yoD,#yoM{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+#yoD{text-align:center;color:var(--ink2);font-size:14px;margin-bottom:8px}
+#yoM{row-gap:10px}
+#yoM li{border-top:2px solid var(--ink)}
+#yoM .off{border-color:transparent}
+#yoM button{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;width:100%;height:100%;min-height:46px;padding:2px 0 4px;border-radius:0 0 4px 4px;text-align:center;transition:background .2s}
+#yoM canvas{display:block;width:100%;height:112px;filter:var(--photo)}
+#yoM .plan canvas{opacity:.5}
+#yoM b{min-width:26px;padding:2px 0;font-weight:500;line-height:22px;color:var(--ink2)}
+#yoM [aria-current] b{border-radius:13px;background:var(--ink);color:#f1f3f2;font-weight:600}
+.yb ul{display:flex;gap:6px;margin-top:10px}
+:is(#yoMost,#yoWait) ul{overflow:auto hidden;scrollbar-width:none;padding:3px;margin:7px -3px 0;overscroll-behavior-x:contain}
+:is(#yoMost,#yoWait) li{flex:none;text-align:center;color:var(--ink2);font-size:14px}
+:is(#yoMost,#yoWait) .pic{margin-bottom:4px;background:var(--slab)}
+#tones{display:flex;gap:2px;height:56px;margin-top:12px;border-radius:7px;overflow:hidden}
+#tones i,#yoCol li i{box-shadow:inset 0 0 0 1px #28201e26}
+#tones i{flex:1 1 0;min-width:6px}
+#yoCol ul{flex-wrap:wrap;gap:4px 22px;margin-top:12px}
+#yoCol li{display:flex;align-items:center;gap:7px}
+#yoCol li i{width:14px;height:14px;border-radius:50%}
+#yoCol span{color:var(--ink2)}
 /* The end of the closet: what was learned, and the settings. */
 .ends{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:44px 60px;align-items:start;margin-top:52px}
 .ends h3{border-bottom:2px solid var(--ink);padding-bottom:10px;margin:0}
@@ -366,8 +405,28 @@ nav button{padding:10px 0;color:var(--ink2)}
 .wide:active{opacity:.85}
 .minor{display:flex;flex-wrap:wrap;gap:0 26px;margin-top:14px}
 .minor .t:last-child{margin-left:auto}
-#lkC canvas{display:block;width:100%;height:min(46vh,380px);filter:var(--photo)}
+#lkC canvas{display:block;width:100%;height:min(40vh,380px);filter:var(--photo)}
+.dbox:has(#lkL:not([hidden])) #lkC canvas{height:min(32vh,300px)}
 #lkP{color:var(--ink2);margin:6px 0 14px}
+#lkC{margin-bottom:12px}
+#lkC.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center}
+#lkC img{display:block;max-width:100%;justify-self:center;max-height:min(40vh,380px);border-radius:7px}
+#lkL{display:flex;gap:6px;overflow:auto hidden;scrollbar-width:none;margin:0 0 14px;padding:2px}
+#lkL li{flex:none}
+#lkL button{display:block;width:70px;padding-bottom:5px;border-radius:7px;text-align:center;background:var(--paper)}
+#lkL canvas{display:block;width:70px;height:96px;filter:var(--photo)}
+#lkL b{font-weight:500;font-size:14px}
+#lkL [aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+#lkH{display:flex;align-items:center;gap:0 24px;margin-top:12px}
+#lkH b{margin-right:auto;font-weight:550}
+#lkH .t{border-bottom:2px solid transparent}
+#lkH [aria-pressed=true]{border-color:var(--ink);font-weight:650}
+#lkPh{display:block}
+#lkH+#lkPh{margin:0}
+#lkDs{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:14px}
+#lkDs button{position:relative;display:block;width:100%;padding:8px 0;border-radius:7px;background:var(--paper);text-align:center;color:var(--ink2);font-size:14px}
+#lkDs b{display:block;font-size:17px;font-weight:600;color:var(--ink)}
+#lkDs .has::after{content:"";position:absolute;left:50%;bottom:4px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--signal)}
 .dbtn button{height:52px;padding:0 22px;border-radius:4px;font-weight:550;text-align:center}
 .dbtn button:not(.pri){padding:0 12px}
 .dbtn .pri{background:var(--ink);color:#f1f3f2;font-weight:600;flex:1}
@@ -601,6 +660,14 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
  #foot{margin:0;flex-wrap:wrap;align-items:center}
  #log{flex:1;width:auto;min-width:max-content;padding:0 12px;letter-spacing:-.01em;white-space:nowrap;text-align:center}
  .go .t,.sub2 .t,.minor .t,.note .lnk,#log,#tray .t{position:relative}
+ .yo{display:block}
+ .yb{margin-top:36px;padding:0}
+ #yoM canvas{height:88px}
+ #how{width:auto;padding-right:14px;gap:0 14px}
+ #how>div:last-child{gap:18px;margin-left:0;grid-column:2/-1}
+ #how canvas{grid-row:1/3}
+ #how div:nth-child(2){grid-column:2/-1;align-self:end}
+ .vhead .back{margin-top:-8px}
  #app #panel{padding:0;width:100%}
  #spins{gap:8px;grid-column:1/-1}
  .go{margin:3px 0 0}
@@ -722,16 +789,16 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
  .looks{grid-template-columns:repeat(4,1fr);gap:22px 10px}
  .looks canvas{height:max(150px,calc(100vh - 160px))}
  .looks b{margin-top:6px}
- :is(#vIdeas,#vCloset):not([hidden],[inert])~#toast{top:auto;bottom:calc(var(--foot) + 4px)}
+ :is(#vIdeas,#vCloset,#vYours):not([hidden],[inert])~#toast{top:auto;bottom:calc(var(--foot) + 4px)}
  .dbox,.dbox.small{max-height:calc((100% - var(--keys,0px) - var(--over,0px))*.97)}
  .dbox{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
- #lk .dbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:26px auto auto 1fr auto auto;gap:0 24px}
+ #lk .dbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:26px auto auto 1fr;gap:0 24px}
  #lk .dbox::before{grid-column:1/-1}
  #lk .dbox>*{grid-column:2}
- #lk #lkC{grid-column:1;grid-row:2/7;align-self:end}
- #lkC canvas{height:calc(100vh - 62px)}
- #lkOn{grid-row:5}
- #lk .minor{grid-row:6;margin-top:6px}
+ #lk #lkC{grid-column:1;grid-row:2/5;align-self:start;position:sticky;top:30px;margin:0}
+ #lk .dbox:has(#lkL) #lkC canvas{height:calc(100vh - 62px)}
+ #lkC img{max-height:calc(100vh - 70px)}
+ #lk .minor{margin-top:6px}
  #dlgF:not(.bare) .dgrid,#sh .dgrid{display:grid;grid-template-columns:38% minmax(0,1fr);gap:0 24px;align-items:start}
  #shBox{height:calc(100vh - 70px);position:sticky;top:30px}
  #dlgF:not(.bare) .drop{position:sticky;top:30px;aspect-ratio:auto;height:calc(100vh - 70px)}
@@ -765,7 +832,7 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
  .lk:hover:not(:disabled){text-decoration:none;box-shadow:0 0 0 1.5px var(--ink) inset}
  #asked .pic:hover{background:rgba(255,255,255,.75)}
  .looks button:hover:not(:disabled) canvas,.pr:hover{transform:translateY(-4px)}
- #days button:hover{background:rgba(255,255,255,.35)}
+ #days button:hover,#yoM button:hover{background:rgba(255,255,255,.55)}
 }
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation:none!important;transition:none!important}
@@ -790,13 +857,16 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
 <section id="tray" aria-label="Choose a piece" hidden><div class="tabs" role="tablist"></div><div id="grid"></div><div class="now"></div></section><button type="button" id="unlockAll" hidden>Unlock all</button></div>
 <section id="vIdeas" class="view" hidden aria-labelledby="bookT"><div class="vhead"><h2 id="bookT"></h2><p id="bookP"></p></div>
 <div class="sub2" id="bookK" role="tablist" aria-label="Which ideas"><button type="button" role="tab" data-g="for">Occasions</button><button type="button" role="tab" data-g="in">Styles</button><button type="button" role="tab" data-g="saved">Saved</button><button class="t" id="mix" type="button">Others</button><button class="t" id="bkEdit" type="button">Edit</button></div><ul class="looks" id="looks"></ul><div id="bookN"></div></section>
-<section id="vCloset" class="view" hidden><div class="vhead"><h2>Closet</h2><p id="cStat"></p></div><p class="note" id="alone" hidden></p><div id="wore" hidden><h3>What you wore</h3><ul id="days"></ul></div><div id="find" hidden><input id="findQ" type="search" placeholder="Name, kind or colour" aria-label="Find a piece by name, kind or colour" autocomplete="off" hidden><button class="t" id="findF" type="button" aria-pressed="false" hidden>Favourites</button></div><div id="parts"></div><div class="ends"><section id="taste"><h3>Your taste</h3><p class="note" id="tasteP"></p><ul id="tasteL"></ul></section>
+<section id="vCloset" class="view" hidden><div class="vhead"><h2>Closet</h2><p id="cStat"></p></div><p class="note" id="alone" hidden></p><div id="how" hidden></div><div id="wore" hidden><div class="wh"><h3>What you wore</h3><button class="t" id="yoGo" type="button">See the month</button></div><ul id="days"></ul></div><div id="find" hidden><input id="findQ" type="search" placeholder="Name, kind or colour" aria-label="Find a piece by name, kind or colour" autocomplete="off" hidden><button class="t" id="findF" type="button" aria-pressed="false" hidden>Favourites</button></div><div id="parts"></div><div class="ends"><section id="taste"><h3>Your taste</h3><p class="note" id="tasteP"></p><ul id="tasteL"></ul></section>
 <section id="setup"><h3>Settings</h3>
   <div class="row"><b id="sndT">Sound</b><button class="tog" id="snd" type="button" role="switch" aria-labelledby="sndT"></button></div>
   <div class="row"><div><b id="learnT">Learn my taste</b><p class="note">From what you wear and save. It stays on this device.</p><button class="t" id="startOver" type="button">Start over</button></div><button class="tog" id="learn" type="button" role="switch" aria-labelledby="learnT"></button></div>
   <div class="row"><div><b>Samples</b><p class="note" id="samples"></p></div></div>
   <div class="row"><div><b>Backup</b><p class="note" id="store"></p><p class="note">A backup is one file with your clothes, photos, saved outfits and log. Restoring adds what is missing and keeps what is here.</p><label class="tick" id="bigL" hidden><input type="checkbox" id="big"><span id="bigT"></span></label><div class="acts"><button class="t" id="bBackup" type="button">Save a backup</button><button class="t" id="bRestore" type="button">Restore a backup</button></div></div></div>
 </section></div><input id="againF" type="file" accept="image/*" hidden><input id="fRestore" type="file" accept=".json,application/json" hidden></section>
+<section id="vYours" class="view" hidden aria-labelledby="yoT"><div class="vhead"><button class="t back" id="yoX" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Closet</button><h2 id="yoT">Your clothes</h2></div>
+<div class="yo"><section><div class="wh"><h3 id="yoMt" aria-live="polite"></h3><div class="arr"><button id="yoP" type="button" aria-label="The month before"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="yoN" type="button" aria-label="The month after"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div><div id="yoD" aria-hidden="true"></div><ul id="yoM"></ul></section>
+<div class="yb"><section id="yoMost"><h3>Most worn</h3><ul></ul></section><section id="yoWait"><h3>Not worn lately</h3><ul></ul></section><section id="yoCol"><h3>Colours</h3><div id="tones" aria-hidden="true"></div><ul></ul></section><p class="note" id="yoNote">Only your own clothes are counted. Add some, and what you wear most and your colours show up here.</p></div></div></section>
 <div id="toast" role="status"></div>
 <div class="box" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgT">
   <form class="dbox" id="dlgF" novalidate>
@@ -888,8 +958,10 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
 <div class="box" id="lk" hidden role="dialog" aria-modal="true" aria-labelledby="lkT">
   <div class="dbox small">
     <h2 id="lkT"></h2><p id="lkP"></p><div id="lkC"></div>
-    <button class="wide" id="lkOn" type="button"></button>
-    <div class="minor"><button class="t" id="lkSh" type="button">Share</button><button class="t" id="lkRm" type="button">Remove</button><button class="t" id="lkX" type="button">Close</button></div>
+    <div id="lkB"><ul id="lkL"></ul><button class="wide" id="lkOn" type="button"></button>
+    <div id="lkH" role="group" aria-labelledby="lkHt"><b id="lkHt">How was it?</b><button class="t" id="lkG" type="button">Good</button><button class="t" id="lkN" type="button">Not quite</button></div>
+    <button class="t" id="lkPh" type="button"></button><input id="lkPf" type="file" accept="image/*" hidden><ul id="lkDs" aria-label="Wear it on"></ul>
+    <div class="minor"><button class="t" id="lkSh" type="button">Share</button><button class="t" id="lkDy" type="button">Wear it on a day</button><button class="t" id="lkCh" type="button">Change</button><button class="t" id="lkRm" type="button">Remove</button><button class="t" id="lkX" type="button">Close</button></div></div>
   </div>
 </div>
 
@@ -913,4 +985,4 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
     </div>
   </form>
 </div>
-</main><dialog id="picker" aria-labelledby="pickerName"><div class="pop"><div class="popHead"><h2 id="pickerName">Dress for</h2><button id="dismiss" aria-label="Close">×</button></div><div id="options"></div></div></dialog><script type="module" src="app.js?v=34"></script></body></html>
+</main><dialog id="picker" aria-labelledby="pickerName"><div class="pop"><div class="popHead"><h2 id="pickerName">Dress for</h2><button id="dismiss" aria-label="Close">×</button></div><div id="options"></div></div></dialog><script type="module" src="app.js?v=35"></script></body></html>
