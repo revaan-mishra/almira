@@ -7,7 +7,7 @@
 <link rel="icon" href="favicon.ico" sizes="32x32"><link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f8f5f0"><meta name="color-scheme" content="only light"><meta name="apple-mobile-web-app-title" content="Almira">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Almira"><meta property="og:title" content="Can't decide what to wear?"><meta property="og:description" content="Almira makes outfits from the clothes you own. Free and private: your photos stay in your browser."><meta property="og:url" content="https://revaan-mishra.github.io/almira/"><meta property="og:image" content="https://revaan-mishra.github.io/almira/icons/card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Almira. Three outfits made from one closet."><meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="modulepreload" href="app.js?v=28"><link rel="modulepreload" href="cut.js?v=28"><link rel="modulepreload" href="data.js?v=28"><link rel="modulepreload" href="pick.js?v=28"><link rel="modulepreload" href="style.js?v=28"><link rel="modulepreload" href="samples.js?v=28"><link rel="modulepreload" href="figure.js?v=28"><link rel="modulepreload" href="layer.js?v=28"><link rel="modulepreload" href="stage.js?v=28"><link rel="modulepreload" href="rail.js?v=28"><link rel="modulepreload" href="cord.js?v=28"><link rel="modulepreload" href="extras.js?v=28"><link rel="modulepreload" href="drag.js?v=28"><link rel="modulepreload" href="share.js?v=28"><link rel="modulepreload" href="sheet.js?v=28"><style>
+<link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="modulepreload" href="app.js?v=29"><link rel="modulepreload" href="cut.js?v=29"><link rel="modulepreload" href="data.js?v=29"><link rel="modulepreload" href="pick.js?v=29"><link rel="modulepreload" href="style.js?v=29"><link rel="modulepreload" href="samples.js?v=29"><link rel="modulepreload" href="figure.js?v=29"><link rel="modulepreload" href="layer.js?v=29"><link rel="modulepreload" href="stage.js?v=29"><link rel="modulepreload" href="rail.js?v=29"><link rel="modulepreload" href="cord.js?v=29"><link rel="modulepreload" href="extras.js?v=29"><link rel="modulepreload" href="drag.js?v=29"><link rel="modulepreload" href="share.js?v=29"><link rel="modulepreload" href="sheet.js?v=29"><style>
 /* ── What everything shares ── */
 @font-face{font-family:Mona;src:url(fonts/mona-sans.woff2) format("woff2");font-weight:200 900;font-stretch:75% 125%;font-display:swap}
 :root{color-scheme:only light;--ink3:#879094;--wash:#93392a;--ease:cubic-bezier(.2,.7,.2,1);--nav:0px;--photo:none;--side:clamp(24px,5vw,90px);--paper:#f8f5f0;--slab:#efebe4;--ink:#28201e;--ink2:#665b55;--line:#49383229;--signal:#562d39;--pine:#562d39;--brushed:#9e7a57;--walnut:url("img/studio-walnut.webp");--serif:Baskerville, "Times New Roman", serif;--head:68px}
@@ -25,7 +25,7 @@ h1,h2,h3,p,ol,ul{margin:0;padding:0;list-style:none;font:inherit}
 .tabs{display:flex;align-items:center;margin-bottom:14px}
 .tabs button{color:var(--ink2);padding:6px 0;font-weight:500;border-bottom:2px solid transparent}
 .tabs [aria-selected=true]{color:var(--ink);font-weight:650;border-color:var(--ink)}
-.tabs .t{margin-left:auto;color:var(--ink);font-weight:600}
+.tabs .t{margin-left:auto;color:var(--ink);font-weight:600;border:0}
 .lnk{font-weight:550;color:var(--ink)}
 
 /* ── The top of the page ── */
@@ -159,8 +159,8 @@ nav button{padding:10px 0;color:var(--ink2)}
 .looks .do{flex-direction:column;align-items:center;gap:0;margin-top:4px}
 #days .none::before{content:"+";position:absolute;left:0;right:0;top:50px;font-size:24px;color:var(--ink2)}
 #oneW .pic{background:var(--paper);margin-bottom:4px}
-.dot{position:absolute;width:36px;height:36px;margin:-18px;cursor:grab;touch-action:none}
-.dot::before{content:"";position:absolute;inset:11px;border-radius:50%;background:#fff;box-shadow:0 0 0 2.5px var(--ink)}
+.dot{position:absolute;width:40px;height:40px;margin:-20px;cursor:grab;touch-action:none}
+.dot::before{content:"";position:absolute;inset:13px;border-radius:50%;background:#fff;box-shadow:0 0 0 2.5px var(--ink)}
 .dot:focus-visible{outline-offset:-5px;border-radius:50%}
 #shIds .pic,#asked .pic{position:relative;width:100%;height:100%}
 #asked .pic{height:84px;background:rgba(255,255,255,.4)}
@@ -188,7 +188,7 @@ nav button{padding:10px 0;color:var(--ink2)}
 #app #wear .r .lk[aria-pressed=true]:hover{color:#fff6ee}
 #app #wear .r.at{outline:1px solid var(--signal)}
 #app #tray .now #oc{display:grid;margin:0}
-#unlockAll{align-self:flex-end;min-height:34px;text-decoration:underline;text-underline-offset:3px;color:var(--signal)}
+#unlockAll{position:relative;align-self:flex-end;min-height:34px;text-decoration:underline;text-underline-offset:3px;color:var(--signal)}
 #app #wear{flex:none;order:0}
 #app #unlockAll{order:2}
 #app #wear .r .pic.none .slot{display:block;margin-top:1px;color:var(--ink2)}
@@ -340,7 +340,7 @@ nav button{padding:10px 0;color:var(--ink2)}
 .seg{display:flex;background:var(--paper);border-radius:4px;padding:3px}
 .seg label{flex:1;position:relative}
 .seg input{position:absolute;opacity:0;inset:0}
-.seg span{display:block;text-align:center;padding:9px 6px;border-radius:3px;cursor:pointer}
+.seg span{display:block;text-align:center;padding:10px 6px;border-radius:3px;cursor:pointer}
 .seg input:checked+span{background:var(--ink);color:#f1f3f2;font-weight:600}
 .seg input:focus-visible+span,.chips input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
 .dform input[type=text]{width:100%;height:44px;padding:0 12px;border:1px solid var(--ink3);background:none;color:var(--ink);font:inherit;border-radius:4px}
@@ -357,7 +357,7 @@ nav button{padding:10px 0;color:var(--ink2)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips label{position:relative;margin:0}
 .chips input{position:absolute;opacity:0;inset:0}
-.chips span{display:block;padding:8px 13px;border-radius:4px;background:var(--paper);cursor:pointer}
+.chips span{display:block;padding:10px 13px;border-radius:4px;background:var(--paper);cursor:pointer}
 .chips input:checked+span{background:var(--ink);color:#f1f3f2;font-weight:600}
 .pform{display:grid;gap:14px}
 .pform summary{cursor:pointer;color:var(--ink2);padding:4px 0}
@@ -461,7 +461,12 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
 }
 @media(max-width:1023px){
  .t{padding:12px 0}
- .go .t::after,.sub2 .t::after,.minor .t::after{content:"";position:absolute;inset:0 -9px}
+/* Bigger to the finger than to the eye: the space around these counts as well. */
+ .sub2 .t::after,.minor .t::after{content:"";position:absolute;inset:0 -9px}
+ .go .t::after,#tray .t::after{content:"";position:absolute;inset:-3px -9px}
+ #oc button::after{content:"";position:absolute;inset:-5px 0}
+ #log::after{content:"";position:absolute;inset:-4px 0}
+ #unlockAll::after{content:"";position:absolute;inset:-5px -9px}
  .tight .grip,.tight .dbox::before{display:none}
  .tight .dbtn{position:static}
  :root{--head:calc(50px + env(safe-area-inset-top));--nav:calc(48px + env(safe-area-inset-bottom));--side:15px}
@@ -473,7 +478,7 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
  #head #home svg{width:25px;height:31px}
  #head nav button{padding-inline:14px;font-size:14px}
  #head #home{gap:7px;font-size:31px}
- #head #add{padding:8px 12px}
+ #head #add{padding:8px 12px;min-height:40px}
  #top{grid-template-columns:minmax(0,1fr) auto;column-gap:16px}
  #choice{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  #choose svg{width:16px}
@@ -512,7 +517,8 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
  #app #wear .lk{box-shadow:inset 1px 0 var(--line);flex:none}
  #app #wear .lk svg{width:16px;height:16px}
  #app #wear .r.opens{position:relative}
- #app #tray .now #oc{grid-area:1/1;width:100%;max-width:132px;height:34px}
+ #app #tray .now #oc{grid-area:1/1;width:100%;max-width:132px;height:36px}
+ #app #tray .now .t{height:38px;padding:0;font-size:14px}
  #tray .now:has(#oc) b,#tray .now:has(#oc) p{display:none}
  #app #wear .r.at{box-shadow:0 0 0 1.5px var(--ink)}
  #app #low:has(#asked:not([hidden])) #wear{display:none}
@@ -522,7 +528,7 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
  #app #low #wear:has(>.r:first-child .lk){grid-template-columns:repeat(4,minmax(0,1fr)) 46px}
  #app #wear .r .pic img{padding:5px 2px}
  #app #wear .r .lk{width:32px;min-width:0}
- #app #tray .now #oc,#app #tray .now #oc button{min-height:36px}
+ #app #low:has(#asked:not([hidden])) #tray{margin-top:7px}
  #tray{gap:4px 18px;transition:translate .3s var(--ease),opacity .2s}
  #tray .tabs{display:contents}
  #tray [role=tab]{display:none}
@@ -540,7 +546,7 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
  #app #tray{display:grid;width:auto;flex:none;padding:0;grid-template:38px minmax(0,1fr)/minmax(0,1fr) auto;height:100px;margin:0;min-height:100px}
  #foot{margin:0;flex-wrap:wrap;align-items:center}
  #log{flex:1;width:auto;min-width:max-content;padding:0 12px;letter-spacing:-.01em;white-space:nowrap;text-align:center}
- .go .t,.sub2 .t,.minor .t,.note .lnk{position:relative}
+ .go .t,.sub2 .t,.minor .t,.note .lnk,#log,#tray .t{position:relative}
  #app #panel{padding:0;width:100%}
  #spins{gap:8px;grid-column:1/-1}
  .go{margin:3px 0 0}
@@ -629,7 +635,7 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
  #log[aria-pressed=true]{padding:0 4px;letter-spacing:-.025em}
  .sub2{gap:12px}
  .sub2 button{font-size:14px;letter-spacing:-.01em}
- #sh .seg span{font-size:13.5px;padding:9px 2px;white-space:nowrap}
+ #sh .seg span{font-size:13.5px;padding:11px 2px;white-space:nowrap}
  #toast{padding:13px 14px}
  #toast button{margin-left:6px}
 }
@@ -644,7 +650,7 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
  #add{justify-self:end}
  #head{grid-template-columns:1fr auto 1fr;padding-inline:max(var(--side),env(safe-area-inset-left)) max(var(--side),env(safe-area-inset-right))}
  nav{position:static;height:auto;padding:0;background:none;border:none}
- nav button{padding:9px}
+ nav button{padding:9px;min-height:40px}
  #utils{gap:1px}
 /* The tabs are at the top here, so a message must not lie over them: on Today it goes over the foot of the wardrobe, where there is nothing to press, on the other pages at the foot. */
  #top:not([inert])~#toast{top:auto;bottom:20px;left:27vw;max-width:calc(54vw - 40px)}
@@ -834,4 +840,4 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
     </div>
   </form>
 </div>
-</main><dialog id="picker" aria-labelledby="pickerName"><div class="pop"><div class="popHead"><h2 id="pickerName">Dress for</h2><button id="dismiss" aria-label="Close">×</button></div><div id="options"></div></div></dialog><script type="module" src="app.js?v=28"></script></body></html>
+</main><dialog id="picker" aria-labelledby="pickerName"><div class="pop"><div class="popHead"><h2 id="pickerName">Dress for</h2><button id="dismiss" aria-label="Close">×</button></div><div id="options"></div></div></dialog><script type="module" src="app.js?v=29"></script></body></html>

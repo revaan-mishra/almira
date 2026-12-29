@@ -144,7 +144,7 @@ The sample shoes are pictures made from 3D scans of real shoes: [Scanned Objects
 - Tan derby shoes: `Timberland_Mens_Earthkeepers_Stormbuck_Lite_Plain_Toe_Oxford`
 - Red slip-ons: `Timberland_Mens_Earthkeepers_Casco_Bay_Canvas_SlipOn`
 
-The typeface is Mona Sans, under the SIL Open Font License in `fonts/`.
+The typeface is Mona Sans, under the SIL Open Font License in `fonts/`. Headings use Baskerville, which Apple devices have. Other devices show a similar serif.
 
 The pictures on this page are made from the same photos, with Almira's own drawing code.
 
