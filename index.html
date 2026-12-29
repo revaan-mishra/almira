@@ -7,7 +7,7 @@
 <link rel="icon" href="favicon.ico" sizes="32x32"><link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f8f5f0"><meta name="color-scheme" content="only light"><meta name="apple-mobile-web-app-title" content="Almira">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Almira"><meta property="og:title" content="Can't decide what to wear?"><meta property="og:description" content="Almira makes outfits from the clothes you own. Free and private: your photos stay in your browser."><meta property="og:url" content="https://revaan-mishra.github.io/almira/"><meta property="og:image" content="https://revaan-mishra.github.io/almira/icons/card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Almira. Three outfits made from one closet."><meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="modulepreload" href="app.js?v=35"><link rel="modulepreload" href="cut.js?v=35"><link rel="modulepreload" href="data.js?v=35"><link rel="modulepreload" href="more.js?v=35"><link rel="modulepreload" href="backup.js?v=35"><link rel="modulepreload" href="pick.js?v=35"><link rel="modulepreload" href="style.js?v=35"><link rel="modulepreload" href="taste.js?v=35"><link rel="modulepreload" href="yours.js?v=35"><link rel="modulepreload" href="samples.js?v=35"><link rel="modulepreload" href="figure.js?v=35"><link rel="modulepreload" href="layer.js?v=35"><link rel="modulepreload" href="stage.js?v=35"><link rel="modulepreload" href="rail.js?v=35"><link rel="modulepreload" href="cord.js?v=35"><link rel="modulepreload" href="extras.js?v=35"><link rel="modulepreload" href="drag.js?v=35"><link rel="modulepreload" href="share.js?v=35"><link rel="modulepreload" href="sheet.js?v=35"><style>
+<link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="modulepreload" href="app.js?v=36"><link rel="modulepreload" href="cut.js?v=36"><link rel="modulepreload" href="data.js?v=36"><link rel="modulepreload" href="more.js?v=36"><link rel="modulepreload" href="backup.js?v=36"><link rel="modulepreload" href="pick.js?v=36"><link rel="modulepreload" href="style.js?v=36"><link rel="modulepreload" href="taste.js?v=36"><link rel="modulepreload" href="yours.js?v=36"><link rel="modulepreload" href="samples.js?v=36"><link rel="modulepreload" href="figure.js?v=36"><link rel="modulepreload" href="layer.js?v=36"><link rel="modulepreload" href="stage.js?v=36"><link rel="modulepreload" href="rail.js?v=36"><link rel="modulepreload" href="cord.js?v=36"><link rel="modulepreload" href="extras.js?v=36"><link rel="modulepreload" href="drag.js?v=36"><link rel="modulepreload" href="share.js?v=36"><link rel="modulepreload" href="sheet.js?v=36"><style>
 /* ── What everything shares ── */
 @font-face{font-family:Mona;src:url(fonts/mona-sans.woff2) format("woff2");font-weight:200 900;font-stretch:75% 125%;font-display:swap}
 :root{color-scheme:only light;--ink3:#879094;--wash:#93392a;--ease:cubic-bezier(.2,.7,.2,1);--nav:0px;--photo:none;--side:clamp(24px,5vw,90px);--paper:#f8f5f0;--slab:#efebe4;--ink:#28201e;--ink2:#665b55;--line:#49383229;--signal:#562d39;--pine:#562d39;--brushed:#9e7a57;--walnut:url("img/studio-walnut.webp");--serif:Baskerville, "Times New Roman", serif;--head:68px}
@@ -343,6 +343,21 @@ nav button{padding:10px 0;color:var(--ink2)}
 .row b{font-weight:600}
 .row .note{margin-top:4px}
 .row .acts{margin-top:4px}
+details.row{display:block;padding:0}
+details.row summary{display:flex;align-items:center;gap:4px 14px;flex-wrap:wrap;min-height:58px;padding:10px 30px 10px 0;position:relative;cursor:pointer;list-style:none}
+details.row summary::-webkit-details-marker{display:none}
+details.row summary::after{content:"";position:absolute;right:6px;top:50%;width:9px;height:9px;margin-top:-7px;border:solid var(--ink);border-width:0 1.8px 1.8px 0;transform:rotate(45deg);transition:transform .2s}
+details.row[open] summary::after{transform:rotate(-135deg);margin-top:-2px}
+details.row summary .note{margin:0}
+details.row .dform{padding:4px 0 22px;gap:20px}
+.line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 20px}
+.dform .line>div:first-child{flex:1 1 180px}
+.line .note{margin-top:2px}
+.line .chips{flex:1 1 100%;margin-top:8px}
+.chips span i{display:inline-block;width:14px;height:14px;margin:0 7px -2px 0;border-radius:50%;box-shadow:inset 0 0 0 1px #28201e33}
+#picks :is(.seg,.chips span){background:var(--slab)}
+#picks .chips input:checked+span{background:var(--ink)}
+.chips input:checked+span i{box-shadow:0 0 0 1.5px #f1f3f2}
 /* A switch: the knob is where it stands, so it does not need colour to be read. */
 .tog{position:relative;flex:none;width:46px;height:28px;border-radius:14px;background:#665b5559;transition:background .2s}
 .tog::before{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .2s var(--ease)}
@@ -861,6 +876,13 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
 <section id="setup"><h3>Settings</h3>
   <div class="row"><b id="sndT">Sound</b><button class="tog" id="snd" type="button" role="switch" aria-labelledby="sndT"></button></div>
   <div class="row"><div><b id="learnT">Learn my taste</b><p class="note">From what you wear and save. It stays on this device.</p><button class="t" id="startOver" type="button">Start over</button></div><button class="tog" id="learn" type="button" role="switch" aria-labelledby="learnT"></button></div>
+  <details class="row" id="how_"><summary><b>How Almira picks</b><span class="note">Repeats, variety and colours</span></summary><form id="picks" class="dform">
+    <fieldset><legend>The same outfit again after</legend><div class="seg"><label><input type="radio" name="pkR" value="0"><span>Any time</span></label><label><input type="radio" name="pkR" value="3"><span>3 days</span></label><label><input type="radio" name="pkR" value="7"><span>A week</span></label><label><input type="radio" name="pkR" value="14"><span>2 weeks</span></label></div></fieldset>
+    <fieldset><legend>How much changes with each Shuffle</legend><div class="seg"><label><input type="radio" name="pkV" value="0"><span>A little</span></label><label><input type="radio" name="pkV" value="1"><span>Usual</span></label><label><input type="radio" name="pkV" value="2"><span>A lot</span></label></div></fieldset>
+    <div class="line"><div><b id="pkLt">Use what you wear less</b><p class="note">What you wear a lot gives way sooner.</p></div><button class="tog" id="pkL" type="button" role="switch" aria-labelledby="pkLt"></button></div>
+    <div class="line" id="pkY"><div><b>Colours you like</b><p class="note"></p></div><button class="t" type="button" aria-label="Choose colours you like">Choose</button><div class="chips" hidden></div></div>
+    <div class="line" id="pkN"><div><b>Colours to avoid</b><p class="note"></p></div><button class="t" type="button" aria-label="Choose colours to avoid">Choose</button><div class="chips" hidden></div></div>
+  </form></details>
   <div class="row"><div><b>Samples</b><p class="note" id="samples"></p></div></div>
   <div class="row"><div><b>Backup</b><p class="note" id="store"></p><p class="note">A backup is one file with your clothes, photos, saved outfits and log. Restoring adds what is missing and keeps what is here.</p><label class="tick" id="bigL" hidden><input type="checkbox" id="big"><span id="bigT"></span></label><div class="acts"><button class="t" id="bBackup" type="button">Save a backup</button><button class="t" id="bRestore" type="button">Restore a backup</button></div></div></div>
 </section></div><input id="againF" type="file" accept="image/*" hidden><input id="fRestore" type="file" accept=".json,application/json" hidden></section>
@@ -985,4 +1007,4 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
     </div>
   </form>
 </div>
-</main><dialog id="picker" aria-labelledby="pickerName"><div class="pop"><div class="popHead"><h2 id="pickerName">Dress for</h2><button id="dismiss" aria-label="Close">×</button></div><div id="options"></div></div></dialog><script type="module" src="app.js?v=35"></script></body></html>
+</main><dialog id="picker" aria-labelledby="pickerName"><div class="pop"><div class="popHead"><h2 id="pickerName">Dress for</h2><button id="dismiss" aria-label="Close">×</button></div><div id="options"></div></div></dialog><script type="module" src="app.js?v=36"></script></body></html>

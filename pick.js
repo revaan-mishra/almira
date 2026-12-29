@@ -4,9 +4,16 @@
 function stops({ ids, cur, hold }) { const others = ids.map((_, i) => i).filter(i => i !== cur); return hold || !others.length ? null : others; }
 
 /* Repeats are always possible. These set how much less likely one is. */
-const REPEAT = .2, REST = 7;                                // an outfit worn today or yesterday has a fifth of its chance, climbing back to all of it by a week later
-const LEAST = .5, MEMORY = 30;                              // a favourite keeps at least half the chance of the least-worn piece, and only the last thirty days are counted
-const AGAIN = .1, SPINS = 6;                                // a piece from the last spin has this share of its chance, climbing back to all of it six spins later, so a run of spins shows more of the closet
+const REPEAT = .2, MEMORY = 30, SPINS = 6;                  // an outfit worn today or yesterday has a fifth of its chance, climbing back to all of it some days later. Wears are counted over the last thirty days, and what was shown over the last six spins
+/* How that goes is up to Rev. rest: after how many days an outfit has all of its chance again. least: what a favourite keeps of the chance of the least-worn piece. again: the share a piece from the last spin has. */
+export const habitsOf = ({ rest = 7, less = false, vary = 1 } = {}) => ({ rest, least: less ? .25 : .5, again: [.3, .1, .02][vary] ?? .1 });
+const USUALLY = habitsOf();
+const LIKED = 1.5, AVOIDED = .3;                            // what a colour Rev likes or avoids does to the chance of an outfit
+/* tint: id -> 1 for a colour Rev likes, -1 for one to avoid, 0 for any other. What is locked, or is what this is all about (not), stays whatever its colour, so it says nothing. */
+function tints(tint, { top, bot, lay, sho }, not) {
+  if (!tint) return () => 1; const of = w => w ? w.ids.map(id => id === null || w.hold || id === not ? 0 : tint(id)) : [], t = of(top), b = of(bot), l = of(lay), s = of(sho);
+  return o => { const all = [t[o.t], b[o.b], o.l === null ? 0 : l[o.l], o.s === null ? 0 : s[o.s]]; return (all.includes(-1) ? AVOIDED : 1) * (all.includes(1) ? LIKED : 1); };
+}
 const NOTQUITE = .5;                                        // what is left of the chance of an outfit that was not quite right
 const daysAgo = (day, today) => Math.max(0, Math.round((Date.parse(today) - Date.parse(day)) / 864e5));
 
@@ -32,19 +39,19 @@ function possible(at, c, may) {
 }
 
 /* What the wear log says about the pieces on two wheels: how much less likely a much-worn piece is, and an outfit worn in the last week. */
-function habits(log, today, top, bot, felt = {}) {
+function habits(log, today, top, bot, felt = {}, { rest, least } = USUALLY) {
   const wears = {}, last = {}, off = {};                              // last: days since each pair was worn
   for (const day in log) {
     const [t, b, l, s] = log[day], ago = daysAgo(day, today), pair = t + "|" + b; if (ago <= (last[pair] ?? Infinity)) { last[pair] = ago; if (felt[day]) off[pair] = [day, felt[day]]; }
     if (ago < MEMORY) for (const id of new Set([t, b, ...(l || []).map(x => x[0]), s])) if (id) wears[id] = (wears[id] || 0) + 1;
   }
   return {
-    lean: (ids, at) => { const n = i => wears[ids[i]] || 0, real = at.filter(i => i !== null && ids[i] !== null), low = Math.min(...real.map(n)); return i => i === null || ids[i] === null ? 1 : Math.max(LEAST, 1 / (1 + n(i) - low)); },
-    rested: (t, b) => { const ago = last[top.ids[t] + "|" + bot.ids[b]] ?? REST; return Math.min(1, REPEAT + (1 - REPEAT) * Math.max(0, ago - 1) / (REST - 1)) * ((off[top.ids[t] + "|" + bot.ids[b]] || [])[1] === -1 ? NOTQUITE : 1); }
+    lean: (ids, at) => { const n = i => wears[ids[i]] || 0, real = at.filter(i => i !== null && ids[i] !== null), low = Math.min(...real.map(n)); return i => i === null || ids[i] === null ? 1 : Math.max(least, 1 / (1 + n(i) - low)); },
+    rested: (t, b) => { const ago = last[top.ids[t] + "|" + bot.ids[b]] ?? rest; return (ago >= rest ? 1 : Math.min(1, REPEAT + (1 - REPEAT) * Math.max(0, ago - 1) / (rest - 1))) * ((off[top.ids[t] + "|" + bot.ids[b]] || [])[1] === -1 ? NOTQUITE : 1); }
   };
 }
 /* recent: the ids shown by each of the last spins, newest first. */
-function newness(recent) { const ago = new Map(); recent.slice(0, SPINS).forEach((ids, k) => { for (const id of ids) if (!ago.has(id)) ago.set(id, k); }); return id => ago.has(id) ? AGAIN + (1 - AGAIN) * ago.get(id) / SPINS : 1; }
+function newness(recent, again) { const ago = new Map(); recent.slice(0, SPINS).forEach((ids, k) => { for (const id of ids) if (!ago.has(id)) ago.set(id, k); }); return id => ago.has(id) ? again + (1 - again) * ago.get(id) / SPINS : 1; }
 /* A place in the list, each as likely as its odds say. */
 function draw(odds, rnd) { const sum = odds.reduce((a, b) => a + b, 0); let r = rnd() * sum, i = 0; while (i < odds.length - 1 && (r -= odds[i]) >= 0) i++; return i; }
 
@@ -52,12 +59,12 @@ function draw(odds, rnd) { const sum = odds.reduce((a, b) => a + b, 0); let r = 
    lay.opens says for each place whether it opens at the front, lay.open whether the one there now is worn open.
    log: day -> [top, bottom, ...]. felt: day -> 1 when it was good, -1 when it was not quite right. Days are written YYYY-MM-DD. rate: gives each of a list of outfits its chance for the vibe.
    recent: the ids shown by each of the last spins, newest first.
-   may: false for an outfit that breaks a rule of Rev's.
+   may: false for an outfit that breaks a rule of Rev's. how: see habitsOf. tint: see tints.
    Returns the index each wheel stops on, or null for a wheel that stays put. none: true when the rules leave nothing else, and then every wheel stays. */
-export function pickOutfit({ top, bot, lay, sho, log = {}, felt, today, rate, may, recent = [], rnd = Math.random }) {
+export function pickOutfit({ top, bot, lay, sho, log = {}, felt, today, rate, may, how = USUALLY, tint, recent = [], rnd = Math.random }) {
   const T = stops(top), B = stops(bot), stay = { top: null, bot: null, ...(lay && { lay: null, open: lay.open }), ...(sho && { sho: null }) };
   if (!T && !B && (!lay || lay.hold) && (!sho || sho.hold || sho.ids.length < 2)) return stay;
-  const { lean, rested } = habits(log, today, top, bot, felt), fresh = newness(recent);
+  const { lean, rested } = habits(log, today, top, bot, felt, how), fresh = newness(recent, how.again), hue = tints(tint, { top, bot, lay, sho });
   const ts = T || [top.cur], bs = B || [bot.cur];
   const ls = layers(lay); let ss = [null];
   if (sho) { const others = sho.ids.map((_, i) => i).filter(i => i !== sho.cur); ss = sho.hold || !others.length ? [sho.cur] : others; }
@@ -66,7 +73,7 @@ export function pickOutfit({ top, bot, lay, sho, log = {}, felt, today, rate, ma
   if (!list.length && may) { const every = w => w.hold ? [w.cur] : w.ids.map((_, i) => i), now = [top.cur, bot.cur, lay ? lay.cur : null, sho ? sho.cur : null].join(); list = find({ t: every(top), b: every(bot), l: ls, s: sho ? every(sho) : [null] }).filter(o => [o.t, o.b, lay ? o.l : null, o.s].join() !== now); }          // one of the pieces that are on may stay
   if (!list.length) return { ...stay, none: true };
   const lt = lean(top.ids, ts), lb = lean(bot.ids, bs), ll = lay ? lean(lay.ids, ls.map(x => x.at)) : () => 1, lss = sho ? lean(sho.ids, ss) : () => 1, vibe = rate ? rate(list) : null;
-  const odds = list.map((p, i) => { const o = lt(p.t) * lb(p.b) * ll(p.l) * lss(p.s) * rested(p.t, p.b) * fresh(top.ids[p.t]) * Math.sqrt(fresh(bot.ids[p.b])) * (lay ? fresh(lay.ids[p.l]) : 1) * (sho ? Math.sqrt(fresh(sho.ids[p.s])) : 1) * (vibe ? vibe[i] : 1); return o; });
+  const odds = list.map((p, i) => { const o = lt(p.t) * lb(p.b) * ll(p.l) * lss(p.s) * rested(p.t, p.b) * fresh(top.ids[p.t]) * Math.sqrt(fresh(bot.ids[p.b])) * (lay ? fresh(lay.ids[p.l]) : 1) * (sho ? Math.sqrt(fresh(sho.ids[p.s])) : 1) * (vibe ? vibe[i] : 1) * hue(p); return o; });
   const p = list[draw(odds, rnd)], out = { top: T && p.t !== top.cur ? p.t : null, bot: B && p.b !== bot.cur ? p.b : null };
   if (lay) { out.lay = lay.hold ? null : p.l; out.open = p.open; } if (sho) out.sho = sho.hold || p.s === sho.cur ? null : p.s;
   return out;
@@ -75,18 +82,18 @@ export function pickOutfit({ top, bot, lay, sho, log = {}, felt, today, rate, ma
 /* One outfit for each vibe, for the lookbook: what is held stays, yesterday's outfit rests, and pieces already shown give way to others.
    raters: one per vibe. Returns { t, b, l, open, s } for each, or an empty list when there is no top or no bottom. The same rnd gives the same looks. */
 const SHARP = 3, SHOWN = .00001, SHOWN2 = .04;               // a look for show is chosen more strictly than a spin; what is left of a piece's chance, in front or elsewhere, once another card has it. A piece worn as a top here and a layer there is still the same piece
-export function lookbook({ top, bot, lay, sho, log = {}, felt, today, raters, looks, may, rnd = Math.random }) {
+export function lookbook({ top, bot, lay, sho, log = {}, felt, today, raters, looks, may, how, tint, rnd = Math.random }) {
   if (!top.ids.length || !bot.ids.length) return [];
   const on = w => w.hold ? [w.cur] : w.ids.map((_, i) => i), c = { top, bot, lay, sho }, list = outfits(possible({ t: on(top), b: on(bot), l: layers(lay), s: sho ? on(sho) : [null] }, c, may), allowed(c, may), rnd, CARDS);
-  return list.length ? inTurn(list, raters, { c, log, felt, today, looks, rnd }) : [];
+  return list.length ? inTurn(list, raters, { c, log, felt, today, looks, how, tint, rnd }) : [];
 }
 /* One outfit from the list for each rater in turn. far: in how many pieces each should differ from the ones before it, where the list allows it; one that could only be the same again is null. not: a piece that may be in all of them. */
-function inTurn(list, raters, { c: { top, bot, lay, sho }, log, felt, today, looks, far = 0, not, rnd }) {
-  const ds = looks ? looks(list) : undefined, shown = {}, done = new Set(), dist = far ? list.map(() => 4) : null;
-  const { rested } = habits(log, today, top, bot, felt), front = o => o.l !== null && lay.ids[o.l] || top.ids[o.t], less = (id, much) => id === not ? 1 : Math.pow(much, shown[id] || 0), key = o => [o.t, o.b, o.l, o.open, o.s].join();
+function inTurn(list, raters, { c: { top, bot, lay, sho }, log, felt, today, looks, how, tint, far = 0, not, rnd }) {
+  const ds = looks ? looks(list) : undefined, shown = {}, done = new Set(), dist = far ? list.map(() => 4) : null, hue = tints(tint, { top, bot, lay, sho }, not);
+  const { rested } = habits(log, today, top, bot, felt, how), front = o => o.l !== null && lay.ids[o.l] || top.ids[o.t], less = (id, much) => id === not ? 1 : Math.pow(much, shown[id] || 0), key = o => [o.t, o.b, o.l, o.open, o.s].join();
   return raters.map(rate => {
     const need = far ? Math.min(far, dist.reduce((a, b) => Math.max(a, b), 0)) : 0; if (far && !need) return null;
-    const c = rate(list, ds), odds = list.map((o, i) => (need && dist[i] < need ? 0 : 1) * Math.pow(c[i], SHARP) * rested(o.t, o.b) * less(front(o), SHOWN) * (front(o) === top.ids[o.t] ? 1 : less(top.ids[o.t], SHOWN2)) * less(bot.ids[o.b], SHOWN2) * (sho ? less(sho.ids[o.s], SHOWN2) : 1) * (done.has(key(o)) ? 1e-9 : 1));
+    const c = rate(list, ds), odds = list.map((o, i) => (need && dist[i] < need ? 0 : 1) * Math.pow(c[i], SHARP) * hue(o) * rested(o.t, o.b) * less(front(o), SHOWN) * (front(o) === top.ids[o.t] ? 1 : less(top.ids[o.t], SHOWN2)) * less(bot.ids[o.b], SHOWN2) * (sho ? less(sho.ids[o.s], SHOWN2) : 1) * (done.has(key(o)) ? 1e-9 : 1));
     const best = Math.max(...odds) || 1, o = list[draw(odds.map(v => v / best), rnd)]; done.add(key(o)); for (const id of new Set([front(o), top.ids[o.t], bot.ids[o.b], sho && sho.ids[o.s]])) if (id) shown[id] = (shown[id] || 0) + 1;
     if (far) list.forEach((p, i) => { dist[i] = Math.min(dist[i], (p.t !== o.t) + (p.b !== o.b) + (p.l !== o.l) + (p.s !== o.s)); }); return o;
   });
@@ -100,7 +107,7 @@ export function ideas({ raters, n = 3, from = 0, ...closet }) {
 }
 /* A few outfits with one piece in them: k and i say which wheel it hangs on and where. Each is for another of the n occasions this piece suits best, and differs from the others in two pieces where the closet allows it.
    A top that is also a layer may come up both ways. Returns [{ t, b, l, open, s, v: place in raters }], fewer in a small closet. */
-export function around({ k, i, n = 3, top, bot, lay, sho, log = {}, felt, today, raters, looks, may, rnd = Math.random }) {
+export function around({ k, i, n = 3, top, bot, lay, sho, log = {}, felt, today, raters, looks, may, how, tint, rnd = Math.random }) {
   if (!top.ids.length || !bot.ids.length) return [];
   const c = { top, bot, lay, sho }, id = c[k].ids[i], every = w => w.ids.map((_, x) => x), at = { t: every(top), b: every(bot), l: layers(lay && { ...lay, hold: false }), s: sho ? every(sho) : [null] }, find = (at, most) => outfits(possible(at, c, may), allowed(c, may), rnd, most), as = {
     top: () => ({ ...at, t: at.t.filter(x => top.ids[x] === id) }), lay: () => ({ ...at, l: at.l.filter(x => x.at !== null && lay.ids[x.at] === id) }), bot: () => ({ ...at, b: [i] }), sho: () => ({ ...at, s: [i] }) };
@@ -109,5 +116,5 @@ export function around({ k, i, n = 3, top, bot, lay, sho, log = {}, felt, today,
   const few = list.length > 1500 ? withIt(1500) : list, both = [...few, ...find(at, 1500)], ds = looks ? looks(both) : undefined, mean = l => l.reduce((a, b) => a + b, 0) / l.length;
   const best = raters.map((rate, v) => { const r = rate(both, ds); return { v, more: mean(r.slice(0, few.length)) / (mean(r) || 1) }; }).sort((a, b) => b.more - a.more).slice(0, n).map(x => x.v);
   const seen = v => (l, ds) => raters[v](l, ds).map((r, x) => l[x].l !== null && !l[x].open && lay.ids[l[x].l] !== id && k !== "bot" && k !== "sho" ? r * .4 : r);      // under a closed layer there is little left to see of a top, so that is seldom shown
-  return inTurn(list, best.map(seen), { c, log, felt, today, looks, far: 2, not: id, rnd }).map((o, x) => o && { ...o, v: best[x] }).filter(Boolean);
+  return inTurn(list, best.map(seen), { c, log, felt, today, looks, how, tint, far: 2, not: id, rnd }).map((o, x) => o && { ...o, v: best[x] }).filter(Boolean);
 }

@@ -1,7 +1,7 @@
 /* The round rail. The outfit you have on hangs in front, and one more to each side of it, smaller because they are further round. It turns under a finger or when the cord is pulled, and the clothes swing as it does.
    Outfits stand in a row without an end: place 0, 1, 2 to the right, -1, -2 to the left. p: which place is in front. Coming back to a place finds the same outfit there. */
-import { crown, extrasAt } from "./extras.js?v=35";
-import { hungUp } from "./figure.js?v=35";
+import { crown, extrasAt } from "./extras.js?v=36";
+import { hungUp } from "./figure.js?v=36";
 const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 
 /* ───────────── where things are: only numbers, so it can be tested without a page ───────────── */

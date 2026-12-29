@@ -1,20 +1,20 @@
-import { alikePrint, loadImage, loadLarge, cutout, measure, printOf, toBlob, readURL } from "./cut.js?v=35";
-import { blank, cleanBin, cleanIds, FACE, keeper, LARGE, lostPhotos, outfit, photosOf, sameOutfit, unsavedOf, withPiece } from "./data.js?v=35";
-import { merge, packBackup, readBackup } from "./backup.js?v=35";
-import { blankMore, DAYPIC, joinMore, moreKeeper, rulesOf, takeOut } from "./more.js?v=35";
-import { around, ideas, lookbook, pickOutfit, seeded } from "./pick.js?v=35";
-import { boost, eleven, ENOUGH, evidence, leans, learn, mean, sayings, sentence, usualOf } from "./taste.js?v=35";
-import { KINDS, describe, factsOf, groupOf, grown, looksOf, ownFirst, railOf, rails, rater, startVibes, wear } from "./style.js?v=35";
-import { DEMO, FIRST18, T0, B0 } from "./samples.js?v=35";
-import { cloth, draw, extent, room, tuck, hungUp } from "./figure.js?v=35";
-import { guessLine, lineOf, shapeFrom } from "./layer.js?v=35";
-import { SORTS, crown, extrasAt, layDown, placeOf, sameOn, sketched, swapped } from "./extras.js?v=35";
-import { makeRail } from "./rail.js?v=35";
-import { makeCord } from "./cord.js?v=35";
-import { ORDER, W, clash, cur, look, makeStage } from "./stage.js?v=35";
-import { LETTERS, WHICH, askPicture, askWords, laidPicture, rivals, sized } from "./share.js?v=35";
-import { begin, sheets } from "./sheet.js?v=35";
-import { addDays, colourName, counts, month, ymd } from "./yours.js?v=35";
+import { alikePrint, loadImage, loadLarge, cutout, measure, printOf, toBlob, readURL } from "./cut.js?v=36";
+import { blank, cleanBin, cleanIds, FACE, keeper, LARGE, lostPhotos, outfit, photosOf, sameOutfit, unsavedOf, withPiece } from "./data.js?v=36";
+import { merge, packBackup, readBackup } from "./backup.js?v=36";
+import { blankMore, DAYPIC, joinMore, moreKeeper, rulesOf, takeOut } from "./more.js?v=36";
+import { around, habitsOf, ideas, lookbook, pickOutfit, seeded } from "./pick.js?v=36";
+import { boost, eleven, ENOUGH, evidence, leans, learn, mean, sayings, sentence, usualOf } from "./taste.js?v=36";
+import { KINDS, describe, factsOf, groupOf, grown, looksOf, ownFirst, railOf, rails, rater, startVibes, wear } from "./style.js?v=36";
+import { DEMO, FIRST18, T0, B0 } from "./samples.js?v=36";
+import { cloth, draw, extent, room, tuck, hungUp } from "./figure.js?v=36";
+import { guessLine, lineOf, shapeFrom } from "./layer.js?v=36";
+import { SORTS, crown, extrasAt, layDown, placeOf, sameOn, sketched, swapped } from "./extras.js?v=36";
+import { makeRail } from "./rail.js?v=36";
+import { makeCord } from "./cord.js?v=36";
+import { ORDER, W, clash, cur, look, makeStage } from "./stage.js?v=36";
+import { LETTERS, WHICH, askPicture, askWords, laidPicture, rivals, sized } from "./share.js?v=36";
+import { begin, sheets } from "./sheet.js?v=36";
+import { addDays, COLOURS, colourName, counts, month, ymd } from "./yours.js?v=36";
 
 const DEMO_ID = new Set(DEMO.map(x => x.id)), SAMPLES = DEMO.filter(x => !x.retired);
 
@@ -172,7 +172,9 @@ function rated(v, P, sharp, plain) {
   return (list, ds) => { const s = share(list), all = know ? ds || looksOf(list, P) : ds, b = know && boost(know.leans, all.map(eleven), know.usual, power); return suit(list, all).map((c, i) => c * s[i] * (b ? b[i] : 1)); };
 }
 const wheelOf = k => ({ ids: W[k].items.map(x => x && x.id), cur: W[k].i, hold: W[k].hold });
-const closet = () => ({ top: wheelOf("top"), bot: wheelOf("bot"), ...(W.lay.items.length > 1 && { lay: { ...wheelOf("lay"), open: W.open, opens: W.lay.items.map(opens) } }), ...(W.sho.items.length && { sho: wheelOf("sho") }), log: S.log, today: ymd(new Date()), felt: M.felt, may: rules() });
+const closet = () => ({ top: wheelOf("top"), bot: wheelOf("bot"), ...(W.lay.items.length > 1 && { lay: { ...wheelOf("lay"), open: W.open, opens: W.lay.items.map(opens) } }), ...(W.sho.items.length && { sho: wheelOf("sho") }), log: S.log, today: ymd(new Date()), felt: M.felt, may: rules(), how: habitsOf(M.picks), tint: tint_() });
+/* What Rev said about colours, for one piece at a time. */
+const tint_ = () => { const { like, avoid } = M.you; return like.length || avoid.length ? id => { const x = BY.get(id), n = x && colourName(x.tone); return avoid.includes(n) ? -1 : like.includes(n) ? 1 : 0; } : undefined; };
 /* What Rev never wears together or does not want to be shown. What Rev locked or put on by hand is no reason for a no, and an extra that is on counts as part of the outfit. */
 const rules = () => { const on = ready_(E).map(x => x.id), may = rulesOf(M, [...ORDER.filter(k => W[k].hold && cur(k)).map(k => cur(k).id), ...on]); return on.length ? ids => may([...ids, ...on]) : may; };
 const recent = [];                                         // what the last spins showed, so they move on
@@ -450,7 +452,7 @@ $("oneX").onclick = closeOne; $("oneOn").onclick = () => { const x = BY.get(oneI
 $("oneEd").onclick = () => { const id = oneId; closeOne(); openEdit(id); }; $("oneRm").onclick = () => { const id = oneId; closeOne(); removePiece(id); };
 const many = (n, one, more) => n + " " + (n === 1 ? one : more || one + "s");
 function renderAll() {
-  words(); setText($("cStat"), many(everything().length, "piece")); if (!$("vCloset").hidden) { days(); tasteShow(); } if (!$("vIdeas").hidden) book(); if (!$("vYours").hidden) yours(); if (LK) lookShow();
+  words(); setText($("cStat"), many(everything().length, "piece")); if (!$("vCloset").hidden) { days(); tasteShow(); picksShow(); } if (!$("vIdeas").hidden) book(); if (!$("vYours").hidden) yours(); if (LK) lookShow();
 }
 
 /* ───────────── actions ───────────── */
@@ -509,7 +511,7 @@ sndShow();
 const VIEWS = { ideas: "vIdeas", closet: "vCloset", yours: "vYours" };
 function view(name) {
   document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === (name === "yours" ? "closet" : name))); const was = at_; for (const v in VIEWS) $(VIEWS[v]).hidden = v !== name; $("toast").classList.remove("on"); cover(); trail(name);
-  if (name === "ideas") { if (was !== name) { I.edit = false; I.run = Math.floor(Math.random() * 2 ** 31); $("vIdeas").scrollTop = 0; } book(); } if (name === "closet") { days(); tasteShow(); } if (name === "yours") { if (was !== name) { const d = new Date(); Y.at = [d.getFullYear(), d.getMonth() + 1]; $("vYours").scrollTop = 0; } yours(); }
+  if (name === "ideas") { if (was !== name) { I.edit = false; I.run = Math.floor(Math.random() * 2 ** 31); $("vIdeas").scrollTop = 0; } book(); } if (name === "closet") { days(); tasteShow(); picksShow(); } if (name === "yours") { if (was !== name) { const d = new Date(); Y.at = [d.getFullYear(), d.getMonth() + 1]; $("vYours").scrollTop = 0; } yours(); }
 }
 /* What lies behind an open screen or window cannot be pressed or reached with the keyboard. */
 const onOutfit = () => Object.values(VIEWS).every(id => $(id).hidden), boxed = () => Object.keys(BOXES).some(id => !$(id).hidden);
@@ -579,6 +581,20 @@ function tasteShow() {
 }
 $("learn").onclick = () => edit(() => { M.taste.on = !M.taste.on; });
 $("startOver").onclick = () => { let from, pins; edit(() => { from = M.taste.from; pins = M.pins; M.taste.from = ymd(new Date()); M.pins = {}; }); toast("Almira forgot what it learned", "Undo", () => edit(() => { M.taste.from = from; M.pins = pins; })); };
+
+/* How Almira picks: how soon an outfit may come back, how much each Shuffle changes, and colours. A colour is liked, to be avoided, or neither. tinting: which of the two is being chosen. */
+let tinting = null;
+function picksShow() {
+  const { rest, less, vary } = M.picks, near = [0, 3, 7, 14].reduce((a, b) => Math.abs(b - rest) < Math.abs(a - rest) ? b : a); for (const [n, v] of [["pkR", near], ["pkV", vary]]) for (const i of document.querySelectorAll("#picks input[name=" + n + "]")) i.checked = +i.value === v; $("pkL").setAttribute("aria-checked", less);
+  for (const [k, id] of [["like", "pkY"], ["avoid", "pkN"]]) {
+    const on = M.you[k], row = $(id), open = tinting === k, box_ = row.querySelector(".chips"), b = row.querySelector("button"); setText(row.querySelector("p"), on.length ? up_(listed(on)) : "None chosen"); setText(b, open ? "Done" : "Choose"); b.setAttribute("aria-expanded", open); box_.hidden = !open; if (!open) { box_.textContent = ""; continue; }
+    if (!box_.children.length) for (const c of COLOURS) { const l = el("label"), i = el("input"), t = el("span", null, up_(c)), dot = el("i"); i.type = "checkbox"; i.value = c; dot.style.background = SWATCH[c]; t.prepend(dot); i.onchange = () => edit(() => { const other = k === "like" ? "avoid" : "like"; M.you[k] = COLOURS.filter(x => x === c ? i.checked : M.you[k].includes(x)); if (i.checked) M.you[other] = M.you[other].filter(x => x !== c); }); l.append(i, t); box_.append(l); }
+    for (const i of box_.querySelectorAll("input")) i.checked = on.includes(i.value);
+  }
+}
+const up_ = t => t[0].toUpperCase() + t.slice(1), SWATCH = { black: "#1b1a1c", white: "#f7f6f2", grey: "#8b8b8a", navy: "#232c49", blue: "#4a78b8", green: "#4a6b45", brown: "#6e4b33", beige: "#d8c6a6", red: "#ab2430", pink: "#e3a3b1", purple: "#6a4a80", yellow: "#e0b53a", orange: "#d9762f" };
+$("picks").addEventListener("change", e => { const n = e.target.name, v = +e.target.value; if (n === "pkR") edit(() => { M.picks.rest = v; }); else if (n === "pkV") edit(() => { M.picks.vary = v; }); }); $("picks").addEventListener("submit", e => e.preventDefault());
+$("pkL").onclick = () => edit(() => { M.picks.less = !M.picks.less; }); for (const [k, id] of [["like", "pkY"], ["avoid", "pkN"]]) $(id).querySelector("button").onclick = () => { tinting = tinting === k ? null : k; picksShow(); };
 
 /* The last seven days. There once something was worn, or there are clothes to wear. */
 function days() {
@@ -988,7 +1004,7 @@ function think() { const pieces = hung(), rate = rated(vibeNow(), pieces, true);
 /* After anything changes: what is on hangs in front. When the occasion or a lock changed, the others change with it. */
 function alternatives() {
   if (!dressed()) { RING.at.clear(); rail.paint(); return; }
-  const now = here(), key = JSON.stringify([ORDER.map(k => [W[k].items.map(x => x && x.id), W[k].hold && W[k].i]), leaning(), M.never, M.out, E.some(id => Object.keys(M.never).some(k => k.includes(id))) && E, N.own ? RING.v : RING.v = vibeNow() && vibeNow().id]);
+  const now = here(), key = JSON.stringify([ORDER.map(k => [W[k].items.map(x => x && x.id), W[k].hold && W[k].i]), leaning(), M.picks, M.you.like, M.you.avoid, M.never, M.out, E.some(id => Object.keys(M.never).some(k => k.includes(id))) && E, N.own ? RING.v : RING.v = vibeNow() && vibeNow().id]);
   if (key !== RING.key) { RING.key = key; RING.at.clear(); RING.pool = []; rail.forget(); } RING.at.set(RING.on, now); if (RING.at.size > 90) for (const j of RING.at.keys()) if (Math.abs(j - RING.on) > 40) RING.at.delete(j);
   rail.paint(); rail.warm(RING.on - 3); others(); store_();
 }
@@ -1106,7 +1122,7 @@ doorW(); rebuild(); openToday(); renderAll(); size(); document.body.classList.re
 new ResizeObserver(size).observe($("stage"));
 cabinet.classList.add("soon"); const firstOnes = wanted(ORDER.map(cur).map(look)); urgent--; firstOnes.then(() => { began = true; st.paint(); cabinet.classList.remove("soon"); setTimeout(tune, 500); if (intro && cabinet.classList.contains("shut") && !handled) entry = setTimeout(() => openDoors(true), 320); return later([...BY.values()].filter(x => x.src && !x.retired)); }).then(() => { if (!st.busy()) st.paint(); });
 if (fromAddress() === "outfit") trail("outfit"); else goTo(fromAddress());      // an address that no longer leads anywhere goes away
-let shape0 = ""; new ResizeObserver(() => { const now = [innerWidth, innerHeight].join(); size(); if (now !== shape0) { shape0 = now; words(); if (!$("vCloset").hidden) { days(); tasteShow(); } if (!$("vIdeas").hidden) book(); if (!$("vYours").hidden) yours(); } }).observe($("app"));
+let shape0 = ""; new ResizeObserver(() => { const now = [innerWidth, innerHeight].join(); size(); if (now !== shape0) { shape0 = now; words(); if (!$("vCloset").hidden) { days(); tasteShow(); picksShow(); } if (!$("vIdeas").hidden) book(); if (!$("vYours").hidden) yours(); } }).observe($("app"));
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
 setInterval(newDay, 60000); addEventListener("pageshow", newDay); document.addEventListener("visibilitychange", () => { if (!document.hidden) newDay(); });
 loadOwn().then(more => { if (more) { rebuild(); if (!handled) { openToday(); renderAll(); } } storeNote(); ready = true; remember(); moveSketch(); });

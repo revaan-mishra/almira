@@ -1,7 +1,7 @@
 // Run from the repo folder with: node --test
 import test from "node:test";
 import assert from "node:assert/strict";
-import { around, ideas, lookbook, pickOutfit, seeded } from "../pick.js";
+import { around, habitsOf, ideas, lookbook, pickOutfit, seeded } from "../pick.js";
 import { blankMore, rulesOf } from "../more.js";
 
 const wheel = (ids, cur = 0, hold = false) => ({ ids, cur, hold });
@@ -33,7 +33,7 @@ test("a closet of one top and one bottom has nowhere to turn", () => {
 /* ── repeats are allowed, but less likely ── */
 /* Held on t0 with two bottoms to land on, so b1's share compares its pair directly with a pair never worn (b2). */
 const odds = log => { const s = share(tally({ top: wheel(T3, 0, true), bot: wheel(B3), log }), 1, 1); return s / (1 - s); };
-const near = (got, want) => assert.ok(Math.abs(got - want) < .02, got + " should be about " + want);
+const near = (got, want, by = .02) => assert.ok(Math.abs(got - want) < by, got + " should be about " + want);
 /* The same wears on both bottoms, so only the pair's own date differs. */
 const wornOn = day => ({ [day]: ["t0", "b1"], "2026-12-01": ["t2", "b2"] });
 
@@ -124,4 +124,32 @@ test("an outfit that was not quite right comes up half as often, until it was go
 });
 test("ideas know it too", () => {
   const c = { top: wheel(["t0"]), bot: wheel(["b0", "b1"]), log: { "2026-12-10": ["t0", "b0"] }, today: TODAY }; let n = [0, 0]; for (let i = 0; i < 3000; i++) [undefined, { "2026-12-10": -1 }].forEach((felt, j) => { n[j] += lookbook({ ...c, felt, raters: [FLAT[0]], rnd: seeded(i) })[0].b === 0; }); near(n[0] / 3000, .5); near(n[1] / 3000, 1 / 3);
+});
+
+/* ── how Almira picks ── */
+const PICKS = { rest: 7, less: false, vary: 1 }, USED = { "2026-12-10": ["t0", "b1"], "2026-12-12": ["t1", "b2"], "2026-12-20": ["t0", "b2"], "2026-12-21": ["t0", "b1"] };
+test("settings nobody touched pick exactly as without them", () => {
+  assert.deepEqual(habitsOf(PICKS), { rest: 7, least: .5, again: .1 }); const run = how => { const rnd = seeded(9), recent = [], out = []; let cur = [0, 0]; for (let i = 0; i < 200; i++) { const r = pickOutfit({ top: wheel(T3, cur[0]), bot: wheel(B3, cur[1]), log: USED, today: TODAY, recent, how, rnd }); cur = [r.top ?? cur[0], r.bot ?? cur[1]]; out.push(cur.join()); recent.unshift([T3[cur[0]], B3[cur[1]]]); recent.length = Math.min(6, recent.length); } return out; }; assert.deepEqual(run(habitsOf(PICKS)), run(undefined));
+  const c = { top: wheel(T3), bot: wheel(B3), log: USED, today: TODAY, raters: Array(5).fill(FLAT[0]) }; assert.deepEqual(lookbook({ ...c, how: habitsOf(PICKS), rnd: seeded(3) }), lookbook({ ...c, rnd: seeded(3) }));
+});
+test("the same outfit may come back at once, after three days, a week or two weeks", () => {
+  const at = (ago, rest) => { const day = new Date(Date.parse(TODAY) - ago * 864e5).toISOString().slice(0, 10), s = share(tally({ top: wheel(T3, 2, true), bot: wheel(B3, 0), log: { [day]: ["t2", "b1"], "2026-10-01": ["t0", "b2"] }, how: { ...habitsOf({ ...PICKS, rest }), least: 1 } }), 1, 1); return s / (1 - s); };
+  near(at(1, 0), 1); near(at(1, 3), .2); near(at(2, 3), .6); near(at(3, 3), 1); near(at(3, 7), .2 + .8 * 2 / 6); near(at(7, 7), 1); near(at(7, 14), .2 + .8 * 6 / 13); near(at(14, 14), 1); near(at(0, 14), .2);
+});
+test("what is worn less comes up more when Rev wants that", () => {
+  const log = Object.fromEntries(Array.from({ length: 12 }, (_, i) => ["2026-12-" + String(i + 1).padStart(2, "0"), ["t1", "b" + i % 3]])), odds = less => { const s = share(tally({ top: wheel(T3), bot: wheel(B3), log, how: { ...habitsOf({ ...PICKS, less }), rest: 0 } }), 0, 1); return s / (1 - s); }; near(odds(false), .5); near(odds(true), .25);
+});
+test("a run of Shuffles repeats a piece more when calm and less with lots of variety", () => {
+  const ids = Array.from({ length: 8 }, (_, i) => "t" + i), same = vary => { const rnd = seeded(4), recent = []; let cur = 0, n = 0; for (let i = 0; i < 2000; i++) { cur = pickOutfit({ top: wheel(ids, cur), bot: wheel(["b0"]), today: TODAY, recent, how: habitsOf({ ...PICKS, vary }), rnd }).top; if (recent.slice(0, 3).some(r => r.includes(ids[cur]))) n++; recent.unshift([ids[cur]]); recent.length = Math.min(6, recent.length); } return n; }; const [calm, usual, lots] = [0, 1, 2].map(same); assert.ok(calm > usual * 1.15 && usual > lots * 1.1, [calm, usual, lots].join());
+});
+test("nothing is ever impossible, whatever the settings", () => {          /* the least likely outfit stands first in the list, so chance 0 lands on it, unless it cannot come up at all */
+  for (const rest of [0, 3, 7, 14]) for (const less of [false, true]) for (const vary of [0, 1, 2]) { const c = { top: wheel(T3), bot: wheel(B3), log: { "2026-12-21": ["t1", "b1"] }, today: TODAY, recent: [["t1", "b1"]], how: habitsOf({ rest, less, vary }), tint: id => id === "t1" ? -1 : 0 }; assert.deepEqual(pickOutfit({ ...c, rnd: () => 0 }), { top: 1, bot: 1 }); const seen = tally(c); assert.ok(["1,2", "2,1", "2,2"].every(k => seen[k] > 0), JSON.stringify(seen)); }
+});
+test("a colour to avoid leaves an outfit .3 of its chance, a liked one gives it half as much again", () => {
+  const at = tint => { const s = share(tally({ top: wheel(T3), bot: wheel(B3), tint }), 0, 1); return s / (1 - s); }; near(at(() => 0), 1); near(at(id => id === "t1" ? -1 : 0), .3); near(at(id => id === "t1" ? 1 : 0), 1.5); near(at(id => id === "t1" || id === "b1" ? -1 : 0), 2 * .3 / 1.3, .03);
+  let n = 0; for (let i = 0; i < 3000; i++) n += lookbook({ top: wheel(["t0"]), bot: wheel(["b0", "b1"]), today: TODAY, tint: id => id === "b0" ? -1 : 0, raters: [FLAT[0]], rnd: seeded(i) })[0].b === 0; near(n / 3000, .3 / 1.3, .03);
+});
+test("a locked piece wins over a colour to avoid, and does not change what goes with it", () => {
+  const tint = id => id === "t0" || id === "b1" ? -1 : 0, seen = tally({ top: wheel(T3, 0, true), bot: wheel(B3), tint }); assert.ok(Object.keys(seen).every(k => k.startsWith("null"))); const s = share(seen, 1, 1); near(s / (1 - s), .3);
+  const w = around({ k: "top", i: 0, top: wheel(["t0", "t1"]), bot: wheel(B3), today: TODAY, raters: [FLAT[0]], tint: id => id === "t0" ? -1 : 0, rnd: seeded(1) }); assert.equal(w[0].t, 0);
 });
