@@ -3,7 +3,7 @@
   <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset=".github/readme/hero-phone-still.webp">
   <source media="(max-width: 600px)" srcset=".github/readme/hero-phone.svg">
   <source media="(prefers-reduced-motion: reduce)" srcset=".github/readme/hero-still.webp">
-  <img src=".github/readme/hero.svg" width="100%" alt="Almira. The letter i is an outfit of real clothes. It spins into the next one: Everyday, Work, Date night, Weekend, Formal, Party.">
+  <img src=".github/readme/hero.svg" width="100%" alt="Almira. The letter i is an outfit of real clothes on a brass rail. The rail moves on to the next one: Everyday, Work, Date night, Weekend, Formal, Party.">
 </picture>
 </a>
 
@@ -19,7 +19,7 @@ It's free, open source and runs in your browser, with no account and nothing to 
 
 <picture>
   <source media="(max-width: 600px)" srcset=".github/readme/vibes-phone.webp">
-  <img src=".github/readme/vibes.webp" width="100%" alt="Eight outfits from one closet, each with what it is for or how it looks: Everyday, Work, Weekend, Date night, Party, Formal, Streetwear and All black.">
+  <img src=".github/readme/vibes.webp" width="100%" alt="Eight outfits from one closet on brass rails, each with what it is for or how it looks: Everyday, Work, Weekend, Date night, Party, Formal, Streetwear and All black.">
 </picture>
 
 Choose an occasion: everyday, work, weekend, date night, party or formal. Or choose a style: streetwear, minimal, classic, sporty, all black or bold. **Ideas** shows an outfit for each one side by side. Rename them, remove them, or turn an outfit you love into an occasion of its own.
@@ -28,7 +28,7 @@ Choose an occasion: everyday, work, weekend, date night, party or formal. Or cho
 
 <picture>
   <source media="(max-width: 600px)" srcset=".github/readme/keep-phone.webp">
-  <img src=".github/readme/keep.webp" width="100%" alt="A red striped polo, then the same polo in different outfits.">
+  <img src=".github/readme/keep.webp" width="100%" alt="A red striped polo with a lock, then the same polo in different outfits.">
 </picture>
 
 Already know what you want to wear? Press **Lock** on it, and Almira builds the rest around it. Went past something good? **Undo** brings it back.
@@ -50,16 +50,22 @@ You add one photo of a jacket, zipped up and laid flat. Almira opens it for you 
 
 <picture>
   <source media="(max-width: 600px)" srcset=".github/readme/app-phone.webp">
-  <img src=".github/readme/app.webp" width="100%" alt="The Today screen: one large outfit, its pieces beside it, each with a Lock, and a yellow button for the next outfit.">
+  <img src=".github/readme/app.webp" width="100%" alt="The Today screen: an outfit on a round brass rail in a wardrobe, the next ones hanging to its left and right, its pieces with a lock each, and a burgundy Shuffle button.">
 </picture>
 
 Shuffle when you want ideas, or change any piece by hand. **Extras** adds your own hat, belt, bag or watch. **Save** keeps an outfit for later. **Wear it today** remembers what you wore, and later outfits lean towards clothes you haven't worn in a while.
 
-**Closet** hangs everything on its own rail: jackets, sweaters, shirts, jeans, shoes. Press a piece to see how often you've worn it and what with.
+**Closet** hangs everything on its own rail: jackets, sweaters, shirts, dresses, jeans, shoes. Press a piece to see how often you've worn it and what with. **Your clothes** shows the month: what you wore, what you planned, and what has been waiting.
+
+## Ask, and it answers
+
+**Ask** says what works in the outfit you have on, and suggests one change from your own clothes. Try it, ask for another, or undo it.
+
+Almira also learns from what you wear and save, and leans that way a little. **Closet** says what it has learned. Tell it when it's wrong, or switch it off.
 
 ## Hang your own clothes
 
-Lay a piece flat, take a photo and add it. Almira cuts out the background, reads the colour and hangs it with the rest.
+Lay a piece flat, take a photo and add it. Almira cuts out the background, reads the colour and hangs it with the rest. Dresses, jumpsuits and suits have a place too.
 
 Add Almira to your Home Screen and it opens like any other app, even without a connection. A Home Screen app can have its own separate closet, so bring your clothes across with a backup.
 

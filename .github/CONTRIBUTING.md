@@ -23,25 +23,25 @@ There is nothing to install. Fork the repo, then run this in its folder:
 python3 -m http.server 8123 --bind 127.0.0.1
 ```
 
-Open http://127.0.0.1:8123 and spin. The [README](https://github.com/revaan-mishra/almira/blob/main/README.md) shows which file does what, under **Find your way around the code**.
+Open http://127.0.0.1:8123 and press Shuffle. The [README](https://github.com/revaan-mishra/almira/blob/main/README.md) shows which file does what, under **Find your way around the code**.
 
 Planning something big? Open an idea first, so you don't sew a whole coat nobody ordered.
 
 ## What makes it Almira
 
-**The clothes are the loudest thing on screen.** Everything around them is concrete and graphite.
+**The clothes are the loudest thing on screen.** Everything around them is paper, wood and brass, and nothing hangs behind the outfit in front.
 
-**Yellow means Spin.** Nothing else gets it, apart from one tiny marker in the 3D view.
+**Burgundy is for the one thing to press, and for what you chose.** Shuffle has it, and so does a lock that is on. Keep it rare.
 
 **One job per screen.** If a screen needs explaining, it's carrying too much.
 
-**Plain words, one typeface.** Sentence case, Mona Sans, and names people would say out loud.
+**Plain words.** Sentence case, and names people would say out loud. Headings in Baskerville, the rest in Mona Sans.
 
 **It stays in your browser.** No accounts, no uploads, no trackers, no requests to anywhere else.
 
 **Plain HTML, CSS and JavaScript.** No packages and no build step.
 
-A few things were left out on purpose: marking clothes for the wash, explaining each spin, learning your taste from your log, and advice about your closet.
+A few things were left out on purpose: the weather, marking clothes for the wash, and clothes that are drawn or generated. Only photos of real clothes hang in here.
 
 ## Before you send it
 

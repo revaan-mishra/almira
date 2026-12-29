@@ -14,6 +14,6 @@
 - [ ] I tried it in a browser, wide and phone-sized
 - [ ] Clothes and logs that were already saved still open
 - [ ] Nothing is sent or loaded from anywhere else
-- [ ] Yellow is still only for Spin
+- [ ] Burgundy is still kept for the main button and for what someone chose
 - [ ] If I changed an app file, every `?v=` number went up together
 - [ ] If I added a photo, its licence allows it and its source is in the README
