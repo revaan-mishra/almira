@@ -182,7 +182,7 @@ test("a piece is lost when its own photo is gone, not when only the front view i
   assert.deepEqual(lostPhotos(own, has), ["u-cccc"]); assert.deepEqual(lostPhotos([], has), []); assert.equal(LARGE, "~o");
 });
 test("the list of removed pieces is read with its times, and in the form it had before", () => {
-  assert.deepEqual(cleanBin('[["u-aaaa",5000],["u-bbbb",9000]]'), [["u-aaaa", 5000], ["u-bbbb", 9000]]); assert.deepEqual(cleanBin('["u-aaaa"]'), [["u-aaaa", 0]]);
+  assert.deepEqual(cleanBin('[["u-aaaa",5000],["u-bbbb",9000]]'), [["u-aaaa", 5000], ["u-bbbb", 9000]]); assert.deepEqual(cleanBin('["u-aaaa"]'), [["u-aaaa", 0]]); assert.deepEqual(cleanBin('[["2026-12-22~d",7000],["2026-12-22",1],["u-aaaa~d",1],["tomorrow~d",1]]'), [["2026-12-22~d", 7000]], "the photo of a day waits for Undo too");
   for (const t of ["", null, "{", "7", '[7,[],["u-aaaa","x"]]']) assert.deepEqual(cleanBin(t).filter(([, at]) => at), []);
 });
 test("a piece counts as saved once it was in a backup, and one without a photo cannot be", () => {
