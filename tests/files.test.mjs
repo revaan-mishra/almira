@@ -18,6 +18,20 @@ test("the icons, the link picture and the home screen file are there", () => {
   assert.equal(new Set(["index.html", "404.html"].map(f => read(f).match(/theme-color" content="([^"]+)/)[1]).concat(man.theme_color)).size, 1);
 });
 test("every sample has its photo", () => { for (const x of DEMO) { assert.ok(existsSync(new URL(x.src, root)), x.src); if (x.front) assert.ok(existsSync(new URL(x.front.src, root)), x.front.src); } });
+test("the page can only reach itself", () => {
+  const [, rule] = read("index.html").match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/) || []; assert.equal(rule, "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'");
+  assert.ok(read("index.html").indexOf("Content-Security-Policy") < read("index.html").indexOf("<link "), "the rule comes before anything is loaded");
+});
+test("nothing is left of the 3D view or the weather", () => { assert.ok(!existsSync(new URL("fit.js", root))); for (const f of [...files, "README.md"]) assert.doesNotMatch(read(f), /fit\.js|id="fit"|fitMod|#fit\b|#d3\b|"d3"|#sky|open-meteo|in 3D\b|3D view|id="mom"|moment\(|__rail/i, f); });
+test("nothing works before it is ready, so nothing shows before it works", () => {
+  const html = read("index.html"), app = read("app.js"), start = app.indexOf('document.body.classList.remove("boot")');
+  assert.match(html, /<body class="boot">/); assert.match(html, /\.boot :is\(header,main\)>\*\{visibility:hidden\}/); assert.match(html, /<noscript><style>\.boot::after\{content:none\}<\/style>/);
+  assert.ok(start > app.indexOf("rebuild(); openToday();"), "the controls come once the outfit is laid out");
+});
+test("no style is left for something that is not on the page", () => {
+  const html = read("index.html"), css = html.slice(html.indexOf("<style>"), html.indexOf("</head>")).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\{[^{}]*\}/g, "{}"), app = read("app.js"), gone = new Set();
+  for (const [, id] of css.matchAll(/#([a-zA-Z][\w-]*)/g)) if (!html.includes('id="' + id + '"') && !app.includes('id = "' + id + '"')) gone.add(id); assert.deepEqual([...gone], []);
+});
 test("the page has everything the app asks for", () => { const html = read("index.html"), app = read("app.js"); for (const [, id] of app.matchAll(/\$\("(\w+)"\)/g)) assert.ok(id === "grid" || html.includes('id="' + id + '"'), id); });
 test("whatever a file uses from another one, it loads", () => {
   const code = Object.fromEntries(files.filter(f => f.endsWith(".js")).map(f => [f, read(f).replace(/\/\*[\s\S]*?\*\/|\/\/ .*$/gm, "")])), out = new Set();

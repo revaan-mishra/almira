@@ -9,11 +9,11 @@
 
 # Can't decide what to wear?
 
-Almira makes outfits from the clothes you already own. Say what it's for and press Spin. It puts together a top, a bottom and shoes, and adds a layer when the outfit wants one.
+Almira makes outfits from the clothes you already own. Say what it's for and press Shuffle. It puts together a top, a bottom and shoes, and adds a layer when the outfit wants one.
 
 **[Open Almira](https://revaan-mishra.github.io/almira/)**
 
-It's free, open source and runs in your browser, with no account and nothing to install. Sample clothes are already hanging in it, so you can spin straight away.
+It's free, open source and runs in your browser, with no account and nothing to install. Sample clothes are already hanging in it, so you can start straight away.
 
 ## Dressed for where you're going
 
@@ -22,18 +22,18 @@ It's free, open source and runs in your browser, with no account and nothing to 
   <img src=".github/readme/vibes.webp" width="100%" alt="Eight outfits from one closet, each with what it is for or how it looks: Everyday, Work, Weekend, Date night, Party, Formal, Streetwear and All black.">
 </picture>
 
-Choose an occasion: everyday, work, weekend, date night, party or formal. Or choose a style: streetwear, minimal, classic, sporty, all black or bold. Say if the day is warm or cold, and the layers follow. **Ideas** shows an outfit for each one side by side. Rename them, remove them, or turn an outfit you love into an occasion of its own.
+Choose an occasion: everyday, work, weekend, date night, party or formal. Or choose a style: streetwear, minimal, classic, sporty, all black or bold. **Ideas** shows an outfit for each one side by side. Rename them, remove them, or turn an outfit you love into an occasion of its own.
 
-## Lock one piece, spin the rest
+## Lock one piece, shuffle the rest
 
 <picture>
   <source media="(max-width: 600px)" srcset=".github/readme/keep-phone.webp">
   <img src=".github/readme/keep.webp" width="100%" alt="A red striped polo, then the same polo in different outfits.">
 </picture>
 
-Already know what you want to wear? Press **Lock** on it, and Almira builds the rest around it. Spun past something good? **Undo** brings it back.
+Already know what you want to wear? Press **Lock** on it, and Almira builds the rest around it. Went past something good? **Undo** brings it back.
 
-On a phone, drag any piece sideways to change just that one.
+Everything hangs on a round rail. Swipe it for the next outfit, or pull the cord for a surprise. To change just one piece, drag that piece sideways.
 
 ## Wear it open or closed
 
@@ -46,25 +46,14 @@ On a phone, drag any piece sideways to change just that one.
 
 You add one photo of a jacket, zipped up and laid flat. Almira opens it for you and shows what you're wearing underneath.
 
-## Turn it around
-
-<picture>
-  <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset=".github/readme/turn-phone-still.webp">
-  <source media="(max-width: 600px)" srcset=".github/readme/turn-phone.webp">
-  <source media="(prefers-reduced-motion: reduce)" srcset=".github/readme/turn-still.webp">
-  <img src=".github/readme/turn.webp" width="100%" alt="The same outfit in 3D, turning from side to side on a round stand.">
-</picture>
-
-See any outfit in 3D, made from the same flat photos. In the app, you turn it by dragging.
-
 ## One outfit at a time
 
 <picture>
   <source media="(max-width: 600px)" srcset=".github/readme/app-phone.webp">
-  <img src=".github/readme/app.webp" width="100%" alt="The Today screen: one large outfit, its pieces beside it, each with a Lock, and a yellow Spin button.">
+  <img src=".github/readme/app.webp" width="100%" alt="The Today screen: one large outfit, its pieces beside it, each with a Lock, and a yellow button for the next outfit.">
 </picture>
 
-Spin when you want ideas, or change any piece by hand. **Save** keeps an outfit for later. **Wear it today** remembers what you wore, and later spins lean towards clothes you haven't worn in a while.
+Shuffle when you want ideas, or change any piece by hand. **Extras** adds your own hat, belt, bag or watch. **Save** keeps an outfit for later. **Wear it today** remembers what you wore, and later outfits lean towards clothes you haven't worn in a while.
 
 **Closet** hangs everything on its own rail: jackets, sweaters, shirts, jeans, shoes. Press a piece to see how often you've worn it and what with.
 
@@ -112,14 +101,16 @@ The file is not locked: anyone who has it can see your photos and log.
 - `index.html`: layout and styles
 - `app.js`: the screens, closet and log
 - `stage.js`: what is on now, and how it moves
+- `rail.js`: the round rail and the outfits on it
+- `cord.js`: the cord you pull for a new outfit
+- `extras.js`: hats, belts, bags and what else finishes an outfit
 - `drag.js`: clothes that follow your finger
 - `figure.js`: drawing one outfit
 - `layer.js`: how a layer opens and closes over a top, worked out from one photo
 - `style.js`: kinds of clothes, and the occasions and styles
-- `pick.js`: which outfit a spin lands on
+- `pick.js`: which outfit comes next
 - `data.js`: checking and saving data, and backups
 - `cut.js`: background removal
-- `fit.js`: 3D view
 - `samples.js`: the sample clothes
 - `share.js`: the pictures you send to a friend
 - `sheet.js`: windows, which on a phone can be pulled down to close

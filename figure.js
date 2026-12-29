@@ -91,13 +91,6 @@ export function draw(g, { top, bot, lay, sho }, imgs, { x, y, U, open = 0, lays 
   g.restore();
 }
 
-/* For the 3D view, the same outfit in parts. front: the layer's front sheet, open or closed, with the neck cut away. inner: what shows of the top, in the layer's own frame but starting `above` higher, for a hood, and kept a little inside the layer's outline so it never peeks out at the side. */
-export function parts({ top, lay, open }, imgs, W = 640) {
-  const H = hang(top, lay, open ? 1 : 0), P = pixels(lay, imgs[lay.id], W), k = W / H.w, rows = edges(lay, W, P.h, open ? 1 : 0), path = opening(rows, P.h, P.h), sheet = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
-  fronts(P.src, P.out.data, W, P.h, rows); const front = sheet(W, P.h), f = front.getContext("2d"); f.putImageData(P.out, 0, 0); f.globalCompositeOperation = "destination-out"; f.clip(path); f.fillRect(0, 0, W, H.back * k);
-  const above = Math.max(0, H.y - H.ty) + .02, up = Math.round(above * k), inner = sheet(W, P.h + up), g = inner.getContext("2d"), in_ = W * .03; g.drawImage(P.c, 0, up); g.globalCompositeOperation = "destination-in"; for (const [dx, dy] of [[in_, 0], [-in_, 0], [0, in_], [0, -in_]]) g.drawImage(P.c, dx, up + dy); g.globalCompositeOperation = "source-over"; if (H.hood) { g.beginPath(); hoodOf(g, imgs[top.id], (H.tx - H.x) * k, up + (H.ty - H.y) * k, H.tw * k, H.th * k, up + Math.round((H.back + .08) * k)); g.fill(); } else { const l = lay.neck.l[0][0] / 100 * W, r = lay.neck.r[0][0] / 100 * W, in2 = (r - l) * .12; g.fillRect(l + in2, 0, r - l - 2 * in2, up); } g.globalCompositeOperation = "source-in"; g.drawImage(imgs[top.id], (H.tx - H.x) * k, up + (H.ty - H.y) * k, H.tw * k, H.th * k);
-  return { H, front, inner, above: up / k };
-}
 export const SIZE = { TOPW, BOTW, reach };
 
 /* ── an outfit hanging in a wardrobe ──
