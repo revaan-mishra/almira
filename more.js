@@ -1,7 +1,7 @@
 /* Everything Almira keeps that came after the first two names in data.js: extras and one-pieces, details, what Rev never wears together, plans, and what was learned.
    It lives under a name of its own, so an older copy of the app, still open somewhere, saves around it without losing any of it. */
-import { cleanIds, cleanOwn, ISO, num, outfit, sameOutfit, str } from "./data.js?v=36";
-import { TRAITS } from "./style.js?v=36";
+import { cleanIds, cleanOwn, ISO, num, outfit, sameOutfit, str } from "./data.js?v=37";
+import { TRAITS } from "./style.js?v=37";
 /* items: extras (k: "ext") and one-pieces (k: "one"), in the form of own; what kind they are is with all other details, in facts.
    Lists by name, all { key: value }. with: a day, or an outfit as text -> ids of the extras. info: id -> { brand, price, got, note, fav }. away, out: id -> true, for put away and never suggested.
    never, suits: "a|b" -> true, two pieces never together or always together. felt: day -> 1 or -1. plan: day -> outfit. shots: day -> { w, h }, the size of a photo of that day.
@@ -65,9 +65,10 @@ export function takeOut(M, id) {
   return () => { for (const [n, k, v] of gone) M[n][k] = v; };
 }
 
-/* What Rev never wears together, and what is not to be suggested or is put away, as one question: may these pieces be suggested as an outfit?
-   by: the pieces Rev put on or locked by hand. They are never the reason for a no by themselves. */
-export function rulesOf(M, by = []) {
-  const mine = new Set(by), no = new Set([...Object.keys(M.out), ...Object.keys(M.away)].filter(id => !mine.has(id))), apart = new Map(); for (const k of Object.keys(M.never)) { const [a, b] = k.split("|"); if (mine.has(a) && mine.has(b)) continue; for (const [x, y] of [[a, b], [b, a]]) apart.set(x, [...(apart.get(x) || []), y]); }
-  if (!no.size && !apart.size) return () => true; return ids => { for (const id of ids) { if (no.has(id)) return false; const l = apart.get(id); if (l) for (const x of l) if (ids.includes(x)) return false; } return true; };
+/* What Rev never wears together, what always goes together, and what is not to be suggested or is put away, as one question: may these pieces be suggested as an outfit? part: they are only some of its pieces, so the other half of a suit may still come.
+   by: the pieces Rev put on or locked by hand. They are never the reason for a no by themselves. A suit whose other half cannot come at all is no suit for now. strict: a suit stays together even around those. */
+export function rulesOf(M, by = [], strict = false) {
+  const mine = new Set(by), no = new Set([...Object.keys(M.out), ...Object.keys(M.away)].filter(id => !mine.has(id))), apart = new Map(), half = new Map(), both = (map, k) => { const [a, b] = k.split("|"); for (const [x, y] of [[a, b], [b, a]]) map.set(x, [...(map.get(x) || []), y]); };
+  for (const k of Object.keys(M.never)) if (!k.split("|").every(x => mine.has(x))) both(apart, k); for (const k of Object.keys(M.suits)) if (!M.never[k] && !k.split("|").some(x => no.has(x))) both(half, k);
+  if (!no.size && !apart.size && !half.size) return () => true; return (ids, part) => { for (const id of ids) { if (no.has(id)) return false; const l = apart.get(id); if (l) for (const x of l) if (ids.includes(x)) return false; const h = !part && (strict || !mine.has(id)) && half.get(id); if (h && !h.some(x => ids.includes(x))) return false; } return true; };
 }

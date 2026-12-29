@@ -1,11 +1,11 @@
 /* Pictures of an outfit to send to someone. Everything is drawn here in the browser; nothing leaves the device until a person sends it.
    askPicture: the outfit without one piece, and two or three it could take, lettered so a friend can answer with a letter.
    laidPicture: every piece whole, at its true size next to the others. */
-import { draw } from "./figure.js?v=36";
-import { extrasAt, fitted, layDown } from "./extras.js?v=36";
+import { broad, draw, isOne } from "./figure.js?v=37";
+import { extrasAt, fitted, layDown } from "./extras.js?v=37";
 
 const PAPER = "#f8f5f0", INK = "#28201e", GREY = "#665b55", W = 1080, H = 1350, EDGE = 48;
-export const LETTERS = ["A", "B", "C"], WHICH = { lay: "Which layer?", top: "Which top?", bot: "Which bottoms?", sho: "Which shoes?" };
+export const LETTERS = ["A", "B", "C"], WHICH = { lay: "Which layer?", top: "Which top?", bot: "Which bottoms?", one: "Which one?", sho: "Which shoes?" };
 
 /* The same treatment the page gives its photos (--photo in index.html), done by hand because Safari cannot do it on a canvas. d: red, green, blue, alpha, over and over. */
 export function toned(d) {
@@ -14,7 +14,7 @@ export function toned(d) {
   return d;
 }
 /* What goes with the picture. Some apps drop the words and keep the picture, so the picture says it too. */
-export const askWords = (k, n, why) => WHICH[k] + (why ? " " + why.replace(/[.\s]+$/, "") + "." : "") + " " + (n > 2 ? "A, B or C?" : "A or B?");
+export const askWords = (k, n, why, one) => whichOf(k, one) + (why ? " " + why.replace(/[.\s]+$/, "") + "." : "") + " " + (n > 2 ? "A, B or C?" : "A or B?");
 /* Two more pieces worth asking about: ones that go well, but do not look like each other. list: { id, score, L, a, b }. */
 export function rivals(list, worn, n = 2) {
   const out = [], near = (x, y) => Math.min(1, .15 + Math.hypot(x.L - y.L, x.a - y.a, x.b - y.b) / 30), rest = list.filter(x => x !== worn), top = Math.max(1e-9, ...rest.map(x => x.score));
@@ -41,17 +41,19 @@ function mark(g, at, mine) { words(g, mine ? "My own clothes, put together with 
 const onPaper = (clothes, write) => { const [c, g] = sheet(W, H); g.fillStyle = PAPER; g.fillRect(0, 0, W, H); g.drawImage(clothes, 0, 0); write(g); return c; };
 const inside = (w, h, bw, bh) => Math.min(bw / w, bh / h);
 
+/* What a question is about: a dress is asked about in the place of the top. */
+export const whichOf = (k, one) => WHICH[k === "top" && one ? "one" : k];
 export function askPicture(o, k, list, pics, { why = "", at = "" } = {}) {
   const y0 = why ? 236 : 186, y1 = H - 110, [c, g] = sheet(W, H), rest = worn({ ...o, [k]: null }, pics, 620), b = bounds(rest), each = (y1 - y0) / list.length; g.imageSmoothingQuality = "high";
   if (b) { const s = inside(b.w, b.h, 484, y1 - y0 - 20); g.drawImage(rest, EDGE + (484 - b.w * s) / 2 - b.x * s, y0 + (y1 - y0 - b.h * s) / 2 - b.y * s, rest.width * s, rest.height * s); }
   shade(g); list.forEach((x, i) => { const im = pics[x.id], s = inside(im.width, im.height, 360, each - 44); g.drawImage(im, 672 + (360 - im.width * s) / 2, y0 + each * i + (each - im.height * s) / 2, im.width * s, im.height * s); });
-  return onPaper(tint(c, g), p => { words(p, WHICH[k], EDGE - 4, 134, 92, { wide: true }); if (why) words(p, why, EDGE, 200, 44, { weight: 500, ink: GREY }); list.forEach((x, i) => words(p, LETTERS[i], 584, y0 + each * (i + .5) + 28, 78, { wide: true })); mark(p, at); });
+  return onPaper(tint(c, g), p => { words(p, whichOf(k, isOne(list[0])), EDGE - 4, 134, 92, { wide: true }); if (why) words(p, why, EDGE, 200, 44, { weight: 500, ink: GREY }); list.forEach((x, i) => words(p, LETTERS[i], 584, y0 + each * (i + .5) + 28, 78, { wide: true })); mark(p, at); });
 }
 
 /* How big a piece is next to the others, in the units figure.js draws in. */
-export const sized = x => { if (x.k === "ext") { const { w, h } = fitted(x); return { x, w, h }; } const r = x.w / x.h, w = x.k === "bot" ? .4 / x.ww : x.k === "sho" ? Math.min(r > 1.15 ? .45 : .34, .41 * r) : (x.k === "lay" ? .56 : .5) / x.bw; return { x, w, h: w / r }; };
+export const sized = x => { if (x.k === "ext") { const { w, h } = fitted(x); return { x, w, h }; } const r = x.w / x.h, w = x.k === "sho" ? Math.min(r > 1.15 ? .45 : .34, .41 * r) : broad(x); return { x, w, h: w / r }; };
 export function laidPicture({ top, bot, lay, sho, ex = [] }, pics, { at = "", mine = false } = {}) {
-  const cols = (lay ? [[lay && { ...lay, k: "lay" }, top], [bot, sho]] : [[top, sho], [bot]]).map(l => l.filter(Boolean).map(sized)).filter(l => l.length), [c, g] = sheet(W, H), y0 = 36, room = H - 100 - y0, wide = l => Math.max(...l.map(p => p.w)), tall = l => l.reduce((n, p) => n + p.h, 0), all = cols.reduce((n, l) => n + wide(l), 0), row = ex.map(sized), high = Math.max(0, ...row.map(p => p.h)), long = row.reduce((n, p) => n + p.w, 0), last = row.length ? 34 : 0;      // extras lie in a row below
+  const cols = (isOne(top) ? [[top], [lay && { ...lay, k: "lay" }, sho]] : lay ? [[lay && { ...lay, k: "lay" }, top], [bot, sho]] : [[top, sho], [bot]]).map(l => l.filter(Boolean).map(sized)).filter(l => l.length), [c, g] = sheet(W, H), y0 = 36, room = H - 100 - y0, wide = l => Math.max(...l.map(p => p.w)), tall = l => l.reduce((n, p) => n + p.h, 0), all = cols.reduce((n, l) => n + wide(l), 0), row = ex.map(sized), high = Math.max(0, ...row.map(p => p.h)), long = row.reduce((n, p) => n + p.w, 0), last = row.length ? 34 : 0;      // extras lie in a row below
   const U = Math.min((W - 2 * EDGE - 30 * (cols.length - 1)) / all, ...cols.map(l => (room - last - 30 * l.length) / (tall(l) + high)), ...(row.length ? [(W - 2 * EDGE - 34 * (row.length - 1)) / long] : [])), low = room - last - high * U, gap = (W - all * U) / (cols.length + 1); let x = gap; shade(g);
   for (const l of cols) { const spare = (low - tall(l) * U) / l.length; let y = y0 + spare / 2; for (const p of l) { g.drawImage(pics[p.x.id], x + (wide(l) - p.w) * U / 2, y, p.w * U, p.h * U); y += p.h * U + spare; } x += wide(l) * U + gap; }
   const apart = Math.min(80, (W - 2 * EDGE - long * U) / Math.max(1, row.length - 1)); x = (W - long * U - apart * (row.length - 1)) / 2; for (const p of row) { g.drawImage(pics[p.x.id], x, y0 + low + last + (high - p.h) * U / 2, p.w * U, p.h * U); x += p.w * U + apart; }

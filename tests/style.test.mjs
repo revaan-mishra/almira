@@ -214,3 +214,14 @@ test("with an own piece of a kind, samples of that kind come up much less", () =
 });
 test("with samples only, or own clothes only, nothing changes", () => { assert.deepEqual(ownFirst([[sample("top")], [sample("top"), sample("lay")]], [1, 2]), [1, 2]); assert.deepEqual(ownFirst([[mine("top")], [mine("top"), mine("lay")]], [1, 2]), [1, 2]); assert.deepEqual(ownFirst([], []), []); });
 test("where the odds are raised to the third power afterwards, the effect stays the same", () => assert.equal(+(ownFirst([[mine("top")], [sample("top")]], [1, 1], 1 / 3)[1] ** 3).toFixed(6), .15));
+
+/* ── dresses ── */
+const DR = (id, kind, tone) => wear({ id, k: "one", tone, f: { kind } }), PD = { ...P4, top: [...P4.top, DR("d1", "dress", "#1b1a20"), DR("d2", "overalls", "#1b1a20")] }, oneAt = i => P4.top.length + i;
+test("a dress is described by itself, top and bottom at once", () => {
+  const [d] = looksOf([{ t: oneAt(0), b: null, l: null, s: 0, open: false }], PD), same = describe({ top: PD.top[oneAt(0)], bot: PD.top[oneAt(0)], sho: PD.sho[0] }); assert.deepEqual(d, same); assert.ok(d.dress > .3 && d.kinds.includes("dress"));
+});
+test("a dress is right for a date sooner than overalls, and both can always come up", () => {
+  const list = P4.top.flatMap((_, t) => P4.bot.map((_, b) => ({ t, b, l: null, s: 0, open: false }))); list.push({ t: oneAt(0), b: null, l: null, s: 0, open: false }, { t: oneAt(1), b: null, l: null, s: 0, open: false });
+  for (const v of ["datenight", "formal", "party", "work"]) { const c = rater(vibe(v), PD)(list), [d, o] = c.slice(-2); assert.ok(d > o && o > 0, v + " " + d + " " + o); } for (const v of ["weekend", "street", "offduty"]) { const c = rater(vibe(v), PD)(list), [d, o] = c.slice(-2); assert.ok(o > d && d > 0, v + " " + d + " " + o); }
+});
+test("dresses and jumpsuits have rails of their own", () => { assert.equal(railOf("one", "dress"), "Dresses"); assert.equal(railOf("one", "jumpsuit"), railOf("one", "overalls")); assert.equal(railOf("one", "other"), "Other one-pieces"); assert.equal(factsOf({ k: "one", f: { kind: "dress" } }).n, undefined); });

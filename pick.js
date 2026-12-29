@@ -19,23 +19,28 @@ const daysAgo = (day, today) => Math.max(0, Math.round((Date.parse(today) - Date
 
 const MANY = 50000, CARDS = 12000;                                         // past this many outfits a random fifty thousand are weighed, so a spin never keeps you waiting
 
-/* Every outfit these wheels could land on, each piece as its place on its wheel. t, b, l, s: the places allowed. fits: whether a top and a layer can go together. */
-function outfits({ t, b, l, s }, fits, rnd, most = MANY) {
-  const out = [], add = (t, b, l, s) => { if (fits(t, b, l.at, s)) out.push({ t, b, l: l.at, open: l.open, s }); }, all = t.length * b.length * l.length * s.length, any = a => a[Math.min(a.length - 1, Math.floor(rnd() * a.length))];
-  if (all <= most) { for (const x of t) for (const y of b) for (const z of l) for (const w of s) add(x, y, z, w); }
-  else for (let i = 0; i < most; i++) add(any(t), any(b), any(l), any(s));
+/* Every outfit these wheels could land on, each piece as its place on its wheel. t, b, l, s: the places allowed. fits: whether a top and a layer can go together.
+   ones: which places on the top wheel are a whole outfit by themselves, such as a dress. Those have no bottom (b: null), so each is one outfit and not one for every bottom. */
+function outfits({ t, b, l, s }, fits, rnd, most = MANY, ones) {
+  const whole = ones ? t.filter(i => ones[i]) : [], two = whole.length ? t.filter(i => !ones[i]) : t, pairs = two.length * b.length + whole.length, none = [null];
+  const out = [], add = (t, b, l, s) => { if (fits(t, b, l.at, s)) out.push({ t, b, l: l.at, open: l.open, s }); }, all = pairs * l.length * s.length, any = a => a[Math.min(a.length - 1, Math.floor(rnd() * a.length))];
+  if (all <= most) { for (const x of t) for (const y of ones && ones[x] ? none : b) for (const z of l) for (const w of s) add(x, y, z, w); }
+  else for (let i = 0; i < most; i++) { if (whole.length && rnd() * pairs < whole.length) add(any(whole), null, any(l), any(s)); else add(any(two), any(b), any(l), any(s)); }
   return out;
 }
+const alone = (top, i) => !!(top.ones && top.ones[i]), dressable = (top, bot) => top.ids.length > 0 && (bot.ids.length > 0 || !!top.ones && top.ones.some(Boolean));
+/* A locked bottom keeps dresses away, unless one is locked itself. */
+const under = (top, bot, ts) => bot.hold && !top.hold && top.ones ? ts.filter(i => !top.ones[i]) : ts;
 
 /* The layers a spin may land on: a piece that opens at the front counts once open and once closed. */
 const layers = lay => !lay ? [{ at: null, open: false }] : lay.hold ? [{ at: lay.cur, open: !!lay.open }]
   : lay.ids.flatMap((id, i) => id === null ? [{ at: i, open: false }] : lay.opens && lay.opens[i] ? [{ at: i, open: true }, { at: i, open: false }] : [{ at: i, open: false }]);
-/* Whether these four go together: a piece is never its own layer, and may, when given, has nothing against them. may: ids -> false for an outfit that breaks a rule of Rev's (see rulesOf in more.js). */
+/* Whether these four go together: a piece is never its own layer, and may, when given, has nothing against them. may: ids -> false for an outfit that breaks a rule of Rev's (see rulesOf in more.js); with true as well, the ids are only a part of one. */
 const allowed = ({ top, bot, lay, sho }, may) => (t, b, l, s) => { const x = l === null ? null : lay.ids[l]; return (x === null || x !== top.ids[t]) && (!may || may([top.ids[t], bot.ids[b], x, s === null ? null : sho.ids[s]].filter(Boolean))); };
 /* The places that can be part of any outfit at all: what a rule keeps out by itself, or next to something that has only one place, is left out before anything is drawn, so a very large closet does not have to be lucky. */
 function possible(at, c, may) {
-  if (!may) return at; const ids = { t: i => c.top.ids[i], b: i => c.bot.ids[i], l: x => x.at === null ? null : c.lay.ids[x.at], s: i => i === null ? null : c.sho.ids[i] }, sure = Object.keys(at).filter(q => at[q].length === 1).map(q => ids[q](at[q][0])).filter(Boolean);
-  return Object.fromEntries(Object.entries(at).map(([q, l]) => [q, l.filter(x => { const id = ids[q](x); return !id || may([...new Set([...sure, id])]); })]));
+  if (!may) return at; const ids = { t: i => c.top.ids[i], b: i => c.bot.ids[i], l: x => x.at === null ? null : c.lay.ids[x.at], s: i => i === null ? null : c.sho.ids[i] }, sure = Object.keys(at).filter(q => at[q].length === 1 && !(q === "b" && at.t.some(i => alone(c.top, i)))).map(q => ids[q](at[q][0])).filter(Boolean);
+  return Object.fromEntries(Object.entries(at).map(([q, l]) => [q, l.filter(x => { const id = ids[q](x); return !id || may([...new Set([...sure, id])], true); })]));
 }
 
 /* What the wear log says about the pieces on two wheels: how much less likely a much-worn piece is, and an outfit worn in the last week. */
@@ -47,7 +52,7 @@ function habits(log, today, top, bot, felt = {}, { rest, least } = USUALLY) {
   }
   return {
     lean: (ids, at) => { const n = i => wears[ids[i]] || 0, real = at.filter(i => i !== null && ids[i] !== null), low = Math.min(...real.map(n)); return i => i === null || ids[i] === null ? 1 : Math.max(least, 1 / (1 + n(i) - low)); },
-    rested: (t, b) => { const ago = last[top.ids[t] + "|" + bot.ids[b]] ?? rest; return (ago >= rest ? 1 : Math.min(1, REPEAT + (1 - REPEAT) * Math.max(0, ago - 1) / (rest - 1))) * ((off[top.ids[t] + "|" + bot.ids[b]] || [])[1] === -1 ? NOTQUITE : 1); }
+    rested: (t, b) => { const pair = top.ids[t] + "|" + (b === null ? top.ids[t] : bot.ids[b]), ago = last[pair] ?? rest; return (ago >= rest ? 1 : Math.min(1, REPEAT + (1 - REPEAT) * Math.max(0, ago - 1) / (rest - 1))) * ((off[pair] || [])[1] === -1 ? NOTQUITE : 1); }
   };
 }
 /* recent: the ids shown by each of the last spins, newest first. */
@@ -55,26 +60,26 @@ function newness(recent, again) { const ago = new Map(); recent.slice(0, SPINS).
 /* A place in the list, each as likely as its odds say. */
 function draw(odds, rnd) { const sum = odds.reduce((a, b) => a + b, 0); let r = rnd() * sum, i = 0; while (i < odds.length - 1 && (r -= odds[i]) >= 0) i++; return i; }
 
-/* top, bot: { ids, cur, hold }. lay, sho: the same, left out when there is no such wheel. An id of null on the layer wheel stands for no layer;
+/* top, bot: { ids, cur, hold }. top.ones: for each place, whether it is a dress or the like, which is a whole outfit by itself; while one is on, what the bottom wheel says does not count. lay, sho: the same, left out when there is no such wheel. An id of null on the layer wheel stands for no layer;
    lay.opens says for each place whether it opens at the front, lay.open whether the one there now is worn open.
    log: day -> [top, bottom, ...]. felt: day -> 1 when it was good, -1 when it was not quite right. Days are written YYYY-MM-DD. rate: gives each of a list of outfits its chance for the vibe.
    recent: the ids shown by each of the last spins, newest first.
    may: false for an outfit that breaks a rule of Rev's. how: see habitsOf. tint: see tints.
-   Returns the index each wheel stops on, or null for a wheel that stays put. none: true when the rules leave nothing else, and then every wheel stays. */
+   Returns the index each wheel stops on, or null for a wheel that stays put; bot is null too when a dress is what it lands on. none: true when the rules leave nothing else, and then every wheel stays. */
 export function pickOutfit({ top, bot, lay, sho, log = {}, felt, today, rate, may, how = USUALLY, tint, recent = [], rnd = Math.random }) {
-  const T = stops(top), B = stops(bot), stay = { top: null, bot: null, ...(lay && { lay: null, open: lay.open }), ...(sho && { sho: null }) };
-  if (!T && !B && (!lay || lay.hold) && (!sho || sho.hold || sho.ids.length < 2)) return stay;
+  const from = alone(top, top.cur), T = stops(top), B = stops(from ? { ...bot, cur: -1 } : bot), stay = { top: null, bot: null, ...(lay && { lay: null, open: lay.open }), ...(sho && { sho: null }) };
+  if (!T && (!B || from && top.hold) && (!lay || lay.hold) && (!sho || sho.hold || sho.ids.length < 2)) return stay;
   const { lean, rested } = habits(log, today, top, bot, felt, how), fresh = newness(recent, how.again), hue = tints(tint, { top, bot, lay, sho });
-  const ts = T || [top.cur], bs = B || [bot.cur];
+  const ts = under(top, bot, T || [top.cur]), bs = B || (top.ones && !bot.ids.length ? [] : [bot.cur]);
   const ls = layers(lay); let ss = [null];
   if (sho) { const others = sho.ids.map((_, i) => i).filter(i => i !== sho.cur); ss = sho.hold || !others.length ? [sho.cur] : others; }
-  const c = { top, bot, lay, sho }, fits = allowed(c, may), find = at => outfits(possible(at, c, may), fits, rnd); let list = find({ t: ts, b: bs, l: ls, s: ss });
+  const c = { top, bot, lay, sho }, fits = allowed(c, may), find = at => outfits(possible(at, c, may), fits, rnd, MANY, top.ones); let list = find({ t: ts, b: bs, l: ls, s: ss });
   if (!list.length && lay && lay.hold) list = find({ t: ts, b: bs, l: [{ at: lay.ids.indexOf(null), open: false }], s: ss });          // a held layer that is also the only top left
-  if (!list.length && may) { const every = w => w.hold ? [w.cur] : w.ids.map((_, i) => i), now = [top.cur, bot.cur, lay ? lay.cur : null, sho ? sho.cur : null].join(); list = find({ t: every(top), b: every(bot), l: ls, s: sho ? every(sho) : [null] }).filter(o => [o.t, o.b, lay ? o.l : null, o.s].join() !== now); }          // one of the pieces that are on may stay
+  if (!list.length && (may || top.ones)) { const every = w => w.hold ? [w.cur] : w.ids.map((_, i) => i), now = [top.cur, from ? null : bot.cur, lay ? lay.cur : null, sho ? sho.cur : null].join(); list = find({ t: under(top, bot, every(top)), b: every(bot), l: ls, s: sho ? every(sho) : [null] }).filter(o => [o.t, o.b, lay ? o.l : null, o.s].join() !== now); }          // one of the pieces that are on may stay
   if (!list.length) return { ...stay, none: true };
   const lt = lean(top.ids, ts), lb = lean(bot.ids, bs), ll = lay ? lean(lay.ids, ls.map(x => x.at)) : () => 1, lss = sho ? lean(sho.ids, ss) : () => 1, vibe = rate ? rate(list) : null;
   const odds = list.map((p, i) => { const o = lt(p.t) * lb(p.b) * ll(p.l) * lss(p.s) * rested(p.t, p.b) * fresh(top.ids[p.t]) * Math.sqrt(fresh(bot.ids[p.b])) * (lay ? fresh(lay.ids[p.l]) : 1) * (sho ? Math.sqrt(fresh(sho.ids[p.s])) : 1) * (vibe ? vibe[i] : 1) * hue(p); return o; });
-  const p = list[draw(odds, rnd)], out = { top: T && p.t !== top.cur ? p.t : null, bot: B && p.b !== bot.cur ? p.b : null };
+  const p = list[draw(odds, rnd)], out = { top: T && p.t !== top.cur ? p.t : null, bot: p.b !== null && (from || p.b !== bot.cur) ? p.b : null };
   if (lay) { out.lay = lay.hold ? null : p.l; out.open = p.open; } if (sho) out.sho = sho.hold || p.s === sho.cur ? null : p.s;
   return out;
 }
@@ -83,8 +88,8 @@ export function pickOutfit({ top, bot, lay, sho, log = {}, felt, today, rate, ma
    raters: one per vibe. Returns { t, b, l, open, s } for each, or an empty list when there is no top or no bottom. The same rnd gives the same looks. */
 const SHARP = 3, SHOWN = .00001, SHOWN2 = .04;               // a look for show is chosen more strictly than a spin; what is left of a piece's chance, in front or elsewhere, once another card has it. A piece worn as a top here and a layer there is still the same piece
 export function lookbook({ top, bot, lay, sho, log = {}, felt, today, raters, looks, may, how, tint, rnd = Math.random }) {
-  if (!top.ids.length || !bot.ids.length) return [];
-  const on = w => w.hold ? [w.cur] : w.ids.map((_, i) => i), c = { top, bot, lay, sho }, list = outfits(possible({ t: on(top), b: on(bot), l: layers(lay), s: sho ? on(sho) : [null] }, c, may), allowed(c, may), rnd, CARDS);
+  if (!dressable(top, bot)) return [];
+  const on = w => w.hold ? [w.cur] : w.ids.map((_, i) => i), c = { top, bot, lay, sho }, list = outfits(possible({ t: under(top, bot, on(top)), b: on(bot), l: layers(lay), s: sho ? on(sho) : [null] }, c, may), allowed(c, may), rnd, CARDS, top.ones);
   return list.length ? inTurn(list, raters, { c, log, felt, today, looks, how, tint, rnd }) : [];
 }
 /* One outfit from the list for each rater in turn. far: in how many pieces each should differ from the ones before it, where the list allows it; one that could only be the same again is null. not: a piece that may be in all of them. */
@@ -108,9 +113,9 @@ export function ideas({ raters, n = 3, from = 0, ...closet }) {
 /* A few outfits with one piece in them: k and i say which wheel it hangs on and where. Each is for another of the n occasions this piece suits best, and differs from the others in two pieces where the closet allows it.
    A top that is also a layer may come up both ways. Returns [{ t, b, l, open, s, v: place in raters }], fewer in a small closet. */
 export function around({ k, i, n = 3, top, bot, lay, sho, log = {}, felt, today, raters, looks, may, how, tint, rnd = Math.random }) {
-  if (!top.ids.length || !bot.ids.length) return [];
-  const c = { top, bot, lay, sho }, id = c[k].ids[i], every = w => w.ids.map((_, x) => x), at = { t: every(top), b: every(bot), l: layers(lay && { ...lay, hold: false }), s: sho ? every(sho) : [null] }, find = (at, most) => outfits(possible(at, c, may), allowed(c, may), rnd, most), as = {
-    top: () => ({ ...at, t: at.t.filter(x => top.ids[x] === id) }), lay: () => ({ ...at, l: at.l.filter(x => x.at !== null && lay.ids[x.at] === id) }), bot: () => ({ ...at, b: [i] }), sho: () => ({ ...at, s: [i] }) };
+  if (!dressable(top, bot)) return [];
+  const c = { top, bot, lay, sho }, id = c[k].ids[i], every = w => w.ids.map((_, x) => x), at = { t: every(top), b: every(bot), l: layers(lay && { ...lay, hold: false }), s: sho ? every(sho) : [null] }, find = (at, most) => outfits(possible(at, c, may), allowed(c, may), rnd, most, top.ones), as = {
+    top: () => ({ ...at, t: at.t.filter(x => top.ids[x] === id) }), lay: () => ({ ...at, l: at.l.filter(x => x.at !== null && lay.ids[x.at] === id) }), bot: () => ({ ...at, t: at.t.filter(x => !alone(top, x)), b: [i] }), sho: () => ({ ...at, s: [i] }) };
   const ways = (k === "bot" || k === "sho" ? [k] : ["top", "lay"].filter(q => c[q] && c[q].ids.includes(id))).map(q => as[q]()), withIt = most => ways.flatMap(w => find(w, most / ways.length)), list = withIt(CARDS); if (!list.length) return [];
   /* How much more often this piece is right for an occasion than any other piece would be. */
   const few = list.length > 1500 ? withIt(1500) : list, both = [...few, ...find(at, 1500)], ds = looks ? looks(both) : undefined, mean = l => l.reduce((a, b) => a + b, 0) / l.length;

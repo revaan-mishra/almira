@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { blank, cleanOwn, keeper } from "../data.js";
 import { packBackup, readBackup } from "../backup.js";
-import { blankMore, cleanMore, DAYPIC, joinMore, MAPS, moreKeeper, SINGLES, takeOut } from "../more.js";
+import { blankMore, cleanMore, DAYPIC, joinMore, MAPS, moreKeeper, SINGLES, takeOut, rulesOf } from "../more.js";
 import { seeded } from "../pick.js";
 import { TRAITS } from "../style.js";
 
@@ -82,4 +82,9 @@ test("restoring adds what is new, and what is here wins", () => {
 test("what belongs to an outfit does not move to another one worn that day", () => {
   const here = { ...blank(), log: { "2026-12-22": ["KN-01", "TR-01"] } }, got = joinMore(blankMore(), ALL(), here, closet()); for (const n of ["with", "ctx", "felt"]) assert.equal(got[n]["2026-12-22"], undefined, n); assert.ok(got.felt["2026-12-23"]); assert.ok(got.with[JSON.stringify(LOOK)]); assert.ok(got.shots["2026-12-22"]);
   assert.deepEqual(joinMore(blankMore(), ALL(), closet(), closet()).with, ALL().with);
+});
+test("half a suit is no reason for a no while only some of the outfit is asked about", () => {
+  const M = { ...blankMore(), suits: { "a|b": true, "b|c": true } }, may = rulesOf(M); assert.deepEqual([may(["a"], true), may(["a"]), may(["a", "b"]), may(["b", "c"]), may(["d"])], [true, false, true, true, true]);
+  assert.equal(rulesOf({ ...M, never: { "a|b": true } })(["a"]), true); assert.equal(rulesOf({ ...M, out: { b: true } })(["a"]), true);
+  assert.equal(rulesOf(M, ["a"])(["a", "c"]), false); assert.equal(rulesOf({ ...M, suits: { "a|b": true } }, ["a"])(["a", "c"]), true); assert.equal(rulesOf({ ...M, suits: { "a|b": true } }, ["a"], true)(["a", "c"]), false);
 });

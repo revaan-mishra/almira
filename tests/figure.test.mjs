@@ -1,7 +1,7 @@
 // Run from the repo folder with: node --test
 import test from "node:test";
 import assert from "node:assert/strict";
-import { feet, OV, room, tuck } from "../figure.js";
+import { beside, BROW, extent, feet, hang, NECK, OV, places, room, standing, tuck } from "../figure.js";
 
 const inside = (span, at) => { const { k, dx } = room(span, at), left = at.x + dx + span.x0 * at.U * k, right = at.x + dx + span.x1 * at.U * k; assert.ok(left >= at.edge - .001 && right <= at.width - at.edge + .001, left + " to " + right); return { k, dx }; };
 test("an outfit that fits stays where it is, at full size", () => assert.deepEqual(room({ x0: -.3, x1: .5 }, { width: 500, x: 220, U: 400, edge: 20 }), { k: 1, dx: 0, dy: 0 }));
@@ -33,3 +33,22 @@ test("a photo from the front is split, and each shoe stands under its own leg", 
 test("a photo from the side stays together, in the middle", () => assert.deepEqual(feet(side, legsOf, imgs).map(q => [q.u0, q.u1, q.x]), [[0, 1, 0]]));
 test("shoes that touch in a photo from the front stay together too", () => assert.equal(feet({ ...front, id: "t" }, legsOf, { ...imgs, t: { on: () => true } }).length, 1));
 test("without trousers the shoes still stand apart", () => { const f = feet(front, null, imgs); assert.equal(f.length, 2); assert.equal(f[0].x, -f[1].x); });
+
+/* ── dresses and jumpsuits: a piece that is top and bottom at once ── */
+const gown = { id: "g", k: "one", w: 600, h: 1100, bw: .55, ww: .7, ax: .5, dy: 0, neck: { l: [[40, 1], [50, 8]], r: [[60, 1], [50, 8]], back: 3 } }, suitOf = { ...gown, id: "j", w: 500, h: 1500 }, shirt = { id: "t", k: "top", w: 600, h: 700, bw: .66, ax: .5, dy: 0, neck: { l: [[40, 1]], r: [[60, 1]], back: 5 } }, coat = { id: "c", k: "lay", w: 700, h: 900, bw: .6, ax: .5, dy: 0, seam: [[50, 20], [50, 98]], neck: { l: [[40, 1], [50, 20]], r: [[60, 1], [50, 20]], back: 4 } };
+const cloths = { ...imgs, g: { on: (x, y) => x > 20 && x < 80 }, j: { on: (x, y) => y < 50 ? x > 25 && x < 75 : x > 25 && x < 47 || x > 53 && x < 75 } };
+test("a dress hangs by its neck where a shirt does, and is as long as it is", () => {
+  const p = places({ top: gown }, cloths).top; assert.ok(Math.abs(NECK(gown) - NECK(shirt)) < .1, NECK(gown) + " " + NECK(shirt)); assert.ok(Math.abs(p.h / p.w - 1100 / 600) < 1e-9 && p.y + p.h > .3 && p.y === BROW(gown), JSON.stringify(p)); assert.ok(Math.abs(p.w * gown.bw - .46) < 1e-9);
+});
+test("nothing hangs past the ankles, however narrow it was measured", () => { const p = places({ top: { ...gown, bw: .25 } }, cloths).top; assert.ok(p.y + p.h < .92 && p.y + p.h > .8, p.y + p.h); });
+test("shoes stand under a dress in the middle, and under the legs of a jumpsuit", () => {
+  const f = feet(front, gown, cloths); assert.deepEqual(f.map(q => q.x), [-.085, .085]); const s = beside(front, gown, cloths), p = places({ top: gown, sho: front }, cloths); assert.ok(Math.abs(s.x) < .001 && s.y > p.top.y + p.top.h - s.h * .5); assert.equal(p.sho.y, s.y - s.h / 2);
+  const legs = feet(front, suitOf, cloths); assert.equal(legs.length, 2); assert.ok(Math.abs(legs[0].x + legs[1].x) < .02 && legs[1].x > .073, JSON.stringify(legs));
+});
+test("a jacket hangs over a dress as it does over a shirt, and the dress comes up to its neck", () => {
+  for (const open of [0, 1]) { const alone_ = places({ top: gown }, cloths).top, p = places({ top: gown, lay: coat }, cloths, open), q = places({ top: shirt, lay: coat }, cloths, open), H = hang(gown, coat, open), k = p.top.h / alone_.h, foot = .89; assert.ok(Math.abs(p.lay.y - q.lay.y) < .08 && p.lay.h === q.lay.h); assert.ok(k > 1 && k < 1.2 && Math.abs(p.top.w / alone_.w - k) < 1e-9);
+    assert.ok(Math.abs(p.lay.y + coat.neck.back / 100 * p.lay.h - (p.top.y + gown.neck.back / 100 * p.top.h)) < 1e-9); assert.ok(Math.abs((foot - p.top.y - p.top.h) / k - (foot - alone_.y - alone_.h)) < .01); assert.ok(p.lay.y + p.lay.h < p.top.y + p.top.h && !H.hood); }
+});
+test("all of a wide dress counts when room is made for it, also under a jacket", () => {
+  const wide = { ...gown, bw: .3, h: 700 }, a = extent({ top: wide }, cloths), b = extent({ top: wide, lay: coat }, cloths), half = places({ top: wide }, cloths).top.w / 2; assert.ok(a.x1 >= half - 1e-9 && b.x1 >= half - 1e-9); const s = standing({ top: gown, sho: front }, cloths, { W: 300, H: 600, rail: 40, floor: 540 }); assert.ok(s.y + s.e.y0 * s.U > 40 && s.y + s.e.y1 * s.U < 540);
+});

@@ -25,6 +25,7 @@ test("the answer changes one piece and leaves the rest", () => {
   assert.deepEqual(withPiece(Q.o, "sho", "TN-01"), ["SH-02", "CG-01", [["KN-01", true]], "TN-01"]); assert.deepEqual(withPiece(Q.o, "top", "TS-01"), ["TS-01", "CG-01", [["KN-01", true]], "DS-01"]);
   assert.deepEqual(withPiece(["a", "b"], "lay", "c", true), ["a", "b", [["c", true]], null]); assert.deepEqual(withPiece(["a", "b"], "bot", "d"), ["a", "d"]);
 });
+test("a dress is asked about by itself, and changing it changes the whole outfit", () => { assert.equal(askWords("top", 2, "", true), "Which one? A or B?"); assert.deepEqual(withPiece(["g", "g", [["c", true]], "s"], "top", "h"), ["h", "h", [["c", true]], "s"]); assert.deepEqual(withPiece(["g", "g", [], "s"], "sho", "r"), ["g", "g", [], "r"]); });
 test("the other choices go well and do not look alike", () => {
   const p = (id, score, L) => ({ id, score, L, a: 0, b: 0 }), on = p("black", 1, 5), got = rivals([on, p("black2", 1, 6), p("tan", .8, 50), p("white", .7, 95), p("odd", .01, 70)], on).map(x => x.id); assert.deepEqual(got, ["tan", "white"]);
   assert.equal(rivals([on, p("tan", 0, 50)], on).length, 1); assert.equal(rivals([p("a", 1, 5), p("b", 1, 90), p("c", 1, 50), p("d", 1, 52)], undefined, 3).length, 3);

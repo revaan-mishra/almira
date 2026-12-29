@@ -53,8 +53,8 @@ export const cleanAsk = q => {
   if (!q || typeof q !== "object" || !["lay", "top", "bot", "sho"].includes(q.k) || !Array.isArray(q.o)) return null;
   const ids = cleanIds(q.ids).slice(0, 3), o = outfit(...q.o); return ids.length > 1 && o ? { k: q.k, ids, o, why: str(q.why, 40) } : null;
 };
-/* The same outfit with one piece changed. open: how a layer is worn. */
-export function withPiece([t, b, l = [], s = null], k, id, open) { return outfit(k === "top" ? id : t, k === "bot" ? id : b, k === "lay" ? [[id, !!open]] : l, k === "sho" ? id : s); }
+/* The same outfit with one piece changed. open: how a layer is worn. A dress is written as both the top and the bottom. */
+export function withPiece([t, b, l = [], s = null], k, id, open) { return outfit(k === "top" ? id : t, k === "bot" || k === "top" && b === t ? id : b, k === "lay" ? [[id, !!open]] : l, k === "sho" ? id : s); }
 /* Saved data lives under two names. The first keeps the form it has always had, so an older copy of the app, still open in a tab or kept by the browser,
    can go on saving without dropping what it has never heard of. Everything since then is under the second. */
 const base = S => { const log = {}; for (const k in S.log) log[k] = S.log[k].slice(0, 2); return { v: 2, log, dirty: S.dirty, hidden: S.hidden, own: S.own.filter(x => FIRST.includes(x.k)), sound: S.sound }; };

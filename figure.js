@@ -1,7 +1,14 @@
 /* One outfit on a canvas: shoes, bottom, top, layer. U: pixels for one unit, the width the wheels are measured in. x: the centre line, y: the waist. */
-import { edges, fronts, opening } from "./layer.js?v=36";
+import { edges, fronts, opening } from "./layer.js?v=37";
 export const OV = .035;
-const TOPW = .5, LAYW = .56, BOTW = .4, HIGH = 1.03, kept = new Map(), seen = new WeakMap();
+const TOPW = .5, LAYW = .56, BOTW = .4, HIGH = 1.03, ONEW = .46, NAPE = -.71, FALL = 1.6, kept = new Map(), seen = new WeakMap();
+/* A dress, a jumpsuit or overalls: top and bottom in one piece, so an outfit with one has no bottom. It hangs by its neck where a shirt's would be (NAPE), as wide as a body is at the waist (ONEW), and at most down to the ankles (FALL). */
+export const isOne = it => !!it && it.k === "one";
+const back_ = it => (it.neck && it.neck.back || 5) / 100, wideUp = it => isOne(it) ? Math.min(ONEW / it.bw, FALL / (1 - back_(it)) * it.w / it.h) : TOPW / it.bw, wideLow = it => isOne(it) ? wideUp(it) : BOTW / it.ww;
+const brow = it => { const h = wideUp(it) * it.h / it.w; return isOne(it) ? NAPE - back_(it) * h : OV - h * (1 - (it.dy || 0)); };      // where the photo of a top begins
+export const legsIn = ({ top, bot }) => bot || (isOne(top) ? top : null);      // what the shoes stand under
+/* The size a piece is drawn at next to the others, in units. */
+export const broad = it => it.k === "bot" ? wideLow(it) : it.k === "lay" ? LAYW / it.bw : wideUp(it);
 const mid = it => it.neck.mid || (it.neck.l[0][0] + it.neck.r[0][0]) / 2;
 /* Where a photo has cloth, on a grid of a hundred by a hundred. */
 export function cloth(img) {
@@ -18,7 +25,7 @@ const reach = bot => OV + (bot.dy || 0) * BOTW / bot.ww * bot.h / bot.w;      //
 const runs = (test, least) => { const out = []; let from = -1; for (let i = 0; i <= 100; i++) { const on = i < 100 && test(i); if (on && from < 0) from = i; if (!on && from >= 0) { if (i - from >= least) out.push([from, i]); from = -1; } } return out; };
 /* Where the shoes go, in units from the waist and the centre line: straight under the trouser legs, with the hem hanging over them. The same everywhere an outfit is shown. x, y: the middle of the pair. */
 export function beside(sho, bot, imgs) {
-  const f = feet(sho, bot, imgs), p = pair(sho), hem = bot ? BOTW / bot.ww * bot.h / bot.w - reach(bot) : .9, x0 = Math.min(...f.map(q => q.x - q.w / 2)), x1 = Math.max(...f.map(q => q.x + q.w / 2)), low = Math.max(hem + p.h * (1 - MEETS(p)), LEG + p.h * .5);
+  const f = feet(sho, bot, imgs), p = pair(sho), hem = !bot ? .9 : isOne(bot) ? brow(bot) + wideUp(bot) * bot.h / bot.w : BOTW / bot.ww * bot.h / bot.w - reach(bot), x0 = Math.min(...f.map(q => q.x - q.w / 2)), x1 = Math.max(...f.map(q => q.x + q.w / 2)), low = Math.max(hem + p.h * (1 - MEETS(p)), LEG + p.h * .5);
   return { x: (x0 + x1) / 2, y: low - p.h / 2, w: x1 - x0, h: p.h, lies: false };
 }
 export function stand(g, sho, bot, imgs, { x, y, U, p = beside(sho, bot, imgs) }) { shoesOn(g, sho, bot, imgs, { x, floor: y + (p.y + p.h / 2) * U, U }); }
@@ -28,7 +35,7 @@ function pixels(it, img, W) {                              // the layer's photo 
 }
 /* How far an outfit reaches to each side of its centre line, and over and under the waist, in units. A high collar or a hood reaches well over a shirt. */
 export function extent({ top, bot, lay, sho }, imgs) {
-  const sides = [lay ? [lay, LAYW / lay.bw] : top && [top, TOPW / top.bw], bot && [bot, BOTW / bot.ww]].filter(Boolean), at = places({ top, bot, lay, sho }, imgs), all = [...Object.values(at), ...(lay && top ? Object.values(places({ top, lay }, imgs, 1)) : [])], s = at.sho;
+  const sides = [lay && [lay, LAYW / lay.bw], top && (!lay || isOne(top)) && [top, lay ? hang(top, lay).tw : wideUp(top)], bot && [bot, BOTW / bot.ww]].filter(Boolean), at = places({ top, bot, lay, sho }, imgs), all = [...Object.values(at), ...(lay && top ? Object.values(places({ top, lay }, imgs, 1)) : [])], s = at.sho;
   return { x0: Math.min(-.2, ...sides.map(([p, w]) => -p.ax * w)), x1: Math.max(.2, ...sides.map(([p, w]) => (1 - p.ax) * w), s ? s.x + s.w : 0), y0: Math.min(-.2, ...all.map(p => p.y)), y1: Math.max(.2, ...all.map(p => p.y + p.h)) };
 }
 /* Keeps an outfit that reaches from x0 to x1 inside a picture this wide: moved aside first, and made smaller only if it still does not fit. x: where its centre line would like to be. The same up and down, from y0 to y1 inside high, where waist(U) says where the waist would like to be. Gives the scale and the moves. */
@@ -37,18 +44,18 @@ export function room({ x0, x1, y0 = 0, y1 = 0 }, { width, x, U, edge, high = 1 /
   return { k, dx: keep(x0, x1, edge, width - edge, x), dy: high < 1 / 0 ? keep(y0, y1, 0, high, y) : 0 };
 }
 /* One piece alone, hanging from the waist line: up for a top, down for a bottom. */
-export function piece(g, it, img, { x = 0, y = 0, U, up }) { const w = (up ? TOPW / it.bw : BOTW / it.ww) * U, h = w * it.h / it.w; g.drawImage(img, x - it.ax * w, up ? y + OV * U - h * (1 - (it.dy || 0)) : y - reach(it) * U, w, h); }
+export function piece(g, it, img, { x = 0, y = 0, U, up }) { const w = (up ? wideUp(it) : BOTW / it.ww) * U, h = w * it.h / it.w; g.drawImage(img, x - it.ax * w, up ? y + brow(it) * U : y - reach(it) * U, w, h); }
 /* How a top hangs inside a layer, in units from the waist and the centre line. x, y, w, h: the layer. tx, ty, tw, th: the top. back: the back of the layer's neck. hood: the top reaches out above the layer, as a hood does. */
 export function hang(top, lay, open = 0) {
-  const tw = TOPW / top.bw, th = tw * top.h / top.w, w = LAYW / lay.bw, h = w * lay.h / lay.w, nape = top.neck.back / 100 * th, back = lay.neck.back / 100 * h, ny = back - nape + (lay.seam ? .016 : -.012), over = Math.max(0, nape * .12 - ny);
+  const one = isOne(top), tw = wideUp(top), th = tw * top.h / top.w, w = LAYW / lay.bw, h = w * lay.h / lay.w, nape = top.neck.back / 100 * th, back = lay.neck.back / 100 * h, ny = back - nape + (lay.seam ? .016 : -.012), over = Math.max(0, nape * .12 - ny);
   const y = Math.max(OV + .035 - h * (1 - (lay.dy || 0)), over - HIGH), x = -lay.ax * w;                          // a long layer hangs from the shoulders and falls past the waist
-  const big = open > 0 || lay.seam ? Math.max(1, Math.min(1.5, (.085 - y - ny - nape) / (th * (1 - (top.dy || 0)) - nape))) : 1, wide = Math.min(big, 1.14), nx = (mid(lay) * w - mid(top) * tw) / 100, sx = (nx + lay.ax * w - top.ax * tw) / 2;      // the top is tucked in at the waist
-  return { x, y, w, h, back, hood: nape > .18 && over > .05, tx: x + (open > 0 ? nx + (sx - nx) * open : nx) - mid(top) / 100 * tw * (wide - 1), ty: y + ny - nape * (big - 1), tw: tw * wide, th: th * big };
+  const big = one ? (NAPE + FALL - y - back) / FALL : open > 0 || lay.seam ? Math.max(1, Math.min(1.5, (.085 - y - ny - nape) / (th * (1 - (top.dy || 0)) - nape))) : 1, wide = one ? big : Math.min(big, 1.14), nx = (mid(lay) * w - mid(top) * tw) / 100, sx = (nx + lay.ax * w - top.ax * tw) / 2;      // the top is tucked in at the waist. A dress grows a little, so its neck meets the layer's and its hem stays as far from the ankles as it was
+  return { x, y, w, h, back, hood: !one && nape > .18 && over > .05, tx: x + (one ? sx : open > 0 ? nx + (sx - nx) * open : nx) - mid(top) / 100 * tw * (wide - 1), ty: one ? y + back - nape * big : y + ny - nape * (big - 1), tw: tw * wide, th: th * big };
 }
 /* Where each piece of an outfit is, in units from the waist and the centre line: its left and upper edge, and its size. */
 export function places({ top, bot, lay, sho }, imgs, open = 0) {
-  const out = {}; if (bot) { const w = BOTW / bot.ww; out.bot = { x: -bot.ax * w, y: -reach(bot), w, h: w * bot.h / bot.w }; } if (top) { const w = TOPW / top.bw, h = w * top.h / top.w; out.top = { x: -top.ax * w, y: OV - h * (1 - (top.dy || 0)), w, h }; }
-  if (lay && top) { const H = hang(top, lay, open); out.lay = { x: H.x, y: H.y, w: H.w, h: H.h }; out.top = { x: H.tx, y: H.ty, w: H.tw, h: H.th }; } if (sho) { const s = beside(sho, bot, imgs); out.sho = { x: s.x - s.w / 2, y: s.y - s.h / 2, w: s.w, h: s.h }; } return out;
+  const out = {}; if (bot) { const w = BOTW / bot.ww; out.bot = { x: -bot.ax * w, y: -reach(bot), w, h: w * bot.h / bot.w }; } if (top) { const w = wideUp(top); out.top = { x: -top.ax * w, y: brow(top), w, h: w * top.h / top.w }; }
+  if (lay && top) { const H = hang(top, lay, open); out.lay = { x: H.x, y: H.y, w: H.w, h: H.h }; out.top = { x: H.tx, y: H.ty, w: H.tw, h: H.th }; } if (sho) { const s = beside(sho, legsIn({ top, bot }), imgs); out.sho = { x: s.x - s.w / 2, y: s.y - s.h / 2, w: s.w, h: s.h }; } return out;
 }
 /* A layer's fronts at this size, bent as far open as asked, and the opening to see through. Kept until the layer or the opening changes, so moving it costs little. */
 function sheet(top, lay, img, U, open) {
@@ -73,10 +80,13 @@ function hoodOf(g, img, x, y, w, h, low) { const s = stem(img); if (!s) { g.rect
    While a layer slides, lays holds each one in sight, the nearest first: { lay, open, at: how far aside, in pixels, a: how much of it shows }, and loose says how far the top has come out from under it: 0 tucked in, 1 hanging by itself. bots(g, flat) draws the bottoms while they move; flat: without a shadow. */
 export function draw(g, { top, bot, lay, sho }, imgs, { x, y, U, open = 0, lays = lay ? [{ lay, open, at: 0, a: 1 }] : [], loose = 0, bots }) {
   g.imageSmoothingQuality = "high"; const cast = (k, a = .22) => { g.shadowColor = "rgba(28,34,37," + a + ")"; g.shadowBlur = .06 * U * k; g.shadowOffsetY = .045 * U * k; }, plain = () => { g.shadowColor = "transparent"; g.shadowBlur = g.shadowOffsetY = 0; };
-  const waist = (flat, x, y) => bots ? bots(g, flat) : bot && piece(g, bot, imgs[bot.id], { x, y, U }); g.save(); cast(1); if (sho) stand(g, sho, bot, imgs, { x, y, U }); waist(false, x, y);
+  const waist = (flat, x, y) => bots ? bots(g, flat) : bot && piece(g, bot, imgs[bot.id], { x, y, U }); g.save(); cast(1); if (sho) stand(g, sho, legsIn({ top, bot }), imgs, { x, y, U }); waist(false, x, y);
   if (!lays.length || !top) { if (top) piece(g, top, imgs[top.id], { x, y, U, up: true }); g.restore(); return; }
   plain();
-  const on = lays.map(l => ({ ...l, ...sheet(top, l.lay, imgs[l.lay.id], U, l.open) })), h = on[0].H, w = TOPW / top.bw, high = w * top.h / top.w, mix = (a, b) => (a + (b - a) * loose) * U, T = [mix(h.tx, -top.ax * w), mix(h.ty, OV - high * (1 - (top.dy || 0))), mix(h.tw, w), mix(h.th, high)], under = (ox = 0, oy = 0) => g.drawImage(imgs[top.id], T[0] - ox, T[1] - oy, T[2], T[3]);
+  const on = lays.map(l => ({ ...l, ...sheet(top, l.lay, imgs[l.lay.id], U, l.open) })), h = on[0].H, w = wideUp(top), high = w * top.h / top.w, mix = (a, b) => (a + (b - a) * loose) * U, T = [mix(h.tx, -top.ax * w), mix(h.ty, brow(top)), mix(h.tw, w), mix(h.th, high)], under = (ox = 0, oy = 0) => g.drawImage(imgs[top.id], T[0] - ox, T[1] - oy, T[2], T[3]);
+  if (isOne(top) && loose < 1) {      // the skirt or the legs of a one-piece show below the layer; its sleeves stay inside
+    const from = Math.min(-OV, h.y + h.h * (1 - (on[0].lay.dy || 0)) - .12), to = from + .42; g.save(); g.translate(x, y); g.beginPath(); [[-.25, from], [.25, from], [.62, to], [1.5, to], [1.5, 2], [-1.5, 2], [-1.5, to], [-.62, to]].forEach(([a, b], i) => g[i ? "lineTo" : "moveTo"](a * U, b * U)); g.closePath(); g.clip(); cast(1); under(); g.restore();
+  }
   if (loose) { g.save(); g.translate(x, y); cast(1); g.globalAlpha = loose; under(); g.restore(); }
   for (const { lay, open, at, a, H, P, w } of on) {
     const ox = H.x * U + at, oy = H.y * U, lined = lay.seam && open > 0; g.save(); g.translate(x + ox, y + oy);
@@ -105,7 +115,7 @@ export function feet(s, bot, imgs) {
   const m = split.get(img); if (!m) return [{ u0: 0, u1: 1, x: 0, w: p.w, h: p.h }];
   let at = [-.085, .085]; const cut = bot && imgs[bot.id]; if (cut) {
     if (!legs.has(cut)) { const on = cloth(cut); let low = 99; while (low > 40 && !runs(x => on(x, low), 6).length) low--; let two = null; for (let y = low - 2; y > low - 14 && !two; y--) { const r = runs(x => on(x, y), 9); if (r.length === 2) two = r.map(([a, b]) => (a + b) / 200); } legs.set(cut, two); }
-    const two = legs.get(cut), w = BOTW / bot.ww; if (two) at = two.map((c, i) => (i ? 1 : -1) * Math.max(.074, Math.min(.135, Math.abs((c - bot.ax) * w))));
+    const two = legs.get(cut), w = wideLow(bot); if (two) at = two.map((c, i) => (i ? 1 : -1) * Math.max(.074, Math.min(.135, Math.abs((c - bot.ax) * w))));
   }
   return [{ u0: 0, u1: m, x: at[0], w: p.w * m, h: p.h }, { u0: m, u1: 1, x: at[1], w: p.w * (1 - m), h: p.h }];
 }
@@ -116,8 +126,9 @@ export function shoesOn(g, s, bot, imgs, { x, floor, U }) {
   for (const f of all) g.drawImage(img, f.u0 * W, 0, (f.u1 - f.u0) * W, H, x + (f.x - f.w / 2) * U, floor - f.h * U, f.w * U, f.h * U);
 }
 /* Where the top of the hanger is: inside the piece, at the back of its neck, so only the hook shows. In units from the waist. */
-const upper = (it, lay) => { const h = (lay ? LAYW : TOPW) * it.h / it.w / it.bw; return [lay ? Math.max(-HIGH, OV + .035 - (1 - (it.dy || 0)) * h) : OV - (1 - (it.dy || 0)) * h, h]; };
-export const NECK = (it, lay) => { const [y, h] = upper(it, lay); return y + (it.neck && it.neck.back || 5) / 100 * h; };
+const upper = (it, lay) => { const h = (lay ? LAYW / it.bw : wideUp(it)) * it.h / it.w; return [!lay ? brow(it) : Math.max(-HIGH, OV + .035 - (1 - (it.dy || 0)) * h), h]; };
+/* lay: it is worn as a layer. */
+export const NECK = (it, lay) => { const [y, h] = upper(it, lay); return y + back_(it) * h; };
 /* Where the photo of a hanging piece begins: the top of its hood or collar. */
 export const BROW = (it, lay) => upper(it, lay)[0];
 const MEETS = p => p.front ? .44 : .26, LEG = .88;           // how much of a shoe's height the hem hangs over; how far below the waist an ankle is, so shorts do not stand in their shoes
@@ -144,6 +155,6 @@ export function ground(g, x, y, w) { g.save(); g.translate(x, y); g.scale(1, .13
 /* A whole outfit, hung up, on a canvas of its own that is just wide enough. box: the space it would hang in (see standing). d: dots to a pixel. mid: where its centre line is on that canvas. */
 export function hungUp(o, imgs, box, d, open) {
   const s = standing(o, imgs, box), { U, y } = s, mid = Math.ceil(s.half * U + .07 * U), c = document.createElement("canvas"); c.width = Math.ceil(2 * mid * d); c.height = Math.ceil(box.H * d); const g = c.getContext("2d"); g.save(); g.scale(d, d); g.imageSmoothingQuality = "high";
-  if (o.top) hanger(g, mid, box.rail, Math.min(y + NECK(o.top) * U, o.lay ? y + NECK(o.lay, true) * U : 1 / 0), U); if (s.shoes) shoesOn(g, o.sho, o.bot, imgs, { x: mid, floor: box.floor, U });
+  if (o.top) hanger(g, mid, box.rail, Math.min(y + NECK(o.top) * U, o.lay ? y + NECK(o.lay, true) * U : 1 / 0), U); if (s.shoes) shoesOn(g, o.sho, legsIn(o), imgs, { x: mid, floor: box.floor, U });
   g.restore(); draw(g, { ...o, sho: null }, imgs, { x: mid * d, y: y * d, U: U * d, open }); return { c, mid, U, y, d };
 }

@@ -177,14 +177,15 @@ export function measure(canvas, kind, mode) {
   const L = median(Float32Array.from(ch[0])), a = median(Float32Array.from(ch[1])), b = median(Float32Array.from(ch[2])), C = Math.hypot(a, b), hue = Math.atan2(b, a) * 180 / Math.PI;
   const out = { w: canvas.width, h: canvas.height, tone: labHex(L, a, b), L: Math.round(L), C: Math.round(C), earth: C >= 8 && C <= 42 && L < 56 && hue > 30 && hue < 100, photo: whole, bw: .78, ww: .8, ax: .5, dy: 0 };
   if (whole || kind === "sho" || kind === "ext") return out;
-  const up = kind !== "bot";
+  const up = kind !== "bot", one = kind === "one";
   const run = y => { let bs = 0, bl = 0, cs = -1; for (let X = 0; X <= w; X++) { const f = X < w && on(y * w + X); if (f && cs < 0) cs = X; if (!f && cs >= 0) { if (X - cs > bl) { bl = X - cs; bs = cs; } cs = -1; } } return [bs, bl]; };
-  const band = up ? [.8, .93] : [.02, .09], ws = [], cs = [];
+  const band = one ? [.18, .55] : up ? [.8, .93] : [.02, .09], ws = [], cs = [];      // a dress is measured between its shoulders and its hips
   for (let y = Math.floor(h * band[0]); y <= Math.min(h - 1, Math.ceil(h * band[1])); y++) { const [s0, l] = run(y); if (l > 2) { ws.push(l / w); cs.push((s0 + l / 2) / w); } }
   if (ws.length) {
     const width = median(Float32Array.from(ws)), ax = Math.max(.2, Math.min(.8, median(Float32Array.from(cs))));
     out.ax = ax;
-    if (up) { out.bw = Math.max(.38, Math.min(.92, width)); const X = Math.round(ax * (w - 1)); let yh = h - 1; while (yh > 0 && !on(yh * w + X)) yh--; out.dy = Math.max(0, Math.min(.15, 1 - (yh + 1) / h)); }
+    if (one) { const s = ws.slice().sort((a, b) => a - b); out.bw = Math.max(.2, Math.min(.92, s[s.length >> 2])); }      // where it is slim, so sleeves and a wide skirt say nothing about its size
+    else if (up) { out.bw = Math.max(.38, Math.min(.92, width)); const X = Math.round(ax * (w - 1)); let yh = h - 1; while (yh > 0 && !on(yh * w + X)) yh--; out.dy = Math.max(0, Math.min(.15, 1 - (yh + 1) / h)); }
     else out.ww = Math.max(.3, Math.min(.95, width));
   }
   return out;

@@ -153,3 +153,41 @@ test("a locked piece wins over a colour to avoid, and does not change what goes 
   const tint = id => id === "t0" || id === "b1" ? -1 : 0, seen = tally({ top: wheel(T3, 0, true), bot: wheel(B3), tint }); assert.ok(Object.keys(seen).every(k => k.startsWith("null"))); const s = share(seen, 1, 1); near(s / (1 - s), .3);
   const w = around({ k: "top", i: 0, top: wheel(["t0", "t1"]), bot: wheel(B3), today: TODAY, raters: [FLAT[0]], tint: id => id === "t0" ? -1 : 0, rnd: seeded(1) }); assert.equal(w[0].t, 0);
 });
+
+/* ── dresses and suits ── A piece on the top wheel that is a whole outfit by itself: ones says which. */
+const TD = { ids: ["t0", "t1", "d0"], cur: 0, hold: false, ones: [false, false, true] };
+const spread = (o, n = 4000) => { const out = {}; for (let i = 0; i < n; i++) { const r = pickOutfit({ today: TODAY, ...o, rnd: () => (i + .5) / n }), k = JSON.stringify([r.top ?? o.top.cur, r.bot ?? null]); out[k] = (out[k] || 0) + 1; } return out; };
+test("a dress comes up as one outfit, not once for each bottom", () => {
+  const s = spread({ top: { ...TD, ids: ["t0", "t1", "d0"] }, bot: wheel(["b0", "b1", "b2", "b3", "b4"]) }); near(s["[2,null]"] / 4000, 1 / 5); assert.equal(Object.keys(s).length, 5);
+});
+test("a dress has no bottom, and a top never comes without one", () => {
+  for (const cur of [0, 2]) for (const k of Object.keys(spread({ top: { ...TD, cur }, bot: wheel(["b0", "b1"], 1) }))) { const [t, b] = JSON.parse(k); assert.equal(t === 2, b === null, k); }
+});
+test("from a dress every bottom may come next, also the one that was on before it", () => {
+  assert.deepEqual(Object.keys(spread({ top: { ...TD, cur: 2 }, bot: wheel(["b0", "b1"], 1) })).sort(), ["[0,0]", "[0,1]", "[1,0]", "[1,1]"]);
+});
+test("a locked bottom keeps dresses away, and a locked dress stays", () => {
+  assert.ok(Object.keys(spread({ top: TD, bot: wheel(["b0", "b1"], 0, true) })).every(k => JSON.parse(k)[0] !== 2));
+  const o = { top: { ...TD, cur: 2, hold: true }, bot: wheel(["b0", "b1"]), sho: wheel(["s0", "s1"]) }; for (let i = 0; i < 50; i++) { const r = pickOutfit({ today: TODAY, ...o, rnd: seeded(i) }); assert.deepEqual([r.top, r.bot, r.sho], [null, null, 1]); }
+  for (const c of lookbook({ ...o, today: TODAY, raters: FLAT, rnd: seeded(1) })) assert.deepEqual([c.t, c.b], [2, null]);
+});
+test("a closet of dresses and shoes alone still turns", () => {
+  const o = { top: { ids: ["d0", "d1"], cur: 0, hold: false, ones: [true, true] }, bot: wheel([]), sho: wheel(["s0", "s1"]) }; assert.deepEqual(pickOutfit({ today: TODAY, ...o, rnd: seeded(1) }), { top: 1, bot: null, sho: 1 });
+  assert.deepEqual(pickOutfit({ today: TODAY, ...o, top: { ids: ["d0"], cur: 0, hold: false, ones: [true] }, rnd: seeded(1) }), { top: null, bot: null, sho: 1 });
+  assert.equal(lookbook({ ...o, today: TODAY, raters: FLAT, rnd: seeded(1) }).length, 3); assert.ok(ideas({ ...o, today: TODAY, raters: FLAT, rnd: seeded(1) }).length > 1); assert.ok(around({ k: "sho", i: 0, ...o, today: TODAY, raters: FLAT, rnd: seeded(1) }).every(x => x.b === null && x.s === 0));
+  assert.deepEqual(lookbook({ top: wheel(["t0"]), bot: wheel([]), today: TODAY, raters: FLAT }), []);
+});
+test("a dress worn yesterday rests like any outfit", () => {
+  const o = { top: { ...TD, cur: 0 }, bot: wheel(["b0", "b1"]) }, odds = log => { const s = spread({ ...o, log }); return s["[2,null]"] / 4000; }; const usual = odds({}), tired = odds({ "2026-12-21": ["d0", "d0"] }), again = odds({ "2026-12-01": ["d0", "d0"], "2026-12-02": ["t1", "b1"] }); near(tired, .5 * .2 / (1 + .5 * .2)); assert.ok(again > usual * .9, usual + " " + again);
+});
+test("a very large closet with a dress weighs it like any other outfit", () => {
+  const ids = (c, n) => Array.from({ length: n }, (_, i) => c + i), top = { ids: [...ids("t", 80), ...ids("d", 20)], cur: 0, hold: false, ones: [...Array(80).fill(false), ...Array(20).fill(true)] }, o = { top, bot: wheel(ids("b", 60)), sho: wheel(ids("s", 40)) }; let n = 0; const rnd = seeded(3); for (let i = 0; i < 60; i++) if (pickOutfit({ today: TODAY, ...o, rate: l => l.map(p => p.b === null ? 80 * 60 / 20 : 1), rnd }).bot === null) n++; assert.ok(n > 15 && n < 45, n + " of 60");
+});
+test("the only bottom being put away does not take the dresses with it", () => {
+  const may = rulesOf({ ...blankMore(), away: { b0: true } }); for (let i = 0; i < 20; i++) assert.equal(pickOutfit({ top: { ...TD, cur: 0 }, bot: wheel(["b0"]), today: TODAY, may, rnd: seeded(i) }).top, 2);
+});
+test("a suit stays together, unless one half is locked or cannot come", () => {
+  const M = { ...blankMore(), suits: { "b1|l1": true } }, o = { top: wheel(["t0", "t1", "t2"]), bot: wheel(["b0", "b1", "b2"], 0), lay: { ids: [null, "l1", "l2"], cur: 0, hold: false, open: false }, today: TODAY }, all = may => { const r = []; for (let i = 0; i < 400; i++) { const p = pickOutfit({ ...o, may, rnd: seeded(i) }); r.push(["b0", "b1", "b2"][p.bot] + [null, "l1", "l2"][p.lay]); } return r; };
+  const seen = all(rulesOf(M)); assert.ok(seen.includes("b1l1") && seen.includes("b2l2") && !seen.some(x => x.includes("b1") !== x.includes("l1")), [...new Set(seen)].join()); assert.ok(all(rulesOf(M, ["b1"])).includes("b1null")); assert.ok(all(rulesOf({ ...M, away: { l1: true } })).includes("b1null"));
+  const held = pickOutfit({ ...o, bot: wheel(["b0", "b1", "b2"], 1, true), may: rulesOf(M, ["b1"]), rnd: seeded(1) }); assert.ok(!held.none);
+});
