@@ -1,7 +1,7 @@
 /* Everything Almira keeps that came after the first two names in data.js: extras and one-pieces, details, what Rev never wears together, plans, and what was learned.
    It lives under a name of its own, so an older copy of the app, still open somewhere, saves around it without losing any of it. */
-import { cleanIds, cleanOwn, ISO, num, outfit, sameOutfit, str } from "./data.js?v=37";
-import { TRAITS } from "./style.js?v=37";
+import { cleanIds, cleanOwn, ISO, num, outfit, sameOutfit, str } from "./data.js?v=38";
+import { CUT, TRAITS } from "./style.js?v=38";
 /* items: extras (k: "ext") and one-pieces (k: "one"), in the form of own; what kind they are is with all other details, in facts.
    Lists by name, all { key: value }. with: a day, or an outfit as text -> ids of the extras. info: id -> { brand, price, got, note, fav }. away, out: id -> true, for put away and never suggested.
    never, suits: "a|b" -> true, two pieces never together or always together. felt: day -> 1 or -1. plan: day -> outfit. shots: day -> { w, h }, the size of a photo of that day.
@@ -58,6 +58,11 @@ export function joinMore(mine, theirs, here, there) {
   const other = d => here.log[d] && !sameOutfit(here.log[d], there.log[d]); for (const n of MAPS) { const t = { ...theirs[n] }; if (["with", "ctx", "felt"].includes(n)) for (const d of Object.keys(t)) if (isDay(d) && other(d)) delete t[d]; r[n] = { ...t, ...mine[n] }; }
   for (const n of SINGLES) if (JSON.stringify(mine[n]) === JSON.stringify(none[n])) r[n] = theirs[n]; return cleanMore(r);
 }
+
+/* The cut of a piece: what the photo reader found, and what Rev said, which it never overwrites. found: { rise: "high", ... }; what is not in CUT is dropped. Taken back with an empty value. */
+const cutTo = (M, id, next, own) => { const { said: _, ...r } = next, list = CUTS.filter(n => r[n] && own.includes(n)); if (list.length) r.said = list; if (Object.keys(r).length) M.cuts[id] = r; else delete M.cuts[id]; }, isCut = (n, v) => !!CUT[n] && CUT[n].some(([x]) => x === v);
+export function readCut(M, id, found) { const was = M.cuts[id] || {}, own = was.said || []; cutTo(M, id, { ...was, ...Object.fromEntries(Object.entries(found).filter(([n, v]) => isCut(n, v) && !own.includes(n))) }, own); }
+export function sayCut(M, id, part, v) { const was = { ...M.cuts[id] }, own = (was.said || []).filter(n => n !== part); if (v && !isCut(part, v)) return; if (v) was[part] = v; else delete was[part]; cutTo(M, id, was, v ? [...own, part] : own); }
 
 /* A piece goes, and with it what is known of it here. The days it was worn stay. Returns what puts it back. */
 export function takeOut(M, id) {

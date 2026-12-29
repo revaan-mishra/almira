@@ -1,20 +1,20 @@
-import { alikePrint, loadImage, loadLarge, cutout, measure, printOf, toBlob, readURL } from "./cut.js?v=37";
-import { blank, cleanBin, cleanIds, FACE, keeper, LARGE, lostPhotos, outfit, photosOf, sameOutfit, unsavedOf, withPiece } from "./data.js?v=37";
-import { merge, packBackup, readBackup } from "./backup.js?v=37";
-import { blankMore, DAYPIC, joinMore, moreKeeper, rulesOf, takeOut } from "./more.js?v=37";
-import { around, habitsOf, ideas, lookbook, pickOutfit, seeded } from "./pick.js?v=37";
-import { boost, eleven, ENOUGH, evidence, leans, learn, mean, sayings, sentence, usualOf } from "./taste.js?v=37";
-import { KINDS, describe, factsOf, groupOf, grown, looksOf, ownFirst, railOf, rails, rater, startVibes, wear } from "./style.js?v=37";
-import { DEMO, FIRST18, T0, B0 } from "./samples.js?v=37";
-import { cloth, draw, extent, hungUp, isOne, room, tuck } from "./figure.js?v=37";
-import { guessLine, lineOf, shapeFrom } from "./layer.js?v=37";
-import { SORTS, crown, extrasAt, layDown, placeOf, sameOn, sketched, swapped } from "./extras.js?v=37";
-import { makeRail } from "./rail.js?v=37";
-import { makeCord } from "./cord.js?v=37";
-import { ORDER, W, clash, cur, look, makeStage, onlyOne } from "./stage.js?v=37";
-import { LETTERS, askPicture, askWords, laidPicture, rivals, sized, whichOf } from "./share.js?v=37";
-import { begin, sheets } from "./sheet.js?v=37";
-import { addDays, COLOURS, colourName, counts, month, ymd } from "./yours.js?v=37";
+import { alikePrint, loadImage, loadLarge, cutout, measure, printOf, toBlob, readURL } from "./cut.js?v=38";
+import { blank, cleanBin, cleanIds, FACE, keeper, LARGE, lostPhotos, outfit, photosOf, sameOutfit, unsavedOf, withPiece } from "./data.js?v=38";
+import { merge, packBackup, readBackup } from "./backup.js?v=38";
+import { blankMore, DAYPIC, joinMore, moreKeeper, rulesOf, sayCut, takeOut } from "./more.js?v=38";
+import { around, habitsOf, ideas, lookbook, pickOutfit, seeded } from "./pick.js?v=38";
+import { boost, eleven, ENOUGH, evidence, leans, learn, mean, sayings, sentence, usualOf } from "./taste.js?v=38";
+import { CUT, CUT_FOR, KINDS, describe, factsOf, groupOf, grown, looksOf, ownFirst, railOf, rails, rater, startVibes, wear } from "./style.js?v=38";
+import { DEMO, FIRST18, T0, B0 } from "./samples.js?v=38";
+import { cloth, draw, extent, hungUp, isOne, room, tuck } from "./figure.js?v=38";
+import { guessLine, lineOf, shapeFrom } from "./layer.js?v=38";
+import { SORTS, crown, extrasAt, layDown, placeOf, sameOn, sketched, swapped } from "./extras.js?v=38";
+import { makeRail } from "./rail.js?v=38";
+import { makeCord } from "./cord.js?v=38";
+import { ORDER, W, clash, cur, look, makeStage, onlyOne } from "./stage.js?v=38";
+import { LETTERS, askPicture, askWords, laidPicture, rivals, sized, whichOf } from "./share.js?v=38";
+import { begin, sheets } from "./sheet.js?v=38";
+import { addDays, COLOURS, colourName, counts, month, ymd } from "./yours.js?v=38";
 
 const DEMO_ID = new Set(DEMO.map(x => x.id)), SAMPLES = DEMO.filter(x => !x.retired);
 
@@ -466,7 +466,7 @@ $("oneX").onclick = closeOne; $("oneOn").onclick = () => { const x = BY.get(oneI
 $("oneEd").onclick = () => { const id = oneId; closeOne(); openEdit(id); }; $("oneRm").onclick = () => { const id = oneId; closeOne(); removePiece(id); };
 const many = (n, one, more) => n + " " + (n === 1 ? one : more || one + "s");
 function renderAll() {
-  words(); setText($("cStat"), many(everything().length, "piece")); if (!$("vCloset").hidden) { days(); tasteShow(); picksShow(); } if (!$("vIdeas").hidden) book(); if (!$("vYours").hidden) yours(); if (LK) lookShow();
+  words(); setText($("cStat"), many(everything().length, "piece")); if (!$("vCloset").hidden) { days(); tasteShow(); picksShow(); youShow(); } if (!$("vIdeas").hidden) book(); if (!$("vYours").hidden) yours(); if (LK) lookShow();
 }
 
 /* ───────────── actions ───────────── */
@@ -525,7 +525,7 @@ sndShow();
 const VIEWS = { ideas: "vIdeas", closet: "vCloset", yours: "vYours" };
 function view(name) {
   document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === (name === "yours" ? "closet" : name))); const was = at_; for (const v in VIEWS) $(VIEWS[v]).hidden = v !== name; $("toast").classList.remove("on"); cover(); trail(name);
-  if (name === "ideas") { if (was !== name) { I.edit = false; I.run = Math.floor(Math.random() * 2 ** 31); $("vIdeas").scrollTop = 0; } book(); } if (name === "closet") { days(); tasteShow(); picksShow(); } if (name === "yours") { if (was !== name) { const d = new Date(); Y.at = [d.getFullYear(), d.getMonth() + 1]; $("vYours").scrollTop = 0; } yours(); }
+  if (name === "ideas") { if (was !== name) { I.edit = false; I.run = Math.floor(Math.random() * 2 ** 31); $("vIdeas").scrollTop = 0; } book(); } if (name === "closet") { days(); tasteShow(); picksShow(); youShow(); } if (name === "yours") { if (was !== name) { const d = new Date(); Y.at = [d.getFullYear(), d.getMonth() + 1]; $("vYours").scrollTop = 0; } yours(); }
 }
 /* What lies behind an open screen or window cannot be pressed or reached with the keyboard. */
 const onOutfit = () => Object.values(VIEWS).every(id => $(id).hidden), boxed = () => Object.keys(BOXES).some(id => !$(id).hidden);
@@ -596,19 +596,35 @@ function tasteShow() {
 $("learn").onclick = () => edit(() => { M.taste.on = !M.taste.on; });
 $("startOver").onclick = () => { let from, pins; edit(() => { from = M.taste.from; pins = M.pins; M.taste.from = ymd(new Date()); M.pins = {}; }); toast("Almira forgot what it learned", "Undo", () => edit(() => { M.taste.from = from; M.pins = pins; })); };
 
-/* How Almira picks: how soon an outfit may come back, how much each Shuffle changes, and colours. A colour is liked, to be avoided, or neither. tinting: which of the two is being chosen. */
-let tinting = null;
+/* A line with something to choose under it: what is chosen so far, and a button that opens the choices. unfolded: which line is open. all: [value, words, colour]. */
+let unfolded = null;
+function chooseLine(id, on, all, words, pick) {
+  const row = $(id), open = unfolded === id, box_ = row.querySelector(".chips"), b = row.querySelector("button"); setText(row.querySelector("p"), words || "None chosen"); setText(b, open ? "Done" : "Choose"); b.setAttribute("aria-expanded", open); b.onclick = () => { unfolded = open ? null : id; picksShow(); youShow(); }; box_.hidden = !open; if (!open) { box_.textContent = ""; return; }
+  if (!box_.children.length) for (const [v, t, dot] of all) { const l = el("label"), i = el("input"), s = el("span", null, t); i.type = "checkbox"; i.value = v; if (dot) { const d = el("i"); d.style.background = dot; s.prepend(d); } i.onchange = () => edit(() => pick(v, i.checked)); l.append(i, s); box_.append(l); }
+  for (const i of box_.querySelectorAll("input")) i.checked = on.includes(i.value);
+}
+/* One of two lists that exclude each other: colours liked or avoided, parts shown or softened. order: how the list is kept. */
+const either = (k, other, order) => (v, yes) => { M.you[k] = order.filter(x => x === v ? yes : M.you[k].includes(x)); if (yes) M.you[other] = M.you[other].filter(x => x !== v); };
+/* How Almira picks: how soon an outfit may come back, how much each Shuffle changes, and colours. A colour is liked, to be avoided, or neither. */
 function picksShow() {
   const { rest, less, vary } = M.picks, near = [0, 3, 7, 14].reduce((a, b) => Math.abs(b - rest) < Math.abs(a - rest) ? b : a); for (const [n, v] of [["pkR", near], ["pkV", vary]]) for (const i of document.querySelectorAll("#picks input[name=" + n + "]")) i.checked = +i.value === v; $("pkL").setAttribute("aria-checked", less);
-  for (const [k, id] of [["like", "pkY"], ["avoid", "pkN"]]) {
-    const on = M.you[k], row = $(id), open = tinting === k, box_ = row.querySelector(".chips"), b = row.querySelector("button"); setText(row.querySelector("p"), on.length ? up_(listed(on)) : "None chosen"); setText(b, open ? "Done" : "Choose"); b.setAttribute("aria-expanded", open); box_.hidden = !open; if (!open) { box_.textContent = ""; continue; }
-    if (!box_.children.length) for (const c of COLOURS) { const l = el("label"), i = el("input"), t = el("span", null, up_(c)), dot = el("i"); i.type = "checkbox"; i.value = c; dot.style.background = SWATCH[c]; t.prepend(dot); i.onchange = () => edit(() => { const other = k === "like" ? "avoid" : "like"; M.you[k] = COLOURS.filter(x => x === c ? i.checked : M.you[k].includes(x)); if (i.checked) M.you[other] = M.you[other].filter(x => x !== c); }); l.append(i, t); box_.append(l); }
-    for (const i of box_.querySelectorAll("input")) i.checked = on.includes(i.value);
-  }
+  const all = COLOURS.map(c => [c, up_(c), SWATCH[c]]); for (const [k, other, id] of [["like", "avoid", "pkY"], ["avoid", "like", "pkN"]]) chooseLine(id, M.you[k], all, M.you[k].length && up_(listed(M.you[k])), either(k, other, COLOURS));
 }
+/* The style knowledge is large and only needed now and then, so it comes after everything else. */
+let guide = null, fetched = null; const learnStyle = () => fetched = fetched || import("./expert.js?v=38").then(x => { guide = x; youShow(); return x; }, () => { fetched = null; return null; });
+/* About you: what Rev wants from clothes, and parts to show or soften. All of it is empty until Rev chooses something, and none of it is ever guessed. */
+function youShow() {
+  const { goals, show, soften } = M.you; $("abX").hidden = !(goals.length + show.length + soften.length); if (!guide || !$("you_").open) return;
+  const parts = guide.entries("part"), names = l => l.length && up_(listed(l.map(id => guide.entry("part", id)).filter(Boolean).map(p => small1(p.name)))), can = guide.entries("group").filter(g => ["look", "line"].includes(g.id)).flatMap(g => g.goals.split(",")).map(id => [id, guide.entry("goal", id).name]), mine = goals.filter(id => guide.entry("goal", id)), lost = mine.filter(id => !guide.followed(mine).includes(id)), name = id => guide.entry("goal", id).name;
+  chooseLine("abG", goals, can, mine.length && up_(listed(mine.map(id => small1(name(id))))), (v, yes) => { M.you.goals = yes ? [...M.you.goals, v] : M.you.goals.filter(x => x !== v); });
+  setText($("abW"), lost.length ? name(lost[0]) + " pulls against " + small1(name(mine.find(id => guide.opposed(id, lost[0])))) + ". Almira follows the one you chose first." : ""); $("abW").hidden = !lost.length;
+  for (const [k, other, id] of [["show", "soften", "abS"], ["soften", "show", "abF"]]) chooseLine(id, M.you[k], parts.map(p => [p.id, p.name]), names(M.you[k]), either(k, other, parts.map(p => p.id)));
+}
+$("you_").addEventListener("toggle", async () => { if ($("you_").open && !await learnStyle()) toast("This could not be loaded. Try again in a moment"); youShow(); });
+$("abX").onclick = () => { let was; edit(() => { was = M.you; M.you = { ...blankMore().you, like: was.like, avoid: was.avoid }; }); toast("Cleared", "Undo", () => edit(() => { M.you = { ...was, like: M.you.like, avoid: M.you.avoid }; })); }; $("youF").addEventListener("submit", e => e.preventDefault());
 const up_ = t => t[0].toUpperCase() + t.slice(1), SWATCH = { black: "#1b1a1c", white: "#f7f6f2", grey: "#8b8b8a", navy: "#232c49", blue: "#4a78b8", green: "#4a6b45", brown: "#6e4b33", beige: "#d8c6a6", red: "#ab2430", pink: "#e3a3b1", purple: "#6a4a80", yellow: "#e0b53a", orange: "#d9762f" };
 $("picks").addEventListener("change", e => { const n = e.target.name, v = +e.target.value; if (n === "pkR") edit(() => { M.picks.rest = v; }); else if (n === "pkV") edit(() => { M.picks.vary = v; }); }); $("picks").addEventListener("submit", e => e.preventDefault());
-$("pkL").onclick = () => edit(() => { M.picks.less = !M.picks.less; }); for (const [k, id] of [["like", "pkY"], ["avoid", "pkN"]]) $(id).querySelector("button").onclick = () => { tinting = tinting === k ? null : k; picksShow(); };
+$("pkL").onclick = () => edit(() => { M.picks.less = !M.picks.less; });
 
 /* The last seven days. There once something was worn, or there are clothes to wear. */
 function days() {
@@ -784,14 +800,18 @@ function pieceForm(host, name) {
   const layer = el("fieldset"), both = el("div", "chips"), over = input("checkbox", "over", 1, "Also works as a layer"), open = input("checkbox", "open", 1, "Opens all the way down"), spot = el("div", "spot"), hint = el("p", null, "Drag the dots if they are off the collar or the front.");
   kinds.append(el("legend", null, "What is it?"), chips); both.append(over, open); layer.append(el("legend", null, "As a layer"), both, spot); const where = lineBox(spot); spot.append(hint); more.append(sum);
   for (const [g, label, opts] of DETAILS) { const f = el("fieldset"), seg = el("div", "seg"); f.dataset.g = g; f.append(el("legend", null, label)); opts.forEach(o => seg.append(input("radio", g, ...o))); f.append(seg); more.append(f); }
-  host.append(kinds, layer, more);
+  /* The cut: only what Rev touches here counts as said. */
+  for (const [g, label] of [["rise", "Waist"], ["length", "Length"], ["neck", "Neck"], ["surface", "Surface"]]) { const f = el("fieldset"), opts = [["", "Not sure"], ...CUT[g]], seg = el("div", "seg" + (opts.length > 4 ? " six" : "")); f.dataset.c = g; f.append(el("legend", null, label)); opts.forEach(o => seg.append(input("radio", "-" + g, ...o))); f.append(seg); more.append(f); }
+  let told = {}; host.append(kinds, layer, more);
   const put = (g, v) => { const i = host.querySelector("input[name=" + name + g + '][value="' + v + '"]'); if (i) i.checked = true; };
   const say = () => { sum.textContent = DETAILS.filter(d => d[0] !== "fit" || type !== "sho").map(([g, , opts]) => { const t = (opts.find(o => String(o[0]) === read(g)) || opts[1])[1]; return t + (g === "fit" ? " fit" : g === "weight" ? " weight" : g === "pat" && t !== "Plain" ? " pattern" : ""); }).join(", ").toLowerCase().replace(/^./, c => c.toUpperCase()); };
   const usual = f => { for (const g of ["fit", "dress", "weight"]) put(g, f[g]); say(); }, isLayer = () => type === "lay" || type === "top" && tick("over").checked;
   const layers = () => { layer.hidden = type !== "top" && type !== "lay"; over.hidden = type === "lay"; open.hidden = !isLayer(); spot.hidden = !isLayer() || !photo; where.opens(tick("open").checked); };
-  host.addEventListener("change", e => { const g = e.target.name.slice(name.length); if (g === "kind") { usual(KINDS[type][e.target.value]); tick("open").checked = !!KINDS[type][e.target.value].open; } else say(); layers(); });
+  host.addEventListener("change", e => { const g = e.target.name.slice(name.length); if (g[0] === "-") { told[g.slice(1)] = e.target.value; return; } if (g === "kind") { usual(KINDS[type][e.target.value]); tick("open").checked = !!KINDS[type][e.target.value].open; } else say(); layers(); });
   return {
-    set(k, f) { type = k; host.classList.toggle("pick", k === "ext"); chips.textContent = ""; for (const id in KINDS[k]) chips.append(input("radio", "kind", id, KINDS[k][id].n)); const v = f || factsOf({ k }); put("kind", KINDS[k][v.kind] ? v.kind : "other"); put("pat", v.pat); usual(v); tick("over").checked = !!v.over; tick("open").checked = f ? !!v.open : k === "lay"; more.open = false; more.hidden = k === "ext"; more.querySelector("[data-g=fit]").hidden = k === "sho"; layers(); },
+    set(k, f, cut = {}) { type = k; told = {}; for (const x of more.querySelectorAll("[data-c]")) { x.hidden = !CUT_FOR[k].includes(x.dataset.c); put("-" + x.dataset.c, cut[x.dataset.c] || ""); } host.classList.toggle("pick", k === "ext"); chips.textContent = ""; for (const id in KINDS[k]) chips.append(input("radio", "kind", id, KINDS[k][id].n)); const v = f || factsOf({ k }); put("kind", KINDS[k][v.kind] ? v.kind : "other"); put("pat", v.pat); usual(v); tick("over").checked = !!v.over; tick("open").checked = f ? !!v.open : k === "lay"; more.open = false; more.hidden = k === "ext"; more.querySelector("[data-g=fit]").hidden = k === "sho"; layers(); },
+    /* What Rev said about the cut, { part: value }, with "" for not sure. */
+    cut: () => told,
     /* The photo to put the dots on. line: where they start. */
     photo(img, line) { photo = img; where.set(img, line, tick("open").checked); layers(); }, fresh() { photo = null; where.clear(); },
     get: () => type === "ext" ? { kind: read("kind") || "" } : ({ kind: read("kind"), fit: +read("fit"), dress: +read("dress"), weight: +read("weight"), pat: +read("pat"), ...(type === "top" && { over: tick("over").checked }), ...(isLayer() && { open: tick("open").checked }), ...(isLayer() && where.get() && { line: where.get() }) })
@@ -858,7 +878,7 @@ $("dlgF").addEventListener("submit", async e => {
     const kind = kindOf(), m = measure(D.res.canvas, kind, D.res.mode), id = "u-" + (Math.random().toString(36) + "00000000").slice(2, 10), name = $("nm").value.trim().slice(0, 60);
     const blob = await toBlob(D.res.canvas);
     if (!(await store(id, blob))) { D.busy = false; $("dAdd").disabled = false; dMsg(NO_ROOM, true); return; }
-    have(id, blob); hold(); const more = addForm.get(), file = D.file; edit(() => { (IN_MORE.includes(kind) ? M.items : S.own).push({ id, k: kind, c: nextCode(kind), n: name, ...m }); S.facts[id] = more; M.since[id] = ymd(new Date()); }, id); D.added++; D.last = kind; D.said = null; D.what = ""; D.told = (name || "New " + (IN_MORE.includes(kind) && more.kind !== "other" ? KINDS[kind][more.kind].n.toLowerCase() : ONE[kind])) + " added. "; large(await keepLarge(id, file)); if (D.run === run) await nextPhoto(); D.told = "";
+    have(id, blob); hold(); const more = addForm.get(), cut = Object.entries(addForm.cut()), file = D.file; edit(() => { (IN_MORE.includes(kind) ? M.items : S.own).push({ id, k: kind, c: nextCode(kind), n: name, ...m }); S.facts[id] = more; M.since[id] = ymd(new Date()); for (const [c, v] of cut) sayCut(M, id, c, v); }, id); D.added++; D.last = kind; D.said = null; D.what = ""; D.told = (name || "New " + (IN_MORE.includes(kind) && more.kind !== "other" ? KINDS[kind][more.kind].n.toLowerCase() : ONE[kind])) + " added. "; large(await keepLarge(id, file)); if (D.run === run) await nextPhoto(); D.told = "";
   } catch (err) { dMsg("That piece could not be saved. Try a smaller photo.", true); $("dAdd").disabled = false; }
   if (D.run === run) D.busy = false;
 });
@@ -891,19 +911,19 @@ $("faceF").addEventListener("change", async e => {
 const edPhoto = (x, k) => { const im = pics[x.id]; if (im && (k === "top" || k === "lay")) { const s = k === x.k && (S.facts[x.id] || {}).line; edForm.photo(im, s || (x.neck && x.neck.l.length > 1 ? lineOf(x) : guessLine(cloth(im), x.ax, x.w / x.h))); } };
 function openEdit(id) {
   const x = BY.get(id); if (!x) return; edId = id; $("edN").value = x.n; $("edOwn").hidden = $("edType").hidden = !!x.demo; $("edT").textContent = x.demo ? title(x) : "Edit this piece"; edForm.fresh();
-  document.querySelector("#edF input[name=ek][value=" + x.k + "]").checked = true; $("edMsg").textContent = ""; edForm.set(x.k, facts(x)); edPhoto(x, x.k); face = undefined; showFace(x.k); edNew = null; $("edAgain").hidden = true; photo(x).then(() => { if (edId === id && !edNew) showPic(); }); showPic(); if (!x.demo) idb.get(id + LARGE).then(r => { if (edId === id) $("edAgain").hidden = !(r && r.blob); }, () => { });
+  document.querySelector("#edF input[name=ek][value=" + x.k + "]").checked = true; $("edMsg").textContent = ""; edForm.set(x.k, facts(x), M.cuts[id]); edPhoto(x, x.k); face = undefined; showFace(x.k); edNew = null; $("edAgain").hidden = true; photo(x).then(() => { if (edId === id && !edNew) showPic(); }); showPic(); if (!x.demo) idb.get(id + LARGE).then(r => { if (edId === id) $("edAgain").hidden = !(r && r.blob); }, () => { });
   edWas = edNow(); $("ed").hidden = false; cover(); begin(x.demo ? $("eKind").querySelector("input:checked") : $("edN"));
 }
 /* Pulled down, or left with Back or a press beside it: what was changed is not saved, but it is not lost either. */
-const edNow = () => JSON.stringify([$("edN").value, (document.querySelector("#edF input[name=ek]:checked") || {}).value, edForm.get(), face === undefined ? 0 : face ? 1 : 2, edNew ? [edNew.turns % 4, !!edNew.src, edNew.tol] : 0]); let edWas = "";
+const edNow = () => JSON.stringify([$("edN").value, (document.querySelector("#edF input[name=ek]:checked") || {}).value, edForm.get(), edForm.cut(), face === undefined ? 0 : face ? 1 : 2, edNew ? [edNew.turns % 4, !!edNew.src, edNew.tol] : 0]); let edWas = "";
 function leaveEdit() {
   const id = edId, f = face, p = edNew, was = edWas, lost = edNow() !== was; closeEdit(); if (!lost) return;
   toast("Your changes were not saved", "Go back", () => { if (!BY.get(id) || boxed()) return; edId = id; face = f; edNew = p; edWas = was; $("ed").hidden = false; cover(); $("edT").tabIndex = -1; $("edT").focus({ preventScroll: true }); });
 }
 function closeEdit() { const b = partsEl.querySelector('.pr[data-id="' + edId + '"]'); $("ed").hidden = true; edId = null; cover(); if (b) b.focus({ preventScroll: true }); }
-$("edType").addEventListener("change", e => { const x = BY.get(edId); edForm.fresh(); edForm.set(e.target.value, e.target.value === x.k ? facts(x) : undefined); edPhoto(x, e.target.value); showFace(e.target.value); if (edNew && edNew.src) recut(); else showPic(); });
+$("edType").addEventListener("change", e => { const x = BY.get(edId); edForm.fresh(); edForm.set(e.target.value, e.target.value === x.k ? facts(x) : undefined, M.cuts[x.id]); edPhoto(x, e.target.value); showFace(e.target.value); if (edNew && edNew.src) recut(); else showPic(); });
 $("edF").addEventListener("submit", async e => {
-  e.preventDefault(); const id = edId, x = BY.get(id), more = edForm.get(); if (!x || !x.demo && !allMine().some(o => o.id === id)) { closeEdit(); return; }
+  e.preventDefault(); const id = edId, x = BY.get(id), more = edForm.get(), cut = Object.entries(edForm.cut()); if (!x || !x.demo && !allMine().some(o => o.id === id)) { closeEdit(); return; }
   const n = $("edN").value.trim().slice(0, 60), k = document.querySelector("#edF input[name=ek]:checked").value; let again = {}; if (k === "ext" && !more.kind) { $("edMsg").textContent = "Say which kind of extra it is first."; return; }
   const next = x.demo ? null : edNew; if (k !== x.k || next) try { again = { ...measure(next ? next.c : await loadImage(blobs.get(id)), k, next ? next.mode : x.photo ? "photo" : "cut"), ...(k !== x.k && { k, c: nextCode(k) }) }; }      // a waistband sits elsewhere than a hem, so measure again
   catch (err) { $("edMsg").textContent = "The photo could not be read, so the type stays as it was."; return; }
@@ -912,7 +932,7 @@ $("edF").addEventListener("submit", async e => {
   if (now) try { blob = await toBlob(now.c); } catch (err) { $("edMsg").textContent = "The front view could not be saved. Try a smaller photo."; return; }
   if (edId !== id) return; if (now && !(await store(id + FACE, blob))) { $("edMsg").textContent = NO_ROOM; return; }
   if (next) have(id, cut_); if (now) { have(id + FACE, blob); again.front = { w: now.c.width, h: now.c.height }; } else if (off) { dropPhoto(id + FACE); idb.del(id + FACE).catch(() => { }); }
-  edit(() => { S.facts[id] = k === x.k ? { ...S.facts[id], ...more } : more; const y = allMine().find(o => o.id === id); if (y) { if (off) delete y.front; Object.assign(y, again, { n }); const [from, to] = IN_MORE.includes(k) ? [S.own, M.items] : [M.items, S.own], i = from.indexOf(y); if (i >= 0) { from.splice(i, 1); to.push(y); } } }); if (now || next) rebuild(); if (edId === id) closeEdit(); toast("Saved");
+  edit(() => { S.facts[id] = k === x.k ? { ...S.facts[id], ...more } : more; for (const [c, v] of cut) sayCut(M, id, c, v); const y = allMine().find(o => o.id === id); if (y) { if (off) delete y.front; Object.assign(y, again, { n }); const [from, to] = IN_MORE.includes(k) ? [S.own, M.items] : [M.items, S.own], i = from.indexOf(y); if (i >= 0) { from.splice(i, 1); to.push(y); } } }); if (now || next) rebuild(); if (edId === id) closeEdit(); toast("Saved");
 });
 $("edX").onclick = closeEdit;
 
@@ -1133,10 +1153,11 @@ const intro = firstVisit && !still && fromAddress() === "outfit";
 openDoors(!intro);
 
 doorW(); rebuild(); openToday(); renderAll(); size(); document.body.classList.remove("boot");      // nothing shows before it works
+setTimeout(learnStyle, 4000);                                                                                            // ready before it is asked for, and kept for when there is no network
 new ResizeObserver(size).observe($("stage"));
 cabinet.classList.add("soon"); const firstOnes = wanted(ORDER.map(cur).map(look)); urgent--; firstOnes.then(() => { began = true; st.paint(); cabinet.classList.remove("soon"); setTimeout(tune, 500); if (intro && cabinet.classList.contains("shut") && !handled) entry = setTimeout(() => openDoors(true), 320); return later([...BY.values()].filter(x => x.src && !x.retired)); }).then(() => { if (!st.busy()) st.paint(); });
 if (fromAddress() === "outfit") trail("outfit"); else goTo(fromAddress());      // an address that no longer leads anywhere goes away
-let shape0 = ""; new ResizeObserver(() => { const now = [innerWidth, innerHeight].join(); size(); if (now !== shape0) { shape0 = now; words(); if (!$("vCloset").hidden) { days(); tasteShow(); picksShow(); } if (!$("vIdeas").hidden) book(); if (!$("vYours").hidden) yours(); } }).observe($("app"));
+let shape0 = ""; new ResizeObserver(() => { const now = [innerWidth, innerHeight].join(); size(); if (now !== shape0) { shape0 = now; words(); if (!$("vCloset").hidden) { days(); tasteShow(); picksShow(); youShow(); } if (!$("vIdeas").hidden) book(); if (!$("vYours").hidden) yours(); } }).observe($("app"));
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
 setInterval(newDay, 60000); addEventListener("pageshow", newDay); document.addEventListener("visibilitychange", () => { if (!document.hidden) newDay(); });
 loadOwn().then(more => { if (more) { rebuild(); if (!handled) { openToday(); renderAll(); } } storeNote(); ready = true; remember(); moveSketch(); });

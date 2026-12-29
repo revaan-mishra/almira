@@ -1,6 +1,6 @@
 /* Which outfits suit a vibe. An outfit is described by neutral traits, and a vibe leans towards some of them. No outfit is ever marked as wrong.
    No page or storage in here, so it can be tested on its own (see tests/). */
-import { lab } from "./cut.js?v=37";
+import { lab } from "./cut.js?v=38";
 
 /* What each kind of piece usually is, until Rev says otherwise. fit 1 slim, 3 loose. dress 1 casual, 3 smart. weight 1 light, 3 heavy. pat 0 plain, 1 fine, 2 bold.
    open: it opens at the front, so as a layer it can be worn open. */
@@ -27,6 +27,13 @@ export const KINDS = {
   one: { dress: { n: "Dress", fit: 2, dress: 2, weight: 1 }, jumpsuit: { n: "Jumpsuit", fit: 2, dress: 2, weight: 2 }, overalls: { n: "Overalls", fit: 3, dress: 1, weight: 2 } },
   ext: Object.fromEntries(Object.entries({ hat: "Hat", scarf: "Scarf", tie: "Tie", belt: "Belt", bag: "Bag", watch: "Watch", glasses: "Glasses", jewel: "Jewellery", socks: "Socks", tights: "Tights" }).map(([k, n]) => [k, { n, fit: 2, dress: 2, weight: 1 }]))
 };
+/* What there is to say about the cut of a piece, beyond the details above: [value, what it is called]. And which of it Rev is asked for on what; the photo reader may fill in all of it. */
+export const CUT = {
+  rise: [["low", "Low"], ["mid", "Mid"], ["high", "High"]], length: [["short", "Short"], ["hip", "To the hip"], ["long", "Long"]], neck: [["round", "Round"], ["v", "V"], ["scoop", "Deep"], ["collar", "Collar"], ["high", "High"]],
+  leg: [["slim", "Slim"], ["straight", "Straight"], ["wide", "Wide"], ["flared", "Flared"], ["tapered", "Tapered"]], sleeve: [["none", "None"], ["short", "Short"], ["long", "Long"]], surface: [["matt", "Matt"], ["shiny", "Shiny"], ["textured", "Textured"]],
+  pattern: [["plain", "Plain"], ["stripes", "Stripes"], ["checks", "Checks"], ["dots", "Dots"], ["flowers", "Flowers"], ["print", "Print"]]
+};
+export const CUT_FOR = { top: ["length", "neck", "surface"], bot: ["rise", "surface"], lay: ["surface"], one: ["neck", "surface"], sho: ["surface"], ext: [] };
 /* The rails in the closet, in the order they hang: what people call these clothes, and the kinds on each. */
 export const RAILS = [["Jackets and coats", "jacket", "coat", "overshirt", "vest"], ["Blazers", "blazer"], ["Hoodies", "hoodie", "sweat"], ["Shirts", "shirt", "blouse"], ["Polos", "polo"], ["T-shirts", "tee", "tank"], ["Sweaters", "knit", "cardigan"], ["Dresses", "dress"], ["Jumpsuits and overalls", "jumpsuit", "overalls"], ["Jeans", "jeans"], ["Pants", "trousers", "chinos", "cargos", "easy", "joggers", "leggings"], ["Skirts", "skirt"], ["Shorts", "shorts"], ["Sneakers", "trainers", "runners"], ["Boots", "boots"], ["Smart shoes", "loafers", "formal", "heels", "flats"], ["Sandals", "sandals"], ["Hats", "hat"], ["Scarves and ties", "scarf", "tie"], ["Belts", "belt"], ["Bags", "bag"], ["Glasses", "glasses"], ["Watches and jewellery", "watch", "jewel"], ["Socks and tights", "socks", "tights"]];
 const REST = { lay: "Other layers", top: "Other tops", bot: "Other bottoms", one: "Other one-pieces", sho: "Other shoes", ext: "Other extras" };
