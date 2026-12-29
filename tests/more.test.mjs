@@ -30,6 +30,9 @@ test("nonsense is dropped, part by part", () => {
   assert.deepEqual(M.felt, {}); assert.deepEqual(M.plan, { "2027-01-03": ["a", "b"] }); assert.deepEqual(M.shots, {}); assert.deepEqual(M.cuts, { a: { leg: "wide" } }); assert.deepEqual(M.you, { ...blankMore().you, show: ["arms"] }); assert.deepEqual(M.taste, blankMore().taste);
   assert.deepEqual(M.ctx, { "2026-12-23": { m: TRAITS.map(() => .12), own: false } }); assert.deepEqual(M.pins, { loose: 1 }); assert.deepEqual(M.since, { a: "2026-12-20" }); assert.deepEqual(M.told, { x: { n: 99, day: "2026-12-20" } }); assert.equal(M.note, null); assert.equal(M.coach, true); assert.equal(M.surprise, undefined);
 });
+test("the occasion of a day is kept, with or without what else was shown", () => {
+  const m = TRAITS.map(() => .5); assert.deepEqual(cleanMore({ ctx: { "2026-12-20": { at: "work" }, "2026-12-21": { m, own: true, at: "party" }, "2026-12-22": { at: 7 }, "2026-12-23": { at: "x".repeat(40) }, "2026-12-24": { m: [1], at: "work" } } }).ctx, { "2026-12-20": { at: "work" }, "2026-12-21": { m, own: true, at: "party" }, "2026-12-24": { at: "work" } });
+});
 test("there is an end to it", () => {
   const items = Array.from({ length: 6000 }, (_, i) => ({ id: "u-" + String(i).padStart(4, "0"), k: "ext" })), days = Object.fromEntries(Array.from({ length: 2500 }, (_, i) => [new Date(Date.UTC(2020, 0, 1 + i)).toISOString().slice(0, 10), { m: TRAITS.map(() => .5) }])), M = cleanMore({ items, ctx: days });
   assert.equal(M.items.length, 5000); assert.equal(Object.keys(M.ctx).length, 2000); assert.ok(M.ctx["2026-11-04"], "the latest days are the ones that stay");

@@ -1,6 +1,6 @@
 /* Which outfits suit a vibe. An outfit is described by neutral traits, and a vibe leans towards some of them. No outfit is ever marked as wrong.
    No page or storage in here, so it can be tested on its own (see tests/). */
-import { lab } from "./cut.js?v=38";
+import { lab } from "./cut.js?v=39";
 
 /* What each kind of piece usually is, until Rev says otherwise. fit 1 slim, 3 loose. dress 1 casual, 3 smart. weight 1 light, 3 heavy. pat 0 plain, 1 fine, 2 bold.
    open: it opens at the front, so as a layer it can be worn open. */
@@ -138,11 +138,12 @@ export function suits(vibe, ds) {
 export const looksOf = (list, P) => list.map(o => describe({ top: P.top[o.t], bot: o.b === null ? P.top[o.t] : P.bot[o.b], lay: o.l === null || !P.lay ? null : P.lay[o.l], open: o.open, sho: o.s === null || !P.sho ? null : P.sho[o.s] }));
 export const chances = (vibe, ds) => { const pull = PULL * Math.sqrt(2 * Math.log(Math.max(2, ds.length))); return suits(vibe, ds).map(v => Math.exp(pull * Math.max(v, -8))); };
 const bulk = (t, l) => l && (l.fit < t.fit || l.weight + t.weight > 4) ? BULK : 1;
-/* all: every vibe of the same group. An outfit counts for a vibe by how well it suits it and by how much more it suits it than the others, which keeps vibes apart in any closet. */
-export const rater = (vibe, P, all = []) => (list, ds = vibe ? looksOf(list, P) : list) => {
+/* shared: whether a piece that suits very well gives way to others, which keeps Shuffle lively. The coach asks without it.
+   all: every vibe of the same group. An outfit counts for a vibe by how well it suits it and by how much more it suits it than the others, which keeps vibes apart in any closet. */
+export const rater = (vibe, P, all = [], shared = true) => (list, ds = vibe ? looksOf(list, P) : list) => {
   const c = chances(vibe, ds), rest = vibe ? all.filter(v => v.id !== vibe.id).map(v => chances(v, ds)) : [];
   let odds = c.map((v, i) => v * Math.pow(v / rest.reduce((sum, r) => sum + r[i], v), OWNS) * (list[i].l === null || !P.lay ? 1 : bulk(P.top[list[i].t], P.lay[list[i].l])));
-  if (vibe) for (const of of [o => o.l !== null && P.lay && P.lay[o.l] ? P.lay[o.l].id : P.top[o.t].id, o => (o.b === null ? P.top[o.t] : P.bot[o.b]).id]) odds = even(odds, list.map(of));
+  if (vibe && shared) for (const of of [o => o.l !== null && P.lay && P.lay[o.l] ? P.lay[o.l].id : P.top[o.t].id, o => (o.b === null ? P.top[o.t] : P.bot[o.b]).id]) odds = even(odds, list.map(of));
   const not = ((vibe && NOT[vibe.id]) || []).filter(k => !(vibe.like || []).some(x => x.d && (x.d.kinds || []).includes(k))); if (not.length) odds = odds.map((v, i) => v * ODD ** ds[i].kinds.filter(k => not.includes(k)).length);
   return odds;
 };

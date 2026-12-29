@@ -1,11 +1,11 @@
 /* Everything Almira keeps that came after the first two names in data.js: extras and one-pieces, details, what Rev never wears together, plans, and what was learned.
    It lives under a name of its own, so an older copy of the app, still open somewhere, saves around it without losing any of it. */
-import { cleanIds, cleanOwn, ISO, num, outfit, sameOutfit, str } from "./data.js?v=38";
-import { CUT, TRAITS } from "./style.js?v=38";
+import { cleanIds, cleanOwn, ISO, num, outfit, sameOutfit, str } from "./data.js?v=39";
+import { CUT, TRAITS } from "./style.js?v=39";
 /* items: extras (k: "ext") and one-pieces (k: "one"), in the form of own; what kind they are is with all other details, in facts.
    Lists by name, all { key: value }. with: a day, or an outfit as text -> ids of the extras. info: id -> { brand, price, got, note, fav }. away, out: id -> true, for put away and never suggested.
    never, suits: "a|b" -> true, two pieces never together or always together. felt: day -> 1 or -1. plan: day -> outfit. shots: day -> { w, h }, the size of a photo of that day.
-   cuts: id -> { rise, length, neck, leg, sleeve, surface, pattern, said }, where said names the ones Rev set. ctx: day -> { m, own }, the average of what was shown that day and whether it was picked by hand.
+   cuts: id -> { rise, length, neck, leg, sleeve, surface, pattern, said }, where said names the ones Rev set. ctx: day -> { m, own, at }, the average of what was shown that day, whether it was picked by hand, and the occasion it was put on for.
    pins: quality -> 1, -1 or 0, as Rev corrected it. since: id -> the day it came in. told: a change -> { n, day }, how often it was turned down.
    Single things. picks: how Almira picks. you: what Rev said about themself. taste: whether it learns, and from which day. note: what the coach last noticed, { id, day, notice, idea, outfit }. coach: whether it may notice things.
    A backup and syncing go through these two lists, so a new name only has to be added here. */
@@ -28,7 +28,7 @@ const CLEAN = {
   felt: o => list(o, 20000, days, v => v === 1 || v === -1 ? v : undefined), plan: o => list(o, 2000, days, look),
   shots: o => list(o, 20000, days, v => thing(v) && num(v.w, 1, 1, 0) && num(v.h, 1, 1, 0) ? { w: whole(v.w, 8, 4000), h: whole(v.h, 8, 4000) } : undefined),
   cuts: o => list(o, 10000, ids, v => { if (!thing(v)) return undefined; const r = Object.fromEntries(CUTS.filter(n => word(v[n])).map(n => [n, v[n]])), said = Array.isArray(v.said) ? CUTS.filter(n => r[n] && v.said.includes(n)) : []; if (said.length) r.said = said; return some(r); }),
-  ctx: o => list(o, 2000, days, v => thing(v) && Array.isArray(v.m) && v.m.length === TRAITS.length && v.m.every(n => typeof n === "number" && isFinite(n)) ? { m: v.m.map(n => Math.round(num(n, 0, 1) * 100) / 100), own: v.own === true } : undefined),
+  ctx: o => list(o, 2000, days, v => thing(v) ? some({ ...(Array.isArray(v.m) && v.m.length === TRAITS.length && v.m.every(n => typeof n === "number" && isFinite(n)) && { m: v.m.map(n => Math.round(num(n, 0, 1) * 100) / 100), own: v.own === true }), ...(isId(v.at) && { at: v.at }) }) : undefined),
   pins: o => list(o, 40, k => TRAITS.includes(k) ? k : undefined, v => [1, 0, -1].includes(v) ? v || 0 : undefined), since: o => list(o, 10000, ids, v => day(v) || undefined),
   told: o => list(o, 1000, k => k.length <= 80 ? k : undefined, v => thing(v) && day(v.day) ? { n: whole(v.n, 1, 99, 1), day: v.day } : undefined),
   picks: o => thing(o) ? { rest: whole(o.rest, 0, 60, 7), less: o.less === true, vary: whole(o.vary, 0, 2, 1) } : undefined,

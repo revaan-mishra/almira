@@ -109,6 +109,11 @@ The file is not locked: anyone who has it can see your photos and log.
 - `layer.js`: how a layer opens and closes over a top, worked out from one photo
 - `style.js`: kinds of clothes, and the occasions and styles
 - `pick.js`: which outfit comes next
+- `taste.js`: what your choices say about your taste
+- `yours.js`: the month, and what was worn and what was not
+- `expert.js`: what a style expert knows: goals, shapes, and how clothes serve them
+- `style-guide.js`: that knowledge as data
+- `coach.js`: Ask: what is going on in an outfit, and a change that helps
 - `data.js`: checking and saving the closet and the log
 - `more.js`: checking and saving everything that came later
 - `backup.js`: making and restoring a backup
