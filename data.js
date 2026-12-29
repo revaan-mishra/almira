@@ -91,9 +91,20 @@ export function keeper(box, key, key2, S) {
   };
 }
 
+/* ───────────── photos: what is there, what is gone, what is only here ───────────── */
+/* The photos a piece has, by the names they are kept under. LARGE is a bigger copy of the photo as it was taken. A piece does without it, so it does not count here. */
+export const FACE = "~f", LARGE = "~o", photosOf = x => x.front ? [x.id, x.id + FACE] : [x.id];
+/* The pieces that cannot be shown, because their own photo is gone. has: whether a photo is there. */
+export const lostPhotos = (own, has) => own.filter(x => !has(x.id)).map(x => x.id);
+/* Removed pieces whose photo waits for Undo: [[id, when it was removed], ...]. Before, only the ids were kept; those are from another day, so they are as old as can be. */
+export function cleanBin(text) {
+  let a = null; try { a = JSON.parse(text); } catch (e) { } if (!Array.isArray(a)) return [];
+  return a.map(x => Array.isArray(x) ? [x[0], num(x[1], 0, 1e15, 0)] : [x, 0]).filter(([id]) => typeof id === "string" && UID.test(id)).slice(0, 5000);
+}
+/* The pieces no backup holds yet. was: { day, ids } from the last backup. lost: pieces without a photo, which a backup cannot keep. */
+export const unsavedOf = (own, was, lost) => { const had = new Set([...(was && Array.isArray(was.ids) ? was.ids : []), ...lost]); return own.map(x => x.id).filter(id => !had.has(id)); };
+
 /* ───────────── backups: one file with the closet, the log and the photos ───────────── */
-/* The photos a piece has, by the names they are kept under. */
-export const FACE = "~f", photosOf = x => x.front ? [x.id, x.id + FACE] : [x.id];
 const PHOTO = /^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/]+=*$/;
 export const packBackup = (S, photos, made) => JSON.stringify({ app: "almira", v: 2, made, state: base(S), extras: extras(S), photos });
 /* Returns { state, photos, lost } or { error }. lost counts the pieces whose photo is missing from the file; they are left out. */

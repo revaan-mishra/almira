@@ -1,7 +1,7 @@
 // Run from the repo folder with: node --test
 import test from "node:test";
 import assert from "node:assert/strict";
-import { blank, cleanLog, cleanOwn, FACE, photosOf, fill, keeper, merge, packBackup, readBackup } from "../data.js";
+import { blank, cleanBin, cleanLog, cleanOwn, FACE, LARGE, lostPhotos, photosOf, fill, keeper, merge, packBackup, readBackup, unsavedOf } from "../data.js";
 
 const piece = (id, k = "top", n = id) => cleanOwn([{ id, k, c: "TP-01", n, w: 300, h: 280 }])[0];
 const state = o => ({ ...blank(), ...o });
@@ -174,3 +174,17 @@ test("nonsense among the saved outfits is dropped", () => {
   const box = browser(), k = "more"; tab(box).edit(S => { S.front = true; }); const d = JSON.parse(box.getItem(k)); d.saved = [["a", "b"], ["a", "b"], ["a"], 7, null, { a: 1 }]; box.setItem(k, JSON.stringify(d)); assert.deepEqual(tab(box).S.saved, [["a", "b"]]);
 });
 test("which list of vibes it is, is remembered", () => { const box = browser(); tab(box).edit(S => { S.vibes = [{ id: "work", n: "Work", like: [] }]; S.sets = true; }); assert.equal(tab(box).S.sets, true); assert.equal(tab(browser()).S.sets, false); });
+
+/* ── nothing gets lost ── */
+test("a piece is lost when its own photo is gone, not when only the front view is", () => {
+  const own = [piece("u-aaaa"), { ...piece("u-bbbb"), k: "sho", front: { w: 9, h: 9 } }, piece("u-cccc")], has = k => ["u-aaaa", "u-bbbb"].includes(k);
+  assert.deepEqual(lostPhotos(own, has), ["u-cccc"]); assert.deepEqual(lostPhotos([], has), []); assert.equal(LARGE, "~o");
+});
+test("the list of removed pieces is read with its times, and in the form it had before", () => {
+  assert.deepEqual(cleanBin('[["u-aaaa",5000],["u-bbbb",9000]]'), [["u-aaaa", 5000], ["u-bbbb", 9000]]); assert.deepEqual(cleanBin('["u-aaaa"]'), [["u-aaaa", 0]]);
+  for (const t of ["", null, "{", "7", '[7,[],["u-aaaa","x"]]']) assert.deepEqual(cleanBin(t).filter(([, at]) => at), []);
+});
+test("a piece counts as saved once it was in a backup, and one without a photo cannot be", () => {
+  const own = ["u-aaaa", "u-bbbb", "u-cccc"].map(id => piece(id));
+  assert.deepEqual(unsavedOf(own, null, []), ["u-aaaa", "u-bbbb", "u-cccc"]); assert.deepEqual(unsavedOf(own, { day: "2026-12-29", ids: ["u-aaaa"] }, ["u-cccc"]), ["u-bbbb"]); assert.deepEqual(unsavedOf(own, "nonsense", []), ["u-aaaa", "u-bbbb", "u-cccc"]);
+});

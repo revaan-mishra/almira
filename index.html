@@ -164,7 +164,7 @@ nav{display:flex;gap:36px}nav button{padding:10px 0;color:var(--ink2)}nav button
  #tray{left:0;right:0;top:auto;bottom:var(--nav);width:auto;height:calc(var(--rest) - 6px);padding-bottom:4px;display:grid;grid-template:40px minmax(0,1fr)/minmax(0,1fr) auto;gap:4px 18px;transition:translate .3s var(--ease),opacity .2s}
  @starting-style{#tray{translate:0 24px;opacity:0}}
  #tray .tabs{display:contents}#tray [role=tab]{display:none}#tray .tabs .t{grid-area:1/2;margin:0;padding:0 var(--side) 0 0}
- #tray .now{grid-area:1/1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;align-items:center;gap:0 14px;padding:0 0 0 var(--side)}.now b{line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.now p{grid-area:2/1;margin:0;line-height:1.25;white-space:nowrap}.now p.long{display:none}.now:has(p:not(.long)) b{-webkit-line-clamp:1}.now .do{grid-area:1/2;gap:16px}.now:has(p:not(.long)) .do{grid-row:1/3}.now .lk{display:none}
+ #tray .now{grid-area:1/1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;align-items:center;gap:0 14px;padding:0 0 0 var(--side)}.now b{line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.now p{grid-area:2/1;margin:0;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.now p.long{display:none}.now:has(p:not(.long)) b{-webkit-line-clamp:1}.now .do{grid-area:1/2;gap:16px}.now:has(p:not(.long)) .do{grid-row:1/3}.now .lk{display:none}
  #tray #grid{grid-area:2/1/3/3;display:flex;gap:6px;overflow:auto hidden;margin:0;padding:2px var(--side);scrollbar-width:none;overscroll-behavior-x:contain}#grid .pic{flex:none;width:72px;height:auto}#grid .pic img{height:100%}#grid::after{content:"";flex:none;width:14px}
  #toast{top:calc(env(safe-area-inset-top,0px) + 3px);bottom:auto;padding-block:11px;transform:translate(-50%,-8px)}
  .view{padding:12px 20px 40px}.vhead{margin-bottom:18px}.vhead h2{font-size:27px;width:100%}
@@ -265,7 +265,7 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
 #picker #cats{mask:none;overflow:visible;display:grid;grid-template-columns:1fr 1fr;gap:6px;flex-wrap:wrap;margin:0;padding:0}
 #picker #cats button{font-size:17px;letter-spacing:-.02em;font-stretch:100%;font-weight:530;border:1px solid var(--line);padding:12px 8px;white-space:normal;overflow-wrap:anywhere;border-radius:4px;text-align:center;color:var(--ink)}
 #picker #cats button[aria-pressed=true]{background:var(--ink);color:white}
-#picker #cats i{grid-column:1/-1;height:9px}#picker #ownT,#picker #cats:after{display:none}
+#picker #cats i{grid-column:1/-1;width:auto;height:9px;margin:0;background:none}#picker #ownT,#picker #cats:after{display:none}
 #picker .sample{height:clamp(27px,5vh,41px)}#picker .samplesGrid b{font-size:9px}
 #app #wear{margin:16px 0;flex:none;gap:0}
 #app #wear .r{margin:0;display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;align-items:center;min-height:clamp(68px,10.4vh,103px);border-top:1px solid var(--line);padding:6px 0}
@@ -753,6 +753,9 @@ nav{border:none}nav button{padding:9px}#utils{gap:1px}
   #app.build #wear .extra .pic.none{display:grid;gap:0}#app.build #wear .extra .pic.none .slot{font-size:12px}#app.build #wear .r .lk{width:34px}
   #app.build #tray{flex:0 1 auto;min-height:0;overflow:hidden;margin:2px -4px;padding:4px}#app.build #tray .now .lk{display:none}#app.build #tray #grid{flex:0 1 auto;min-height:0;overflow-y:auto}#app.build #tray :is(.tabs,.now),#app.build #panel{flex:none}
 }
+/* An empty hanger for a piece whose photo is gone. */
+.lost li{display:grid;justify-items:start;align-content:start;gap:2px;width:168px;padding-right:18px}.lost svg{width:74px;height:46px;margin-bottom:6px;fill:none;stroke:var(--brushed);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.lost b{font-weight:600;overflow-wrap:anywhere}.lost .lnk{padding:5px 0;font-size:14px}
+#alone{margin:-6px 0 16px}
 /* Nothing shows before it works: the script takes "boot" away once the first outfit is laid out. */
 
 .boot :is(header,main)>*{visibility:hidden}
@@ -778,7 +781,7 @@ nav{border:none}nav button{padding:9px}#utils{gap:1px}
 <section id="tray" aria-label="Choose a piece" hidden><div class="tabs" role="tablist"></div><div id="grid"></div><div class="now"></div></section><button type="button" id="unlockAll" hidden>Unlock all</button></div>
 <section id="vIdeas" class="view" hidden aria-labelledby="bookT"><div class="vhead"><h2 id="bookT"></h2><p id="bookP"></p></div>
 <div class="sub2" id="bookK" role="tablist" aria-label="Which ideas"><button type="button" role="tab" data-g="for">Occasions</button><button type="button" role="tab" data-g="in">Styles</button><button type="button" role="tab" data-g="saved">Saved</button><button class="t" id="mix" type="button">Others</button><button class="t" id="bkEdit" type="button">Edit</button></div><ul class="looks" id="looks"></ul><div id="bookN"></div></section>
-<section id="vCloset" class="view" hidden><div class="vhead"><h2>Closet</h2><p id="cStat"></p></div><div id="wore" hidden><h3>What you wore</h3><ul id="days"></ul></div><div id="parts"></div><p class="note" id="samples"></p><p class="note" id="store"></p><p class="note">A backup is one file with your clothes, photos, saved outfits and log. Restoring adds what is missing and keeps what is here.</p><div class="acts"><button class="t" id="bBackup" type="button">Save a backup</button><button class="t" id="bRestore" type="button">Restore a backup</button><button class="t" id="snd" type="button">Turn sound off</button><input id="fRestore" type="file" accept=".json,application/json" hidden></div></section>
+<section id="vCloset" class="view" hidden><div class="vhead"><h2>Closet</h2><p id="cStat"></p></div><p class="note" id="alone" hidden></p><div id="wore" hidden><h3>What you wore</h3><ul id="days"></ul></div><div id="parts"></div><p class="note" id="samples"></p><p class="note" id="store"></p><p class="note">A backup is one file with your clothes, photos, saved outfits and log. Restoring adds what is missing and keeps what is here.</p><div class="acts"><button class="t" id="bBackup" type="button">Save a backup</button><button class="t" id="bRestore" type="button">Restore a backup</button><button class="t" id="snd" type="button">Turn sound off</button><input id="againF" type="file" accept="image/*" hidden><input id="fRestore" type="file" accept=".json,application/json" hidden></div></section>
 <div id="toast" role="status"></div>
 <div class="box" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgT">
   <form class="dbox" id="dlgF" novalidate>

@@ -190,5 +190,7 @@ export function measure(canvas, kind, mode) {
   return out;
 }
 
+/* The photo as it was taken, only smaller: for a closer look, or a better cut later. */
+export const loadLarge = async file => toBlob(await loadImage(file, 1600), "image/jpeg", .85);
 export const toBlob = (canvas, type = "image/webp", q = .86) => new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error("encode")), type, q));
 export const readURL = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
