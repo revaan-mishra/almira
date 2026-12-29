@@ -1,7 +1,7 @@
 /* Extras: what finishes an outfit. Hats, scarves, ties, belts, bags, watches, glasses, jewellery and socks. One of each kind at a time, always a photo of the real thing, never a drawing.
    In this sketch they are kept apart from the closet, in a store of their own, so nothing saved changes. */
-import { cutout, loadImage, toBlob } from "./cut.js?v=27";
-import { NECK } from "./figure.js?v=27";
+import { cutout, loadImage, toBlob } from "./cut.js?v=28";
+import { NECK } from "./figure.js?v=28";
 export const EXTRAS = { hat: "Hat", scarf: "Scarf", tie: "Tie", belt: "Belt", bag: "Bag", watch: "Watch", glasses: "Glasses", jewel: "Jewellery", socks: "Socks" };
 /* Where each kind goes, in units from the waist and the centre line, and the most room it takes. A hat sits over the hook, where a head would be. A scarf and a tie hang from the neck. Everything else lies on the stand by the feet, along its front edge, so it never covers an outfit. */
 const ROOM = { hat: [.3, .2], scarf: [.3, .62], tie: [.1, .52], bag: [.22, .25], belt: [.13, .13], watch: [.08, .14], glasses: [.14, .08], jewel: [.09, .1], socks: [.12, .15] }, LEFT = ["belt", "watch", "glasses"], RIGHT = ["bag", "socks", "jewel"];

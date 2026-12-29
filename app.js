@@ -1,16 +1,16 @@
-import { loadImage, loadLarge, cutout, measure, toBlob, readURL } from "./cut.js?v=27";
-import { blank, cleanBin, cleanIds, FACE, keeper, LARGE, lostPhotos, merge, outfit, packBackup, photosOf, readBackup, sameOutfit, unsavedOf, withPiece } from "./data.js?v=27";
-import { ideas, lookbook, pickOutfit, seeded } from "./pick.js?v=27";
-import { KINDS, describe, factsOf, groupOf, grown, looksOf, ownFirst, railOf, rails, rater, startVibes, wear } from "./style.js?v=27";
-import { DEMO, FIRST18, T0, B0 } from "./samples.js?v=27";
-import { cloth, draw, extent, room, tuck, hungUp } from "./figure.js?v=27";
-import { guessLine, lineOf, shapeFrom } from "./layer.js?v=27";
-import { EXTRAS, makeExtras } from "./extras.js?v=27";
-import { makeRail } from "./rail.js?v=27";
-import { makeCord } from "./cord.js?v=27";
-import { ORDER, W, clash, cur, look, makeStage } from "./stage.js?v=27";
-import { LETTERS, WHICH, askPicture, askWords, laidPicture, rivals, sized } from "./share.js?v=27";
-import { begin, sheets } from "./sheet.js?v=27";
+import { loadImage, loadLarge, cutout, measure, toBlob, readURL } from "./cut.js?v=28";
+import { blank, cleanBin, cleanIds, FACE, keeper, LARGE, lostPhotos, merge, outfit, packBackup, photosOf, readBackup, sameOutfit, unsavedOf, withPiece } from "./data.js?v=28";
+import { ideas, lookbook, pickOutfit, seeded } from "./pick.js?v=28";
+import { KINDS, describe, factsOf, groupOf, grown, looksOf, ownFirst, railOf, rails, rater, startVibes, wear } from "./style.js?v=28";
+import { DEMO, FIRST18, T0, B0 } from "./samples.js?v=28";
+import { cloth, draw, extent, room, tuck, hungUp } from "./figure.js?v=28";
+import { guessLine, lineOf, shapeFrom } from "./layer.js?v=28";
+import { EXTRAS, makeExtras } from "./extras.js?v=28";
+import { makeRail } from "./rail.js?v=28";
+import { makeCord } from "./cord.js?v=28";
+import { ORDER, W, clash, cur, look, makeStage } from "./stage.js?v=28";
+import { LETTERS, WHICH, askPicture, askWords, laidPicture, rivals, sized } from "./share.js?v=28";
+import { begin, sheets } from "./sheet.js?v=28";
 
 const DEMO_ID = new Set(DEMO.map(x => x.id)), SAMPLES = DEMO.filter(x => !x.retired);
 
@@ -796,7 +796,7 @@ function instruments(){
   setText($("collection"),hanging().some(x=>!x.demo)?'My wardrobe':'Sample wardrobe');
   document.querySelectorAll('#wear .r').forEach(r=>{
     const key=r.querySelector('.pic').dataset.f.slice(0,-3);
-    r.dataset.part=key;r.querySelector('b').dataset.code=SLOT[key]||'Extras';
+    r.dataset.part=key;
     const p=r.querySelector('.pic');p.title=p.getAttribute('aria-label');
   });
 }

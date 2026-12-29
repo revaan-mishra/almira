@@ -35,6 +35,7 @@ test("no style is left for something that is not on the page", () => {
   const html = read("index.html"), css = html.slice(html.indexOf("<style>"), html.indexOf("</head>")).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\{[^{}]*\}/g, "{}"), app = read("app.js"), gone = new Set();
   for (const [, id] of css.matchAll(/#([a-zA-Z][\w-]*)/g)) if (!html.includes('id="' + id + '"') && !app.includes('id = "' + id + '"')) gone.add(id); assert.deepEqual([...gone], []);
 });
+test("there is one palette", () => { const css = read("index.html").replace(/\/\*[\s\S]*?\*\//g, ""), roots = [...css.matchAll(/:root\s*\{([^{}]*)\}/g)].map(m => m[1]); assert.equal(roots.filter(r => r.includes("--paper:")).length, 1); for (const r of roots.slice(1)) assert.doesNotMatch(r, /#[0-9a-f]{3}/i, "a size gets no colours of its own"); });
 test("the page has everything the app asks for", () => { const html = read("index.html"), app = read("app.js"); for (const [, id] of app.matchAll(/\$\("(\w+)"\)/g)) assert.ok(id === "grid" || html.includes('id="' + id + '"'), id); });
 test("whatever a file uses from another one, it loads", () => {
   const code = Object.fromEntries(files.filter(f => f.endsWith(".js")).map(f => [f, read(f).replace(/\/\*[\s\S]*?\*\/|\/\/ .*$/gm, "")])), out = new Set();
