@@ -18,6 +18,9 @@ test("the icons, the link picture and the home screen file are there", () => {
   assert.equal(new Set(["index.html", "404.html"].map(f => read(f).match(/theme-color" content="([^"]+)/)[1]).concat(man.theme_color)).size, 1);
 });
 test("every sample has its photo", () => { for (const x of DEMO) { assert.ok(existsSync(new URL(x.src, root)), x.src); if (x.front) assert.ok(existsSync(new URL(x.front.src, root)), x.front.src); } });
+test("every sample is a real photo, and the three with cut-off parts stay readable without hanging in the closet", () => {
+  assert.ok(!DEMO.some(x => /^A[TBLS]-/.test(x.id))); assert.deepEqual(DEMO.filter(x => x.retired).map(x => x.id).sort(), ["EZ-01", "KN-03", "SH-02"]); assert.equal(DEMO.filter(x => !x.retired).length, 21);
+});
 test("the page can only reach itself", () => {
   const [, rule] = read("index.html").match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/) || []; assert.equal(rule, "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'");
   assert.ok(read("index.html").indexOf("Content-Security-Policy") < read("index.html").indexOf("<link "), "the rule comes before anything is loaded");

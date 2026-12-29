@@ -166,7 +166,7 @@ nav{display:flex;gap:36px}nav button{padding:10px 0;color:var(--ink2)}nav button
  #tray .tabs{display:contents}#tray [role=tab]{display:none}#tray .tabs .t{grid-area:1/2;margin:0;padding:0 var(--side) 0 0}
  #tray .now{grid-area:1/1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;align-items:center;gap:0 14px;padding:0 0 0 var(--side)}.now b{line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.now p{grid-area:2/1;margin:0;line-height:1.25;white-space:nowrap}.now p.long{display:none}.now:has(p:not(.long)) b{-webkit-line-clamp:1}.now .do{grid-area:1/2;gap:16px}.now:has(p:not(.long)) .do{grid-row:1/3}.now .lk{display:none}
  #tray #grid{grid-area:2/1/3/3;display:flex;gap:6px;overflow:auto hidden;margin:0;padding:2px var(--side);scrollbar-width:none;overscroll-behavior-x:contain}#grid .pic{flex:none;width:72px;height:auto}#grid .pic img{height:100%}#grid::after{content:"";flex:none;width:14px}
- #toast{top:calc(env(safe-area-inset-top,0px) + 5px);bottom:auto;transform:translate(-50%,-8px)}
+ #toast{top:calc(env(safe-area-inset-top,0px) + 3px);bottom:auto;padding-block:11px;transform:translate(-50%,-8px)}
  .view{padding:12px 20px 40px}.vhead{margin-bottom:18px}.vhead h2{font-size:27px;width:100%}
  .sub2{gap:18px;margin-bottom:20px}.sub2 [role=tab]{padding:12px 0 10px}
  .looks{grid-template-columns:1fr 1fr;gap:30px 10px}.looks canvas{height:244px}
@@ -508,8 +508,8 @@ nav{background:var(--paper);border-top:1px solid var(--line)}nav button{padding:
  nav{position:static;height:auto;padding:0;background:none}nav button{padding:9px 14px}.view{padding-left:var(--l);padding-right:var(--r)}
  #stage{inset:var(--head) calc(50% + var(--col) + 4px) 0 var(--l);height:auto}#wear{right:50%;top:var(--head);bottom:var(--foot)}
  .view{padding-top:6px}#vIdeas .vhead{float:left;margin:0 28px 0 0}#vIdeas .vhead h2{line-height:44px}#bookP{display:none}.sub2{margin-bottom:12px}.looks{grid-template-columns:repeat(4,1fr);gap:22px 10px}.looks canvas{height:max(150px,calc(100vh - 160px))}.looks b{margin-top:6px}
- /* The tabs are at the top here, so a message must not lie over them: on Today it goes in the space over Shuffle, on the other pages at the foot. */
- #top:not([inert])~#toast{top:auto;bottom:calc(var(--foot) + var(--rest,113px) - 3px);left:calc(75% + 12px - var(--r)/2);max-width:calc(50% - 24px - var(--r))}:is(#vIdeas,#vCloset):not([hidden],[inert])~#toast{top:auto;bottom:calc(var(--foot) + 4px)}
+ /* The tabs are at the top here, so a message must not lie over them: on Today it goes over the foot of the wardrobe, where there is nothing to press, on the other pages at the foot. */
+ #top:not([inert])~#toast{top:auto;bottom:20px;left:27vw;max-width:calc(54vw - 40px)}:is(#vIdeas,#vCloset):not([hidden],[inert])~#toast{top:auto;bottom:calc(var(--foot) + 4px)}
  #top{left:calc(50% + 4px)}#panel{left:calc(50% + 24px);right:var(--r);bottom:var(--foot);padding:0}#tray{left:calc(50% + 4px);right:0;bottom:var(--foot);padding:0}#tray .tabs .t{padding-right:var(--r)}
 
 :root{--nav:0px;--head:48px;--side:15px}
@@ -523,7 +523,7 @@ nav{border:none}nav button{padding:9px}#utils{gap:1px}
 #app #mood{gap:7px}#app #choose{font-size:21px}
 #app #panel{margin-block:auto}#app #tray{height:112px}
 #utils #add{padding:8px}
- #app{grid-template:45px minmax(0,1fr)/minmax(0,1fr) clamp(295px,46vw,390px);padding-bottom:10px}
+ #app{grid-template:45px minmax(0,1fr)/minmax(0,1fr) clamp(336px,46vw,390px);padding-bottom:10px}
  #app #stage{grid-area:1/1/3/2;margin-right:0}
  #app #top{grid-area:1/2}
  #app #low{grid-area:2/2}
@@ -651,7 +651,7 @@ nav{border:none}nav button{padding:9px}#utils{gap:1px}
   #head #add {padding:8px 12px}
   #app {display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:44px minmax(244px,1fr) auto;gap:0;padding:var(--head) 0 var(--nav);overflow-y:auto;overscroll-behavior:contain}
   #app #top {grid-area:1/1;padding:0 var(--side)}
-  #app #choose {font-size:30px}
+  #app #choose {font-size:30px;padding:3px 0}
   
   #app #stage {grid-area:2/1;margin:0 var(--side);--reveal:clamp(32px,10.6cqw,75px);border-radius:10px}
   #app #low {grid-area:3/1;padding-bottom:7px}
@@ -671,7 +671,7 @@ nav{border:none}nav button{padding:9px}#utils{gap:1px}
   #app #stage .door,#app #stage .fittings:before{transition:none}
 }
 @media(min-width:560px) and (max-width:1023px) and (max-height:480px),(min-width:760px) and (max-width:1023px) and (max-height:640px){
-  #app {grid-template:44px minmax(0,1fr)/minmax(0,1fr) minmax(275px,46vw);padding-bottom:8px}
+  #app {grid-template:44px minmax(0,1fr)/minmax(0,1fr) clamp(336px,46vw,390px);padding-bottom:8px}
   #app #stage {grid-area:1/1/3/2;margin-right:0}
   #app #top {grid-area:1/2}
   #app #low {grid-area:2/2;overflow-y:auto}
@@ -728,6 +728,30 @@ nav{border:none}nav button{padding:9px}#utils{gap:1px}
 }
 @media(max-width:1023px){
   #stage .door .pull{display:none}#stage.shut .door .pull{display:block}
+}
+/* Words of 14 px, 12 under a picture. */
+#head #add,#app #panel .go button,#app #log,#app #unlockAll,#app #tray .tabs button,#app #tray .now #oc{font-size:14px}
+#app #undo,#app #wear .r .pic.none .slot,#collection{font-size:12px}
+/* On a phone every piece has room for a finger, also with a layer on. */
+@media(max-width:1023px){
+  #app #low #wear{grid-template-columns:54px repeat(3,minmax(0,1fr)) 54px;gap:4px}
+  #app #low #wear:has(>.r:first-child .lk){grid-template-columns:repeat(4,minmax(0,1fr)) 46px}
+  #app #wear .r .pic img{padding:5px 2px}#app #wear .r .lk{width:32px;min-width:0}
+  #app #tray .now #oc,#app #tray .now #oc button{min-height:36px}
+}
+@media(max-width:369px){#head #add,#app #panel .go button,#app #log,#app #tray .tabs button,#app #tray .now #oc{font-size:13px}}
+@media(max-width:349px),(min-width:560px) and (max-width:760px) and (max-height:480px){
+  #app #low #wear{grid-template-columns:48px repeat(3,minmax(0,1fr)) 46px}#app #low #wear:has(>.r:first-child .lk){grid-template-columns:repeat(4,minmax(0,1fr)) 43px;gap:3px}
+  #app #wear .r .lk{width:28px}#app #wear .r .pic.none .slot{font-size:11.5px}
+}
+@media(min-width:560px) and (max-width:760px) and (max-height:480px){#app #wear .r .lk{width:30px}}
+@media(max-width:559px) and (max-height:560px){#app{grid-template-rows:40px minmax(164px,1fr) auto}#app #unlockAll{min-height:30px}}
+/* On a computer the pieces stand in one row while one is being chosen, and the clothes scroll in the room that is left. */
+@media(min-width:1024px){
+  #app.build{grid-template-rows:auto minmax(0,1fr)}#app.build #low{align-self:stretch;min-height:0}
+  #app.build #low #wear{grid-template-columns:repeat(4,minmax(0,1fr)) 58px;gap:5px;flex:none}#app.build #wear .r,#app.build #wear .extra{height:58px;grid-column:auto}
+  #app.build #wear .extra .pic.none{display:grid;gap:0}#app.build #wear .extra .pic.none .slot{font-size:12px}#app.build #wear .r .lk{width:34px}
+  #app.build #tray{flex:0 1 auto;min-height:0;overflow:hidden;margin:2px -4px;padding:4px}#app.build #tray .now .lk{display:none}#app.build #tray #grid{flex:0 1 auto;min-height:0;overflow-y:auto}#app.build #tray :is(.tabs,.now),#app.build #panel{flex:none}
 }
 /* Nothing shows before it works: the script takes "boot" away once the first outfit is laid out. */
 

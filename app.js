@@ -2,7 +2,7 @@ import { loadImage, cutout, measure, toBlob, readURL } from "./cut.js?v=26";
 import { blank, cleanIds, FACE, keeper, merge, outfit, packBackup, photosOf, readBackup, sameOutfit, withPiece } from "./data.js?v=26";
 import { ideas, lookbook, pickOutfit, seeded } from "./pick.js?v=26";
 import { KINDS, describe, factsOf, groupOf, grown, looksOf, railOf, rails, rater, startVibes, wear } from "./style.js?v=26";
-import { DEMO as CLASSIC_SAMPLES, FIRST18, T0, B0 } from "./samples.js?v=26";
+import { DEMO, FIRST18, T0, B0 } from "./samples.js?v=26";
 import { cloth, draw, extent, room, tuck, hungUp } from "./figure.js?v=26";
 import { guessLine, lineOf, shapeFrom } from "./layer.js?v=26";
 import { EXTRAS, makeExtras } from "./extras.js?v=26";
@@ -12,8 +12,7 @@ import { ORDER, W, clash, cur, look, makeStage } from "./stage.js?v=26";
 import { LETTERS, WHICH, askPicture, askWords, laidPicture, rivals, sized } from "./share.js?v=26";
 import { begin, sheets } from "./sheet.js?v=26";
 
-const DEMO = CLASSIC_SAMPLES.filter(x => !["SH-02", "KN-03", "EZ-01"].includes(x.id));      // photos of real clothes only
-const DEMO_ID = new Set(DEMO.map(x => x.id));
+const DEMO_ID = new Set(DEMO.map(x => x.id)), SAMPLES = DEMO.filter(x => !x.retired);
 
 const $ = id => document.getElementById(id);
 const mod = (a, n) => ((a % n) + n) % n;
@@ -128,7 +127,7 @@ const place = (k, id) => W[k].items.findIndex(x => (x && x.id) === (id || undefi
 function rebuild(focus) {
   const was = ORDER.map(k => cur(k) && cur(k).id), cleared = FIRST18.every(c => S.hidden.includes(c)), out = x => S.hidden.includes(x.id) || cleared && !FIRST18.includes(x.id);
   BY.clear(); const both = x => x.front ? { ...x, front: { ...x, small: null, ...x.front, id: x.id + FACE, face: true, front: null } } : x; for (const x of DEMO) BY.set(x.id, both(x)); for (const x of S.own) BY.set(x.id, both({ ...x, src: urls.get(x.id), ...(x.front && { front: { ...x.front, src: urls.get(x.id + FACE) } }) })); BY.forEach(tucked);
-  const all = [...S.own.map(x => BY.get(x.id)).filter(x => x.src), ...DEMO.filter(x => !out(x)).map(x => BY.get(x.id))], of = k => all.filter(x => x.k === k);
+  const all = [...S.own.map(x => BY.get(x.id)).filter(x => x.src), ...SAMPLES.filter(x => !out(x)).map(x => BY.get(x.id))], of = k => all.filter(x => x.k === k);
   W.top.items = of("top"); W.bot.items = of("bot"); W.sho.items = of("sho"); W.lay.items = [null, ...of("lay"), ...of("top").filter(x => facts(x).over)];
   ORDER.forEach((k, j) => { const w = W[k]; let i = w.items.findIndex(x => x && x.id === was[j]); if (i < 0 || !was[j]) { if (was[j]) w.hold = false; i = k === "lay" ? 0 : Math.max(0, Math.min(w.i, w.items.length - 1)); } w.i = i; });
   const f = focus && BY.get(focus); if (f && place(f.k, focus) >= 0) { W[f.k].i = place(f.k, focus); W[f.k].hold = true; N.own = true; if (f.k === "lay") W.open = opens(f); }
@@ -305,7 +304,7 @@ function buildParts() {
   for (const [k, list] of [["top", TOPS()], ["bot", BOTS()]]) if (!list.length) partsEl.append(btn("lnk", "Add a " + ONE[k], () => openDlg(k)));
   const sm = $("samples"), shown = all.filter(x => x.demo).length, link = (t, fn) => btn("lnk", t, fn); sm.textContent = "";
   if (shown) sm.append((S.own.length ? shown + " of these are samples that came with the app. You can " : "These are samples that came with the app. Add your own, or "), link("put all " + shown + " samples away", clearSamples), ".");
-  if (shown < DEMO.length) { if (shown) sm.append(" "); sm.append(link("Bring back " + (shown ? "the other " : "the ") + (DEMO.length - shown) + " samples", () => edit(() => { S.hidden = []; })), "."); }
+  if (shown < SAMPLES.length) { if (shown) sm.append(" "); sm.append(link("Bring back " + (shown ? "the other " : "the ") + (SAMPLES.length - shown) + " samples", () => edit(() => { S.hidden = []; })), "."); }
   storeNote();
 }
 
@@ -861,7 +860,7 @@ openDoors(!intro);
 
 doorW(); rebuild(); openToday(); renderAll(); size(); document.body.classList.remove("boot");      // nothing shows before it works
 new ResizeObserver(size).observe($("stage"));
-cabinet.classList.add("soon"); wanted(ORDER.map(cur)).then(() => { began = true; st.paint(); cabinet.classList.remove("soon"); if (intro && cabinet.classList.contains("shut") && !handled) entry = setTimeout(() => openDoors(true), 320); return wanted([...BY.values()].filter(x => x.src)); }).then(() => { if (!st.busy()) st.paint(); });
+cabinet.classList.add("soon"); wanted(ORDER.map(cur)).then(() => { began = true; st.paint(); cabinet.classList.remove("soon"); if (intro && cabinet.classList.contains("shut") && !handled) entry = setTimeout(() => openDoors(true), 320); return wanted([...BY.values()].filter(x => x.src && !x.retired)); }).then(() => { if (!st.busy()) st.paint(); });
 if (fromAddress() === "outfit") trail("outfit"); else goTo(fromAddress());      // an address that no longer leads anywhere goes away
 let shape0 = ""; new ResizeObserver(() => { const now = [innerWidth, innerHeight].join(); size(); if (now !== shape0) { shape0 = now; words(); if (!$("vCloset").hidden) days(); if (!$("vIdeas").hidden) book(); } }).observe($("app"));
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
@@ -870,6 +869,6 @@ setInterval(() => { const k = ymd(new Date()); if (k !== dayKey) { dayKey = k; r
 loadOwn().then(() => { if (S.own.some(x => urls.has(x.id))) { rebuild(); if (!handled) { openToday(); renderAll(); } } storeNote(); ready = true; remember(); });
 /* On the web, a copy of the files is kept so Almira opens without a connection (see sw.js). The first visit fills it. */
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").then(async () => {
-  if (navigator.serviceWorker.controller) return; await wanted([...BY.values()].filter(x => x.demo)); const here = new URL("./", location).href, had = performance.getEntriesByType("resource").map(e => e.name).filter(u => u.startsWith(here) && !u.endsWith("/sw.js"));
+  if (navigator.serviceWorker.controller) return; await wanted([...BY.values()].filter(x => x.demo && !x.retired)); const here = new URL("./", location).href, had = performance.getEntriesByType("resource").map(e => e.name).filter(u => u.startsWith(here) && !u.endsWith("/sw.js"));
   await (await caches.open("almira-files")).addAll([...new Set([here, ...had, ...["manifest.webmanifest", "favicon.ico", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"].map(f => new URL(f, here).href)])]);
 }).catch(() => { });

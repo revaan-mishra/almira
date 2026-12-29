@@ -5,7 +5,7 @@
 export const T0 = [
   { c: "KN-01", n: "Zip cardigan, charcoal rib", m: "JW Anderson × Uniqlo", w: 960, h: 922, bw: .62, ax: .527, tone: "#4a4a50", L: 24, C: 1, f: { kind: "cardigan", over: true, open: true },
     neck: { l: [[48, .5], [48, 6], [49, 12], [50.6, 17], [52.2, 20.5], [53.4, 24]], r: [[63, 2.4], [62.2, 6], [60, 12], [57.4, 17], [55, 20.7], [53.6, 24]], back: 2.5 }, seam: [[53.4, 27], [53.1, 36], [52.8, 50], [51.6, 70], [51.1, 83], [50.9, 97]] },
-  { c: "SH-02", n: "Dress shirt, pale blue", m: "Uniqlo", w: 890, h: 960, bw: .58, ax: .507, tone: "#abb0cc", L: 71, C: 13, f: { kind: "shirt", dress: 3 },
+  { c: "SH-02", retired: true, n: "Dress shirt, pale blue", m: "Uniqlo", w: 890, h: 960, bw: .58, ax: .507, tone: "#abb0cc", L: 71, C: 13, f: { kind: "shirt", dress: 3 },
     neck: { l: [[50.3, 6]], r: [[64.6, 12]], back: 8.5, mid: 56.8 } },
   { c: "TS-02", dy: .05, n: "Half-zip, black rib", m: "", w: 918, h: 960, bw: .60, ax: .5, tone: "#151515", L: 4, C: 0, f: { kind: "knit", fit: 1, over: true },
     neck: { l: [[47, .6], [50.4, 2.7], [53.6, 3.8], [55.6, 5], [57.4, 5.9]], r: [[65.4, .8], [61.4, 3.2], [59.6, 4.4], [58.4, 5.3], [57.6, 5.9]], back: 3 } },
@@ -25,7 +25,7 @@ export const T0 = [
     neck: { l: [[43.7, 13]], r: [[59.5, 13]], back: 15.6, mid: 51.4 } },
   { c: "LS-01", dy: .02, n: "Merino crew, forest", m: "Uniqlo", w: 960, h: 878, bw: .66, ax: .51, tone: "#2f3a2f", L: 23, C: 5, f: { kind: "knit", fit: 1, weight: 1, over: true },
     neck: { l: [[42.9, 1.5], [44, 4], [46.2, 6.8], [48.8, 8.2], [51.5, 8.6]], r: [[58.6, 2], [58, 4.5], [56.4, 7], [54.4, 8.2], [51.7, 8.6]], back: 2.4 } },
-  { c: "KN-03", dy: .03, n: "Knit polo, grey", m: "H&M", w: 895, h: 960, bw: .58, ax: .44, tone: "#6a6660", L: 35, C: 4, f: { kind: "polo" },
+  { c: "KN-03", retired: true, dy: .03, n: "Knit polo, grey", m: "H&M", w: 895, h: 960, bw: .58, ax: .44, tone: "#6a6660", L: 35, C: 4, f: { kind: "polo" },
     neck: { l: [[36.8, 4.4]], r: [[54.6, 6]], back: 4, mid: 45.8 } }
 ];
 export const B0 = [
@@ -34,7 +34,7 @@ export const B0 = [
   { c: "EZ-02", n: "Drawstring trouser, black", m: "", w: 589, h: 960, ww: .63, ax: .477, tone: "#2b2827", L: 16, C: 1, f: { kind: "easy", dress: 2, fit: 2 } },
   { c: "CG-01", n: "Cargo pant, brown", m: "", w: 601, h: 960, ww: .62, ax: .5, tone: "#5d4638", L: 31, C: 13, earth: 1, f: { kind: "cargos" } },
   { c: "DN-01", n: "Wide jean, indigo", m: "", w: 756, h: 960, ww: .50, ax: .45, tone: "#2a3a68", L: 22, C: 21, f: { kind: "jeans", fit: 3 } },
-  { c: "EZ-01", n: "Easy pant, washed navy", m: "", w: 888, h: 960, ww: .47, ax: .508, tone: "#3c3d4a", L: 23, C: 2, f: { kind: "easy" } }
+  { c: "EZ-01", retired: true, n: "Easy pant, washed navy", m: "", w: 888, h: 960, ww: .47, ax: .508, tone: "#3c3d4a", L: 23, C: 2, f: { kind: "easy" } }
 ];
 /* Free-to-use photos, cut out for Almira; the README says who took them. */
 export const L0 = [
@@ -51,4 +51,5 @@ export const S0 = [
 ];
 /* The first eighteen: whoever cleared all of these does not want the later samples either. */
 export const FIRST18 = [...T0, ...B0].map(x => x.c);
+/* retired: parts of these three were cut off in the photo, so they no longer hang in the closet. A day or an outfit saved with one still shows it. */
 export const DEMO = [["top", T0], ["bot", B0], ["lay", L0], ["sho", S0]].flatMap(([k, set]) => set.map(x => ({ bw: .7, ww: .7, ax: .5, ...x, k }))).map(x => ({ ...x, id: x.c, src: "img/" + x.c + ".webp", small: "img/small/" + x.c + ".webp", demo: true })).map(x => x.front ? { ...x, front: { ...x.front, src: "img/" + x.c + "-front.webp" } } : x);
