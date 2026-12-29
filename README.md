@@ -109,7 +109,9 @@ The file is not locked: anyone who has it can see your photos and log.
 - `layer.js`: how a layer opens and closes over a top, worked out from one photo
 - `style.js`: kinds of clothes, and the occasions and styles
 - `pick.js`: which outfit comes next
-- `data.js`: checking and saving data, and backups
+- `data.js`: checking and saving the closet and the log
+- `more.js`: checking and saving everything that came later
+- `backup.js`: making and restoring a backup
 - `cut.js`: background removal
 - `samples.js`: the sample clothes
 - `share.js`: the pictures you send to a friend

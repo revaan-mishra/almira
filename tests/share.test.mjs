@@ -2,7 +2,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { askWords, rivals, toned } from "../share.js";
-import { blank, cleanAsk, keeper, merge, packBackup, readBackup, withPiece } from "../data.js";
+import { blank, cleanAsk, keeper, withPiece } from "../data.js";
+import { merge, packBackup, readBackup } from "../backup.js";
 
 const Q = { k: "sho", ids: ["DS-01", "TN-01", "RD-01"], o: ["SH-02", "CG-01", [["KN-01", true]], "DS-01"], why: "Dinner on Friday" };
 function browser() { const m = new Map(); return { getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => { m.set(k, v); }, removeItem: k => { m.delete(k); } }; }

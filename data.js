@@ -1,7 +1,7 @@
-/* What Almira keeps: checking it, saving it without two tabs undoing each other, and backups. No page in here, so it can be tested on its own (see tests/). */
-const ISO = /^\d{4}-\d\d-\d\d$/, HEX = /^#[0-9a-f]{6}$/i, UID = /^u-[a-z0-9]{4,12}$/;
-const num = (v, a, b, d) => typeof v === "number" && isFinite(v) ? Math.min(b, Math.max(a, v)) : d;
-const str = (v, n) => typeof v === "string" ? v.slice(0, n) : "";
+/* What Almira keeps: checking it, and saving it without two tabs undoing each other. What came later is in more.js, and backups are in backup.js. No page in here, so it can be tested on its own (see tests/). */
+export const ISO = /^\d{4}-\d\d-\d\d$/, HEX = /^#[0-9a-f]{6}$/i, UID = /^u-[a-z0-9]{4,12}$/;
+export const num = (v, a, b, d) => typeof v === "number" && isFinite(v) ? Math.min(b, Math.max(a, v)) : d;
+export const str = (v, n) => typeof v === "string" ? v.slice(0, n) : "";
 /* own: added pieces (k: top, bot, lay or sho; front: the size of a second photo, for shoes seen from the front). dirty: from when Almira kept track of washing; nothing reads it now, it is only passed on as it was. log: day -> [top, bottom], or [top, bottom, layers, shoes] when more was worn; layers is a list of [id, worn open].
    facts: piece id -> what Rev said about it. vibes: null while the starting set is untouched. vibe: the one Spin aims for, or "any". layers: false when layers are switched off. front: shoes are shown from the front. ask: a question put to a friend that is still open, see cleanAsk. saved: outfits kept for later. sets: the list of vibes already has the occasions in it (see grown in style.js). */
 export const blank = () => ({ v: 2, log: {}, dirty: [], hidden: [], own: [], sound: true, facts: {}, vibes: null, vibe: "any", layers: true, front: false, ask: null, saved: [], sets: false });
@@ -59,7 +59,9 @@ export function withPiece([t, b, l = [], s = null], k, id, open) { return outfit
    can go on saving without dropping what it has never heard of. Everything since then is under the second. */
 const base = S => { const log = {}; for (const k in S.log) log[k] = S.log[k].slice(0, 2); return { v: 2, log, dirty: S.dirty, hidden: S.hidden, own: S.own.filter(x => FIRST.includes(x.k)), sound: S.sound }; };
 const extras = S => { const days = {}; for (const k in S.log) if (S.log[k].length > 2) days[k] = S.log[k]; return { v: 1, own: S.own.filter(x => LATER.includes(x.k)), facts: S.facts, vibes: S.vibes, vibe: S.vibe, layers: S.layers, front: S.front, days, ...(S.ask && { ask: S.ask }), ...(S.saved.length && { saved: S.saved }), ...(S.sets && { sets: true }) }; };
-const cleanSaved = a => { const r = []; for (const x of (Array.isArray(a) ? a : []).slice(0, 500)) { const o = Array.isArray(x) && outfit(...x); if (o && !r.some(y => sameOutfit(y, o))) r.push(o); } return r; };
+export const cleanSaved = a => { const r = []; for (const x of (Array.isArray(a) ? a : []).slice(0, 500)) { const o = Array.isArray(x) && outfit(...x); if (o && !r.some(y => sameOutfit(y, o))) r.push(o); } return r; };
+/* The two parts as they are stored. */
+export const stored = S => ({ state: base(S), extras: extras(S) });
 const NOTHING = JSON.stringify(extras(blank()));
 export const fill = (S, d, more) => {
   const x = more && typeof more === "object" ? more : {}, days = x.days && typeof x.days === "object" ? x.days : {}, late = cleanOwn(x.own, LATER), moved = new Set(late.map(p => p.id));
@@ -93,7 +95,7 @@ export function keeper(box, key, key2, S) {
 
 /* ───────────── photos: what is there, what is gone, what is only here ───────────── */
 /* The photos a piece has, by the names they are kept under. LARGE is a bigger copy of the photo as it was taken. A piece does without it, so it does not count here. */
-export const FACE = "~f", LARGE = "~o", photosOf = x => x.front ? [x.id, x.id + FACE] : [x.id];
+export const FACE = "~f", LARGE = "~o", photosOf = (x, large) => [x.id, ...(x.front ? [x.id + FACE] : []), ...(large === true ? [x.id + LARGE] : [])];
 /* The pieces that cannot be shown, because their own photo is gone. has: whether a photo is there. */
 export const lostPhotos = (own, has) => own.filter(x => !has(x.id)).map(x => x.id);
 /* Removed pieces whose photo waits for Undo: [[id, when it was removed], ...]. Before, only the ids were kept; those are from another day, so they are as old as can be. */
@@ -103,28 +105,3 @@ export function cleanBin(text) {
 }
 /* The pieces no backup holds yet. was: { day, ids } from the last backup. lost: pieces without a photo, which a backup cannot keep. */
 export const unsavedOf = (own, was, lost) => { const had = new Set([...(was && Array.isArray(was.ids) ? was.ids : []), ...lost]); return own.map(x => x.id).filter(id => !had.has(id)); };
-
-/* ───────────── backups: one file with the closet, the log and the photos ───────────── */
-const PHOTO = /^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/]+=*$/;
-export const packBackup = (S, photos, made) => JSON.stringify({ app: "almira", v: 2, made, state: base(S), extras: extras(S), photos });
-/* Returns { state, photos, lost } or { error }. lost counts the pieces whose photo is missing from the file; they are left out. */
-export function readBackup(text) {
-  let d = null; try { d = JSON.parse(text); } catch (e) { }
-  if (!d || d.app !== "almira") return { error: "That is not an Almira backup." };
-  if (d.v > 2) return { error: "That backup was made by a newer version of Almira." };
-  if (!d.state || d.state.v !== 2) return { error: "That is not an Almira backup." };
-  const state = blank(), photos = {}; fill(state, d.state, d.extras); const all = state.own.length;
-  state.own = state.own.filter(x => { const [p, q] = photosOf(x).map(k => d.photos && typeof d.photos[k] === "string" && PHOTO.test(d.photos[k]) ? d.photos[k] : null); if (!p) return false; photos[x.id] = p; if (q) photos[x.id + FACE] = q; else delete x.front; return true; });
-  return { state, photos, lost: all - state.own.length };
-}
-/* Restoring only adds. Where both have the same day, piece or detail, what is here wins. An empty closet takes the backup as it is. */
-export function merge(here, there) {
-  if (!Object.keys(here.log).length && !here.own.length && !here.dirty.length && !here.hidden.length && !here.vibes && !here.saved.length && !Object.keys(here.facts).length) return { ...there };
-  const have = new Set(here.own.map(x => x.id)), fresh = there.own.filter(x => !have.has(x.id)), added = new Set(fresh.map(x => x.id));
-  let vibes = here.vibes || there.vibes;
-  if (here.vibes && there.vibes) {
-    const mine = new Set(here.vibes.map(v => v.id)), joined = v => { const t = there.vibes.find(x => x.id === v.id); return t ? { ...v, like: [...v.like, ...t.like.filter(a => !v.like.some(b => sameOutfit(a.o, b.o)))] } : v; };
-    vibes = [...here.vibes.map(joined), ...there.vibes.filter(v => !mine.has(v.id))];
-  }
-  return { ...here, log: { ...there.log, ...here.log }, own: [...here.own, ...fresh], hidden: [...new Set([...here.hidden, ...there.hidden])], dirty: [...here.dirty, ...there.dirty.filter(id => added.has(id))], facts: { ...there.facts, ...here.facts }, vibes, sets: here.vibes ? here.sets : there.sets, saved: cleanSaved([...here.saved, ...there.saved]) };
-}

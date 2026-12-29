@@ -1,7 +1,8 @@
 // Run from the repo folder with: node --test
 import test from "node:test";
 import assert from "node:assert/strict";
-import { blank, cleanBin, cleanLog, cleanOwn, FACE, LARGE, lostPhotos, photosOf, fill, keeper, merge, packBackup, readBackup, unsavedOf } from "../data.js";
+import { blank, cleanBin, cleanLog, cleanOwn, FACE, LARGE, lostPhotos, photosOf, fill, keeper, unsavedOf } from "../data.js";
+import { merge, packBackup, readBackup } from "../backup.js";
 
 const piece = (id, k = "top", n = id) => cleanOwn([{ id, k, c: "TP-01", n, w: 300, h: 280 }])[0];
 const state = o => ({ ...blank(), ...o });
@@ -78,7 +79,7 @@ test("only real picture types are taken as photos", () => {
 });
 test("other files are refused in plain words", () => {
   for (const t of ["", "hello", "null", "[]", "{}", '{"app":"other","v":1}', '{"app":"almira","v":1}']) assert.equal(readBackup(t).error, "That is not an Almira backup.");
-  assert.equal(readBackup('{"app":"almira","v":3,"state":{"v":2}}').error, "That backup was made by a newer version of Almira.");
+  assert.equal(readBackup('{"app":"almira","v":4,"state":{"v":2}}').error, "That backup was made by a newer version of Almira.");
 });
 test("saved data in the first form this app used still opens", () => {
   const S = blank(); fill(S, { v: 2, log: { "2026-12-01": ["KN-01", "TR-01"], bad: 1 }, dirty: ["KN-01"], hidden: [], own: [{ id: "u-abcd1234", k: "bot", c: "BT-01", n: "Jeans", w: 400, h: 700, ww: .5 }], sound: true });

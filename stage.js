@@ -1,7 +1,7 @@
 /* The outfit on screen: what hangs where, how it is drawn, and how it moves from one outfit to the next. */
-import { BROW, draw, feet, hanger as hook, hangsIn, NECK, pair, piece, shoesOn, SIZE, standing } from "./figure.js?v=29";
-import { spots } from "./extras.js?v=29";
-import { follow, give, landing, ring, row, spring } from "./drag.js?v=29";
+import { BROW, draw, feet, hanger as hook, hangsIn, NECK, pair, piece, shoesOn, SIZE, standing } from "./figure.js?v=30";
+import { spots } from "./extras.js?v=30";
+import { follow, give, landing, ring, row, spring } from "./drag.js?v=30";
 export const ORDER = ["lay", "top", "bot", "sho"];
 const mod = (a, n) => ((a % n) + n) % n;
 const peg = () => ({ items: [], i: 0, hold: false });

@@ -1,16 +1,18 @@
-import { loadImage, loadLarge, cutout, measure, toBlob, readURL } from "./cut.js?v=29";
-import { blank, cleanBin, cleanIds, FACE, keeper, LARGE, lostPhotos, merge, outfit, packBackup, photosOf, readBackup, sameOutfit, unsavedOf, withPiece } from "./data.js?v=29";
-import { ideas, lookbook, pickOutfit, seeded } from "./pick.js?v=29";
-import { KINDS, describe, factsOf, groupOf, grown, looksOf, ownFirst, railOf, rails, rater, startVibes, wear } from "./style.js?v=29";
-import { DEMO, FIRST18, T0, B0 } from "./samples.js?v=29";
-import { cloth, draw, extent, room, tuck, hungUp } from "./figure.js?v=29";
-import { guessLine, lineOf, shapeFrom } from "./layer.js?v=29";
-import { EXTRAS, makeExtras } from "./extras.js?v=29";
-import { makeRail } from "./rail.js?v=29";
-import { makeCord } from "./cord.js?v=29";
-import { ORDER, W, clash, cur, look, makeStage } from "./stage.js?v=29";
-import { LETTERS, WHICH, askPicture, askWords, laidPicture, rivals, sized } from "./share.js?v=29";
-import { begin, sheets } from "./sheet.js?v=29";
+import { loadImage, loadLarge, cutout, measure, toBlob, readURL } from "./cut.js?v=30";
+import { blank, cleanBin, cleanIds, FACE, keeper, LARGE, lostPhotos, outfit, photosOf, sameOutfit, unsavedOf, withPiece } from "./data.js?v=30";
+import { merge, packBackup, readBackup } from "./backup.js?v=30";
+import { blankMore, DAYPIC, joinMore, moreKeeper, takeOut } from "./more.js?v=30";
+import { ideas, lookbook, pickOutfit, seeded } from "./pick.js?v=30";
+import { KINDS, describe, factsOf, groupOf, grown, looksOf, ownFirst, railOf, rails, rater, startVibes, wear } from "./style.js?v=30";
+import { DEMO, FIRST18, T0, B0 } from "./samples.js?v=30";
+import { cloth, draw, extent, room, tuck, hungUp } from "./figure.js?v=30";
+import { guessLine, lineOf, shapeFrom } from "./layer.js?v=30";
+import { EXTRAS, makeExtras } from "./extras.js?v=30";
+import { makeRail } from "./rail.js?v=30";
+import { makeCord } from "./cord.js?v=30";
+import { ORDER, W, clash, cur, look, makeStage } from "./stage.js?v=30";
+import { LETTERS, WHICH, askPicture, askWords, laidPicture, rivals, sized } from "./share.js?v=30";
+import { begin, sheets } from "./sheet.js?v=30";
 
 const DEMO_ID = new Set(DEMO.map(x => x.id)), SAMPLES = DEMO.filter(x => !x.retired);
 
@@ -28,11 +30,11 @@ const ISO = /^\d{4}-\d\d-\d\d$/;
 
 /* ───────────── state: kept in this browser and nowhere else ───────────── */
 // Keep these storage names: renaming them would hide clothes and logs already saved.
-const KEY = "hunting-tooth-v2", OLD = "hunting-tooth-v1", MORE = "almira-extras", NOW = "almira-now";      // NOW: what was on when the page was last open
-const S = blank();
+const KEY = "hunting-tooth-v2", OLD = "hunting-tooth-v1", MORE = "almira-extras", NEW = "almira-more", NOW = "almira-now";      // NOW: what was on when the page was last open
+const S = blank(), M = blankMore();                           // S: the closet and the log, see data.js. M: everything that came later, see more.js
 let box = null; try { box = localStorage; } catch (e) { }                    // a browser may refuse storage altogether; box.getItem then fails inside keeper, which copes
-const firstVisit = (() => { try { return ![KEY, OLD, MORE, NOW].some(k => box.getItem(k)); } catch (e) { return false; } })();
-const keep = keeper(box, KEY, MORE, S);
+const firstVisit = (() => { try { return ![KEY, OLD, MORE, NEW, NOW].some(k => box.getItem(k)); } catch (e) { return false; } })();
+const keep = keeper(box, KEY, MORE, S), keepM = moreKeeper(box, NEW, M), pull = () => { const a = keep.pull(), b = keepM.pull(); return a || b; }, allMine = () => [...S.own, ...M.items]; keepM.pull();
 if (!keep.pull()) try {
   const o = JSON.parse(localStorage.getItem(KEY) ? "null" : localStorage.getItem(OLD) || "null");       // the first version logged a day number on a fixed 84-day cycle: turn each into the pair it stood for
   if (o && typeof o === "object") {
@@ -60,7 +62,7 @@ const urls = new Map(), blobs = new Map(), have = (k, blob) => { dropPhoto(k); a
 let keeps = true;                                           // false when the browser would not open the store of photos
 async function loadOwn() {                                  // true when a photo turned up that was not loaded before, or turned out to be gone
   let more = false;
-  keeps = true; await Promise.all(S.own.flatMap(photosOf).filter(k => !urls.has(k) && !absent.get(k)).map(async k => {
+  keeps = true; await Promise.all(allMine().flatMap(x => photosOf(x)).filter(k => !urls.has(k) && !absent.get(k)).map(async k => {
     let blob = null; try { const r = await idb.get(k); blob = r && r.blob; } catch (e) { keeps = false; }
     if (urls.has(k)) return; if (blob) { more = true; have(k, blob); } else if (there(k)) { more = true; absent.set(k, false); }
   }));
@@ -70,16 +72,16 @@ async function loadOwn() {                                  // true when a photo
 /* NOW holds what is on, and backup: { day, ids } of the last backup. */
 const nowKept = () => { try { const o = JSON.parse(box.getItem(NOW)); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; } }, keepNow = o => { try { box.setItem(NOW, JSON.stringify({ ...nowKept(), ...o })); } catch (e) { } };
 /* Every change goes through edit(): take in what other tabs saved, make the change, save, redraw. Returns false when the browser would not store it. */
-const pieces = () => JSON.stringify([S.own, S.hidden, S.facts]);
+const pieces = () => JSON.stringify([S.own, S.hidden, S.facts, M.items]);
 function show(was, focus) { sndShow(); if (pieces() === was) { renderAll(); return; } rebuild(focus); loadOwn().then(more => { if (more) rebuild(focus); }); }
 let unsaved = 0;
 function edit(change, focus) {
-  const was = pieces(); keep.pull(); change(); const ok = keep.put(); show(was, focus); clearTimeout(unsaved);
+  const was = pieces(); pull(); change(); const ok = keepM.put() && keep.put(); show(was, focus); clearTimeout(unsaved);
   if (!ok) unsaved = setTimeout(() => toast("This browser would not save that change, so it will be gone after a reload. A backup keeps it.", "Save a backup", backup));      // after whatever the caller has to say
   return ok;
 }
-function catchUp() { const was = pieces(); if (keep.pull()) show(was); }
-addEventListener("storage", e => { if (e.key === KEY || e.key === MORE) catchUp(); }); addEventListener("focus", catchUp); addEventListener("pageshow", catchUp);
+function catchUp() { const was = pieces(); if (pull()) show(was); }
+addEventListener("storage", e => { if ([KEY, MORE, NEW].includes(e.key)) catchUp(); }); addEventListener("focus", catchUp); addEventListener("pageshow", catchUp);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) catchUp(); });
 /* Safari clears what a site has saved after a week of browsing without a visit, unless it was opened from the Home Screen. */
 const forgets = () => /apple/i.test(navigator.vendor || "") && !matchMedia("(display-mode:standalone)").matches;
@@ -320,7 +322,7 @@ function clearSamples() { let h; edit(() => { h = S.hidden; S.hidden = DEMO.map(
 /* A row that goes on past the edge fades there, and only there. */
 const edge = u => { u.classList.toggle("pastl", u.scrollLeft > 4); u.classList.toggle("paste", u.scrollWidth - u.clientWidth - u.scrollLeft > 4); }, seen = new ResizeObserver(l => l.forEach(e => edge(e.target))), edges = u => { u.addEventListener("scroll", () => edge(u), { passive: true }); seen.observe(u); };
 function buildParts() {
-  partsEl.textContent = ""; const all = hanging(), lost = lostPhotos(S.own, there); alone(lost);
+  partsEl.textContent = ""; const all = hanging(), lost = lostPhotos(S.own, there); alone();
   if (lost.length) {
     const s = el("section", "rl lost"), h = el("h3", null, "Photo missing"), ul = el("ul"); h.append(el("span", null, lost.length)); s.append(h, ul); partsEl.append(s); edges(ul);
     for (const id of lost) { const x = S.own.find(y => y.id === id), li = el("li"), add = btn("lnk", "Add the photo again", () => { againId = id; $("againF").click(); }), rm = btn("lnk", "Remove", () => removePiece(id)); li.innerHTML = HANGER; for (const b of [add, rm]) b.setAttribute("aria-label", b.textContent + ": " + title(x)); li.append(el("b", null, title(x)), add, rm); ul.append(li); }
@@ -333,7 +335,7 @@ function buildParts() {
   const sm = $("samples"), shown = all.filter(x => x.demo).length, link = (t, fn) => btn("lnk", t, fn); sm.textContent = "";
   if (shown) sm.append((S.own.length ? shown + " of these are samples that came with the app. You can " : "These are samples that came with the app. Add your own, or "), link("put all " + shown + " samples away", clearSamples), ".");
   if (shown < SAMPLES.length) { if (shown) sm.append(" "); sm.append(link("Bring back " + (shown ? "the other " : "the ") + (SAMPLES.length - shown) + " samples", () => edit(() => { S.hidden = []; })), "."); }
-  storeNote();
+  storeNote(); weigh();
 }
 
 /* A piece whose photo is gone keeps its name, its log and its details. Only the photo has to come back. */
@@ -346,8 +348,8 @@ let againId = null; $("againF").addEventListener("change", async e => {
   } catch (err) { toast("That file could not be read as a photo. JPG, PNG and WebP work."); }
 });
 /* Pieces that no backup holds. Clothes live in this browser only, so this is said where they hang, and only as long as it is true. */
-function alone(lost = lostPhotos(S.own, there)) {
-  const n = unsavedOf(S.own, nowKept().backup, lost).length, p = $("alone"); p.hidden = !n; p.textContent = ""; if (!n) return;
+function alone(lost = lostPhotos(allMine(), there)) {
+  const n = unsavedOf(allMine(), nowKept().backup, lost).length, p = $("alone"); p.hidden = !n; p.textContent = ""; if (!n) return;
   p.append(many(n, "piece") + (n === 1 ? " is" : " are") + " only on this " + (touch ? innerWidth < 600 || innerHeight < 480 ? "phone" : "tablet" : "computer") + ". ", btn("lnk", "Save a backup", backup));
 }
 
@@ -398,7 +400,7 @@ function toast(m, label, act) {
 /* A removed photo is kept until Undo is no longer on offer. Which ones those are is written down, so a photo is gone for good even when the app is closed before then. */
 const BIN = "almira-bin", bin = new Map(), toGo = () => { try { return cleanBin(box.getItem(BIN)); } catch (e) { return []; } }, allOf = id => [id, id + FACE, id + LARGE];
 const binned = (id, on) => { const l = toGo().filter(([x]) => x !== id); if (on) l.push([id, Date.now()]); try { if (l.length) box.setItem(BIN, JSON.stringify(l)); else box.removeItem(BIN); } catch (e) { } };
-function empty(id) { clearTimeout(bin.get(id)); bin.delete(id); if (S.own.some(x => x.id === id)) { binned(id); return; } const k = allOf(id); Promise.all(k.map(idb.del)).then(() => binned(id), () => { }); k.forEach(dropPhoto); }
+function empty(id) { clearTimeout(bin.get(id)); bin.delete(id); if (allMine().some(x => x.id === id)) { binned(id); return; } const k = allOf(id); Promise.all(k.map(idb.del)).then(() => binned(id), () => { }); k.forEach(dropPhoto); }
 addEventListener("pagehide", () => { for (const id of [...bin.keys()]) empty(id); });
 /* What was left behind goes too, but not in the first ten seconds: another tab may still offer Undo for it. */
 function sweep() { let left = false; for (const [id, at] of toGo()) if (!bin.has(id)) { if (Math.abs(Date.now() - at) > 10000) empty(id); else left = true; } if (left) setTimeout(() => { catchUp(); sweep(); }, 10200); }
@@ -406,12 +408,12 @@ sweep();
 /* The photos of a piece, copied into memory, so Undo has them whatever happens to the stored ones. */
 const inHand = id => Promise.all(allOf(id).map(async k => { try { const b = blobs.get(k) || ((await idb.get(k)) || {}).blob; return b && [k, new Blob([await b.arrayBuffer()], { type: b.type })]; } catch (e) { return null; } })).then(l => l.filter(Boolean));
 function removePiece(id) {
-  const it = BY.get(id), at = S.own.findIndex(x => x.id === id), was = S.own[at], said = S.facts[id]; if (!it) return; const held = it.demo ? [] : inHand(id);
-  edit(() => { if (it.demo) S.hidden = cleanIds([...S.hidden, id]); else { S.own = S.own.filter(x => x.id !== id); delete S.facts[id]; } }); if (!it.demo) { bin.set(id, setTimeout(empty, 8000, id)); binned(id, true); }
+  const it = BY.get(id), at = S.own.findIndex(x => x.id === id), was = S.own[at], said = S.facts[id]; let back = null; if (!it) return; const held = it.demo ? [] : inHand(id);
+  edit(() => { if (it.demo) S.hidden = cleanIds([...S.hidden, id]); else { S.own = S.own.filter(x => x.id !== id); delete S.facts[id]; back = takeOut(M, id); } }); if (!it.demo) { bin.set(id, setTimeout(empty, 8000, id)); binned(id, true); }
   toast(title(it) + " removed", "Undo", async () => {
     clearTimeout(bin.get(id)); bin.delete(id); binned(id); let fine = true;      // the photo first, so the piece never comes back without it
     for (const [k, b] of await held) { const ok = await store(k, b); if (k !== id + LARGE) { have(k, b); fine = fine && ok; } }
-    edit(() => { if (it.demo) S.hidden = S.hidden.filter(x => x !== id); else if (was && !S.own.some(x => x.id === id)) { S.own.splice(at, 0, was); if (said) S.facts[id] = said; } }); if (!fine) toast(NO_ROOM);
+    edit(() => { if (it.demo) S.hidden = S.hidden.filter(x => x !== id); else if (was && !S.own.some(x => x.id === id)) { S.own.splice(at, 0, was); if (said) S.facts[id] = said; back(); } }); if (!fine) toast(NO_ROOM);
   });
 }
 const dayName = (day, cap) => { const now = new Date(); if (day === ymd(now)) return cap ? "Today" : "today"; if (day === ymd(addDays(now, -1))) return cap ? "Yesterday" : "yesterday"; const [y, m, d] = day.split("-").map(Number); return DAYS[new Date(y, m - 1, d).getDay()]; };
@@ -679,12 +681,12 @@ $("dlgF").addEventListener("submit", async e => {
     const kind = kindOf(), m = measure(D.res.canvas, kind, D.res.mode), id = "u-" + (Math.random().toString(36) + "00000000").slice(2, 10), name = $("nm").value.trim().slice(0, 60);
     const blob = await toBlob(D.res.canvas);
     if (!(await store(id, blob))) { D.busy = false; $("dAdd").disabled = false; dMsg(NO_ROOM, true); return; }
-    have(id, blob); hold(); const more = addForm.get(), file = D.file; edit(() => { S.own.push({ id, k: kind, c: nextCode(kind), n: name, ...m }); S.facts[id] = more; }, id); D.added++; D.last = kind; D.said = null; D.told = (name || "New " + ONE[kind]) + " added. "; large(await keepLarge(id, file)); await nextPhoto(); D.told = "";
+    have(id, blob); hold(); const more = addForm.get(), file = D.file; edit(() => { S.own.push({ id, k: kind, c: nextCode(kind), n: name, ...m }); S.facts[id] = more; M.since[id] = ymd(new Date()); }, id); D.added++; D.last = kind; D.said = null; D.told = (name || "New " + ONE[kind]) + " added. "; large(await keepLarge(id, file)); await nextPhoto(); D.told = "";
   } catch (err) { dMsg("That piece could not be saved. Try a smaller photo.", true); $("dAdd").disabled = false; }
   D.busy = false;
 });
 /* The larger copy is an extra: a piece does without it. Said once. */
-let small_ = false; function large(ok) { if (ok || small_) return; small_ = true; toast("There was no room for the larger copy of the photo. The piece itself is kept."); }
+let small_ = false; function large(ok) { weighed = ""; weigh(); if (ok || small_) return; small_ = true; toast("There was no room for the larger copy of the photo. The piece itself is kept."); }
 $("dSkip").onclick = nextPhoto; $("dClose").onclick = closeDlg;
 $("add").onclick = () => openDlg();
 
@@ -730,13 +732,22 @@ $("edX").onclick = closeEdit;
 let filing = false;
 /* Asks the browser not to clear the closet when it runs short of room. */
 const hold = () => { try { navigator.storage.persist().catch(() => { }); } catch (e) { } };
+/* The larger copies of the photos, as they were taken. They are only read when someone wants them in the file. */
+const stock = async k => { try { return ((await idb.get(k)) || {}).blob || null; } catch (e) { return null; } }, mb = n => { const m = n / 1e6; return (m < 10 ? Math.max(.1, m).toFixed(1).replace(".0", "") : Math.round(m)) + " MB"; }, AS_TEXT = 4 / 3;
+let weighed = "";
+async function weigh() {
+  const list = allMine(), key = list.map(x => x.id).join() + urls.size; if (key === weighed) return; weighed = key;
+  const big = await Promise.all(list.map(x => stock(x.id + LARGE))), more = big.reduce((n, b) => n + (b ? b.size : 0), 0) * AS_TEXT, usual = list.flatMap(x => photosOf(x)).reduce((n, k) => n + (blobs.has(k) ? blobs.get(k).size : 0), 0) * AS_TEXT;
+  if (key !== weighed) return; $("bigL").hidden = !more; if (!more) $("big").checked = false; $("bigT").textContent = "With full-size photos. The file will be about " + mb(usual + more) + " instead of " + mb(usual) + ".";
+}
 async function backup() {
   if (filing) return; filing = true;
   try {
-    catchUp(); await loadOwn(); const photos = {}; for (const k of S.own.flatMap(photosOf)) if (blobs.has(k)) photos[k] = await readURL(blobs.get(k));
-    const lost = S.own.filter(x => !photos[x.id]).length, a = el("a"), u = URL.createObjectURL(new Blob([packBackup(S, photos, new Date().toISOString())], { type: "application/json" }));
+    catchUp(); await loadOwn(); const list = allMine(), photos = {}, add = async (k, blob) => { if (blob) photos[k] = await readURL(blob); };
+    for (const k of list.flatMap(x => photosOf(x))) await add(k, blobs.get(k)); for (const day of Object.keys(M.shots)) await add(day + DAYPIC, await stock(day + DAYPIC)); if ($("big").checked) for (const x of list) await add(x.id + LARGE, await stock(x.id + LARGE));
+    const lost = list.filter(x => !photos[x.id]).length, a = el("a"), u = URL.createObjectURL(new Blob([packBackup(S, photos, new Date().toISOString(), M)], { type: "application/json" }));
     a.href = u; a.download = "almira-backup-" + ymd(new Date()) + ".json"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
-    keepNow({ backup: { day: ymd(new Date()), ids: S.own.filter(x => photos[x.id]).map(x => x.id) } }); alone(); toast(lost ? "Backup made, but " + many(lost, "photo") + " could not be read" : "Backup made. Look in your downloads.");
+    keepNow({ backup: { day: ymd(new Date()), ids: list.filter(x => photos[x.id]).map(x => x.id) } }); alone(); toast(lost ? "Backup made, but " + many(lost, "photo") + " could not be read" : "Backup made. Look in your downloads.");
   } catch (e) { toast("The backup could not be made"); }
   filing = false;
 }
@@ -745,14 +756,13 @@ async function restore(file) {
   const undo = () => put.forEach(k => { idb.del(k).catch(() => { }); dropPhoto(k); });
   try {
     const r = readBackup(await file.text()); if (r.error) { toast(r.error); filing = false; return; }
-    if (r.state.vibes && !r.state.sets) { r.state.vibes = grown(r.state.vibes); r.state.sets = true; } catchUp(); if (S.vibes && !S.sets) edit(() => { S.vibes = vibes(); S.sets = true; }); await loadOwn(); const here = new Map(S.own.map(x => [x.id, x])); let back = 0;
-    for (const x of r.state.own) for (const k of photosOf(x)) if (!urls.has(k) && (!here.has(x.id) || photosOf(here.get(x.id)).includes(k))) {   // photos first, so the closet never lists a piece it cannot show
-      const blob = await (await fetch(r.photos[k])).blob(); if (!(await store(k, blob))) throw new Error("full"); put.push(k); have(k, blob); if (k === x.id) back++;
-    }
+    if (r.state.vibes && !r.state.sets) { r.state.vibes = grown(r.state.vibes); r.state.sets = true; } catchUp(); if (S.vibes && !S.sets) edit(() => { S.vibes = vibes(); S.sets = true; }); await loadOwn(); const here = new Map(allMine().map(x => [x.id, x])), theirs = [...r.state.own, ...r.more.items], put_ = async (k, shown) => { const blob = await (await fetch(r.photos[k])).blob(); if (!(await store(k, blob))) throw new Error("full"); put.push(k); if (shown) have(k, blob); }; let back = 0;
+    for (const x of theirs) for (const k of photosOf(x)) if (!urls.has(k) && (!here.has(x.id) || photosOf(here.get(x.id)).includes(k))) { await put_(k, true); if (k === x.id) back++; }      // photos first, so the closet never lists a piece it cannot show
+    for (const k of [...theirs.map(x => x.id + LARGE), ...Object.keys(r.more.shots).map(d => d + DAYPIC)]) if (r.photos[k] && !await stock(k)) await put_(k);
     let was = null, days = 0;
-    const ok = edit(() => { was = { ...S }; const next = merge(S, r.state); days = Object.keys(next.log).length - Object.keys(S.log).length; Object.assign(S, next, { hidden: next.hidden.filter(c => DEMO_ID.has(c)) }); });
-    if (!ok) { edit(() => Object.assign(S, was)); throw new Error("full"); }
-    const had = nowKept().backup || {}; keepNow({ backup: { day: had.day || ymd(new Date()), ids: [...new Set([...(had.ids || []), ...r.state.own.map(x => x.id)])] } }); if (put.length) { hold(); rebuild(); } else alone();
+    const ok = edit(() => { was = [{ ...S }, { ...M }]; const next = merge(S, r.state), later = joinMore(M, r.more, S, r.state); days = Object.keys(next.log).length - Object.keys(S.log).length; Object.assign(S, next, { hidden: next.hidden.filter(c => DEMO_ID.has(c)) }); Object.assign(M, later); });
+    if (!ok) { edit(() => { Object.assign(S, was[0]); Object.assign(M, was[1]); }); throw new Error("full"); }
+    const had = nowKept().backup || {}; keepNow({ backup: { day: had.day || ymd(new Date()), ids: [...new Set([...(had.ids || []), ...theirs.map(x => x.id)])] } }); if (put.length) { hold(); rebuild(); } else alone();
     const got = [back && many(back, "piece"), days && many(days, "logged day")].filter(Boolean).join(" and ");
     toast((got ? "Restored " + got : "Your closet already has everything in that backup") + (r.lost ? ". " + many(r.lost, "piece") + " had no photo in the file" : ""));
   } catch (e) { undo(); rebuild(); toast("That could not be restored, so nothing was changed. The browser may be out of room."); }
