@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { ideas, lookbook, pickOutfit, seeded } from "../pick.js";
 import { DEMO, FIRST18 } from "../samples.js";
-import { KINDS, RAILS, START, TRAITS, describe, factsOf, groupOf, grown, looksOf, railOf, rails, rater, startVibes, wear } from "../style.js";
+import { KINDS, RAILS, START, TRAITS, describe, factsOf, groupOf, grown, looksOf, railOf, rails, rater, startVibes, wear, ownFirst } from "../style.js";
 
 const T = DEMO.filter(x => x.k === "top"), B = DEMO.filter(x => x.k === "bot"), L = [null, ...T.filter(x => x.f.over)];
 const shoe = (id, kind, tone) => ({ id, k: "sho", tone, f: { kind } }), SH = [shoe("s-white", "trainers", "#f0f0ee"), shoe("s-boot", "boots", "#1c1a19"), shoe("s-loafer", "loafers", "#4a2a1d")];
@@ -205,3 +205,12 @@ test("a changed list from before keeps every change, gets the new names and the 
   assert.ok(["everyday", "work", "weekend", "party", "formal"].every(by)); assert.ok(!by("main") && !by("datenight"), "what was removed stays away"); assert.equal(new Set(now.map(v => v.id)).size, now.length);
 });
 test("a style that left the set still works where somebody has it", () => { const list = everyOutfit(false), c = rater(vibe("gallery"), P2)(list); assert.ok(Math.max(...c) > 2 * Math.min(...c)); });
+
+/* ── own clothes come first ── */
+const mine = kind => ({ kind, demo: false }), sample = kind => ({ kind, demo: true });
+test("with an own piece of a kind, samples of that kind come up much less", () => {
+  assert.deepEqual(ownFirst([[mine("top"), sample("bot")], [sample("top"), sample("bot")]], [1, 2]).map(v => +v.toFixed(6)), [1, .3]);
+  assert.deepEqual(ownFirst([[mine("top"), mine("bot")], [sample("top"), sample("bot")]], [1, 1]).map(v => +v.toFixed(6)), [1, .0225]);
+});
+test("with samples only, or own clothes only, nothing changes", () => { assert.deepEqual(ownFirst([[sample("top")], [sample("top"), sample("lay")]], [1, 2]), [1, 2]); assert.deepEqual(ownFirst([[mine("top")], [mine("top"), mine("lay")]], [1, 2]), [1, 2]); assert.deepEqual(ownFirst([], []), []); });
+test("where the odds are raised to the third power afterwards, the effect stays the same", () => assert.equal(+(ownFirst([[mine("top")], [sample("top")]], [1, 1], 1 / 3)[1] ** 3).toFixed(6), .15));

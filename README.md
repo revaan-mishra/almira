@@ -13,7 +13,7 @@ Almira makes outfits from the clothes you already own. Say what it's for and pre
 
 **[Open Almira](https://revaan-mishra.github.io/almira/)**
 
-It's free, open source and runs in your browser, with no account and nothing to install. Sample clothes are already hanging in it, so you can start straight away.
+It's free, open source and runs in your browser, with no account and nothing to install. Sample clothes are already hanging in it, so you can start straight away. Once you add your own, Shuffle reaches for those first.
 
 ## Dressed for where you're going
 

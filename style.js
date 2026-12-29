@@ -1,6 +1,6 @@
 /* Which outfits suit a vibe. An outfit is described by neutral traits, and a vibe leans towards some of them. No outfit is ever marked as wrong.
    No page or storage in here, so it can be tested on its own (see tests/). */
-import { lab } from "./cut.js?v=26";
+import { lab } from "./cut.js?v=27";
 
 /* What each kind of piece usually is, until Rev says otherwise. fit 1 slim, 3 loose. dress 1 casual, 3 smart. weight 1 light, 3 heavy. pat 0 plain, 1 fine, 2 bold.
    open: it opens at the front, so as a layer it can be worn open. */
@@ -139,3 +139,11 @@ export const rater = (vibe, P, all = []) => (list, ds = vibe ? looksOf(list, P) 
 };
 /* Takes the edge off a piece that a vibe would otherwise pick nearly every time. */
 function even(odds, keys) { const sum = {}; odds.forEach((v, i) => { sum[keys[i]] = (sum[keys[i]] || 0) + v; }); return odds.map((v, i) => v ? v / Math.pow(sum[keys[i]], EVEN) : 0); }
+
+/* Own clothes first: with an own piece of a kind among them, an outfit with a sample of that kind keeps this share of its chance.
+   outfits: lists of { kind, demo }. power: 1/3 where the odds are raised to the third power afterwards. */
+const SAMPLE = .15;
+export function ownFirst(outfits, odds, power = 1) {
+  const own = new Set(), much = SAMPLE ** power; for (const o of outfits) for (const x of o) if (!x.demo) own.add(x.kind);
+  return own.size ? odds.map((v, i) => { for (const x of outfits[i]) if (x.demo && own.has(x.kind)) v *= much; return v; }) : odds;
+}

@@ -1,16 +1,16 @@
-import { loadImage, loadLarge, cutout, measure, toBlob, readURL } from "./cut.js?v=26";
-import { blank, cleanBin, cleanIds, FACE, keeper, LARGE, lostPhotos, merge, outfit, packBackup, photosOf, readBackup, sameOutfit, unsavedOf, withPiece } from "./data.js?v=26";
-import { ideas, lookbook, pickOutfit, seeded } from "./pick.js?v=26";
-import { KINDS, describe, factsOf, groupOf, grown, looksOf, railOf, rails, rater, startVibes, wear } from "./style.js?v=26";
-import { DEMO, FIRST18, T0, B0 } from "./samples.js?v=26";
-import { cloth, draw, extent, room, tuck, hungUp } from "./figure.js?v=26";
-import { guessLine, lineOf, shapeFrom } from "./layer.js?v=26";
-import { EXTRAS, makeExtras } from "./extras.js?v=26";
-import { makeRail } from "./rail.js?v=26";
-import { makeCord } from "./cord.js?v=26";
-import { ORDER, W, clash, cur, look, makeStage } from "./stage.js?v=26";
-import { LETTERS, WHICH, askPicture, askWords, laidPicture, rivals, sized } from "./share.js?v=26";
-import { begin, sheets } from "./sheet.js?v=26";
+import { loadImage, loadLarge, cutout, measure, toBlob, readURL } from "./cut.js?v=27";
+import { blank, cleanBin, cleanIds, FACE, keeper, LARGE, lostPhotos, merge, outfit, packBackup, photosOf, readBackup, sameOutfit, unsavedOf, withPiece } from "./data.js?v=27";
+import { ideas, lookbook, pickOutfit, seeded } from "./pick.js?v=27";
+import { KINDS, describe, factsOf, groupOf, grown, looksOf, ownFirst, railOf, rails, rater, startVibes, wear } from "./style.js?v=27";
+import { DEMO, FIRST18, T0, B0 } from "./samples.js?v=27";
+import { cloth, draw, extent, room, tuck, hungUp } from "./figure.js?v=27";
+import { guessLine, lineOf, shapeFrom } from "./layer.js?v=27";
+import { EXTRAS, makeExtras } from "./extras.js?v=27";
+import { makeRail } from "./rail.js?v=27";
+import { makeCord } from "./cord.js?v=27";
+import { ORDER, W, clash, cur, look, makeStage } from "./stage.js?v=27";
+import { LETTERS, WHICH, askPicture, askWords, laidPicture, rivals, sized } from "./share.js?v=27";
+import { begin, sheets } from "./sheet.js?v=27";
 
 const DEMO_ID = new Set(DEMO.map(x => x.id)), SAMPLES = DEMO.filter(x => !x.retired);
 
@@ -157,7 +157,14 @@ function sensible() { if (cur("lay") && cur("lay") === cur("top")) { W.lay.i = 0
 
 /* ───────────── choosing: occasions, styles and Shuffle ───────────── */
 const vibes = () => !S.vibes ? startVibes() : S.sets ? S.vibes : grown(S.vibes), inGroup = g => vibes().filter(v => groupOf(v) === g), vibeNow = () => vibes().find(v => v.id === N.vibe) || null;
-const hung = () => Object.fromEntries(ORDER.map(k => [k, W[k].items.map(x => x && worn(x))])), rated = (v, P) => rater(v, P, v ? inGroup(groupOf(v)) : []);      // each occasion is weighed against the others, and so is each style, so they don't all land on the same outfits
+const hung = () => Object.fromEntries(ORDER.map(k => [k, W[k].items.map(x => x && worn(x))])), FOR = { t: "top", b: "bot", l: "lay", s: "sho" };
+/* The chance of each outfit: how well it suits the occasion, and own clothes before samples. Each occasion is weighed against the others, and so is each style, so they don't all land on the same outfits.
+   sharp: for places that raise these odds to the third power, where what is not about the occasion must not grow with it. */
+function rated(v, P, sharp) {
+  const suit = rater(v, P, v ? inGroup(groupOf(v)) : []), on = Object.entries(FOR).map(([at, kind]) => [at, P[kind].map(x => x && { kind, demo: !!BY.get(x.id).demo })]), shares = new WeakMap(), power = sharp ? 1 / 3 : 1;
+  const share = list => { if (!shares.has(list)) shares.set(list, ownFirst(list.map(o => { const all = []; for (const [at, on_] of on) { const x = o[at] === null ? null : on_[o[at]]; if (x) all.push(x); } return all; }), list.map(() => 1), power)); return shares.get(list); };
+  return (list, ds) => { const s = share(list); return suit(list, ds).map((c, i) => c * s[i]); };
+}
 const wheelOf = k => ({ ids: W[k].items.map(x => x && x.id), cur: W[k].i, hold: W[k].hold });
 const closet = () => ({ top: wheelOf("top"), bot: wheelOf("bot"), ...(W.lay.items.length > 1 && { lay: { ...wheelOf("lay"), open: W.open, opens: W.lay.items.map(opens) } }), ...(W.sho.items.length && { sho: wheelOf("sho") }), log: S.log, today: ymd(new Date()) });
 const recent = [];                                         // what the last spins showed, so they move on
@@ -181,7 +188,7 @@ function stays() {
 function spin(sharp, hard) { reveal(); if (!hard) cord.tug();
   unlock(); st.finish(); if (!dressed()) { tell("Add a top and bottom first"); return; }
   if (full()) { N.at = null; words(); tell(kept().length ? "Unlock a piece first" : "Add more clothes first"); return; }
-  if (sharp !== true) before(); N.own = false; N.at = null; words(); const v = vibeNow(), rate = rated(v, hung()), r = pickOutfit({ ...closet(), recent, ...(rate && { rate: sharp === true ? l => rate(l).map(c => c ** 3) : rate }) });
+  if (sharp !== true) before(); N.own = false; N.at = null; words(); const v = vibeNow(), rate = rated(v, hung(), sharp === true), r = pickOutfit({ ...closet(), recent, rate: sharp === true ? l => rate(l).map(c => c ** 3) : rate });
   show_({ t: r.top ?? W.top.i, b: r.bot ?? W.bot.i, l: r.lay ?? W.lay.i, s: r.sho ?? W.sho.i, open: (r.lay ?? null) === null ? W.open : r.open }, 5 + Math.round((typeof hard === "number" ? hard : .3) * 5));
 }
 /* An occasion or a style pressed: the same closet, and whatever is locked, made for that. Pressed again, it spins. */
@@ -465,7 +472,7 @@ function book() {
   if (!set) { for (const v of S.saved) { const p = asPieces(v); card(hang(p), "", () => openLook({ v }), "Saved: " + idsIn(v).map(i => BY.get(i) ? title(BY.get(i)) : "a removed piece").join(", ")); } if (!S.saved.length) foot.append("Press Save under an outfit you like, and it waits here."); setText($("bookP"), S.saved.length ? "Press one to look at it or put it on." : ""); return; }
   if (!on) { foot.append("Add a top and a bottom to see outfits here.", btn("t", "Add clothes", () => openDlg())); return; }
   const all = inGroup(g), c = closet(), P = hung(), stuck = full() && kept().length > 0; if (stuck) for (const k of ORDER) if (c[k]) c[k].hold = false;
-  const looks = lookbook({ ...c, raters: all.map(v => rated(v, P)), looks: list => looksOf(list, P), rnd: seeded(I.run) }), mine = onScreen(), seen = new Set(), thin = [];
+  const looks = lookbook({ ...c, raters: all.map(v => rated(v, P, true)), looks: list => looksOf(list, P), rnd: seeded(I.run) }), mine = onScreen(), seen = new Set(), thin = [];
   all.forEach((v, i) => {
     const o = looks[i], key = o && [o.t, o.b, o.l, o.open, o.s].join(); if (!I.edit && (!o || seen.has(key))) { thin.push(v.n); return; } seen.add(key); const pic_ = hang(o && got(o)), li = card(pic_, v.n, () => { if (o) wearThis(pic_, o, () => choose(v.id)); }, v.n), b = li.firstChild; b.disabled = I.edit;
     if (!I.edit) return; const row = el("div", "do"), act = (t, fn, on) => { const x = btn("t", t, fn); x.setAttribute("aria-label", t + ": " + v.n); if (on != null) x.setAttribute("aria-pressed", on); row.append(x); }, has = v.like.some(y => sameOutfit(y.o, mine.o));
@@ -763,7 +770,7 @@ function todays() {
   const v = S.log[ymd(new Date())], all = vibes(), n = dayN(), part = partOf(new Date()); if (!dressed()) return null; const day = all.find(v => v.id === usual[part]) || all.find(v => v.id === suits_()) || all[0];
   if (last && idsIn(last.v).every(hangs)) return { o: placesOf(last.v), own: last.own === true, vibe: typeof last.vibe === "string" ? last.vibe : null, hold: last.hold };
   if (v && place("top", v[0]) >= 0 && place("bot", v[1]) >= 0) return { o: placesOf(v), own: true, vibe: day ? day.id : null };
-  if (!day) return null; const P = hung(), set = inGroup(groupOf(day)), [look] = ideas({ ...closet(), raters: set.map(v => rated(v, P)), looks: list => looksOf(list, P), n: 1, from: set.indexOf(set.find(v => v.id === day.id)), rnd: seeded(n) }); return look ? { o: look.o, own: false, vibe: day.id } : null;
+  if (!day) return null; const P = hung(), set = inGroup(groupOf(day)), [look] = ideas({ ...closet(), raters: set.map(v => rated(v, P, true)), looks: list => looksOf(list, P), n: 1, from: set.indexOf(set.find(v => v.id === day.id)), rnd: seeded(n) }); return look ? { o: look.o, own: false, vibe: day.id } : null;
 }
 function openToday() { const t = todays(); if (!t) return; N.own = t.own; N.vibe = t.vibe; puts(t.o); if (Array.isArray(t.hold)) ORDER.forEach((k, i) => { W[k].hold = t.hold[i] === true; }); note(); }
 /* Left open past midnight, or brought back on another day: the locks of yesterday go and an outfit for today comes round. Undo brings the unfinished one back. It waits until nothing is open or moving. */
@@ -809,7 +816,7 @@ function thinkOf(i) {
 }
 /* Thinking up outfits takes a moment, so there are always a few in store, thought up while the rail stands still. */
 let storing = 0; function store_() { clearTimeout(storing); storing = setTimeout(() => { if (rail.busy() || finger || st.busy()) { store_(); return; } if (dressed() && !full() && RING.pool.length < 12) RING.pool.push(...think()); }, 350); }
-function think() { const pieces = hung(), rate = rated(vibeNow(), pieces); return lookbook({ ...closet(), raters: Array(12).fill(rate), looks: o => looksOf(o, pieces), rnd: seeded(dayN() * 31 + RING.turn++ * 137) }); }
+function think() { const pieces = hung(), rate = rated(vibeNow(), pieces, true); return lookbook({ ...closet(), raters: Array(12).fill(rate), looks: o => looksOf(o, pieces), rnd: seeded(dayN() * 31 + RING.turn++ * 137) }); }
 /* After anything changes: what is on hangs in front. When the occasion or a lock changed, the others change with it. */
 function alternatives() {
   if (!dressed()) { RING.at.clear(); rail.paint(); return; }
