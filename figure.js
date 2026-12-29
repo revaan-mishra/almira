@@ -116,8 +116,13 @@ export function shoesOn(g, s, bot, imgs, { x, floor, U }) {
   for (const f of all) g.drawImage(img, f.u0 * W, 0, (f.u1 - f.u0) * W, H, x + (f.x - f.w / 2) * U, floor - f.h * U, f.w * U, f.h * U);
 }
 /* Where the top of the hanger is: inside the piece, at the back of its neck, so only the hook shows. In units from the waist. */
-export const NECK = (it, lay) => { const h = (lay ? LAYW : TOPW) * it.h / it.w / it.bw, y = lay ? Math.max(-HIGH, OV + .035 - (1 - (it.dy || 0)) * h) : OV - (1 - (it.dy || 0)) * h; return y + (it.neck && it.neck.back || 5) / 100 * h; };
+const upper = (it, lay) => { const h = (lay ? LAYW : TOPW) * it.h / it.w / it.bw; return [lay ? Math.max(-HIGH, OV + .035 - (1 - (it.dy || 0)) * h) : OV - (1 - (it.dy || 0)) * h, h]; };
+export const NECK = (it, lay) => { const [y, h] = upper(it, lay); return y + (it.neck && it.neck.back || 5) / 100 * h; };
+/* Where the photo of a hanging piece begins: the top of its hood or collar. */
+export const BROW = (it, lay) => upper(it, lay)[0];
 const MEETS = p => p.front ? .44 : .26, LEG = .88;           // how much of a shoe's height the hem hangs over; how far below the waist an ankle is, so shorts do not stand in their shoes
+/* Where an outfit hangs in a wardrobe of W by H: how far down the rail and the floor are, and full, the pixels for one unit. As large as the height allows, but in a tall and narrow one, such as a phone's, no wider than leaves room beside it; there the rail hangs lower. */
+export function hangsIn(W, H) { const floor = H * .905, most = W * .6, tall = (floor - H * .066) * .925 / 1.9, full = Math.max(35, Math.min(most, tall)); return { floor, full, rail: most < tall ? floor - full * 1.9 / .925 : H * .066 }; }
 /* W, H: the space. rail, floor: how far down they are. most: the largest scale, so outfits next to each other are the same size. */
 export function standing({ top, bot, lay, sho }, imgs, { W, H, rail, floor, most = 1 / 0, side = .025 }) {
   const e = extent({ top, bot, lay, sho: null }, imgs), p = sho && pair(sho), under = p ? Math.max(p.h * (1 - MEETS(p)), LEG + p.h * .5 - e.y1) : .04, tall = e.y1 - e.y0 + under;

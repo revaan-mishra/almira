@@ -96,7 +96,10 @@ function photo(it) {
   if (it && it.front) return Promise.all([it, it.front].map(x => photo({ id: x.id, src: x.src }))); if (!it || !it.src) return Promise.resolve(); if (coming.has(it.src)) return coming.get(it.src);
   const p = new Promise(res => { const im = new Image(); im.onload = () => { pics[it.id] = im; tucked(BY.get(it.id)); res(); if (!st.busy()) st.paint(); }; im.onerror = () => { res(); if (urls.get(it.id) === it.src) { dropPhoto(it.id); absent.set(it.id, true); rebuild(); } }; im.src = it.src; }); coming.set(it.src, p); return p;
 }
-const wanted = list => Promise.all(list.filter(Boolean).map(photo));
+/* wanted: photos for what is on or was asked for; they come at once, and the outfit in front is the first. later: photos for what hangs further round the rail; they wait until the wanted ones are in, and come three at a time. */
+let urgent = 1, atOnce = 0; const rowOf = new Map(), wanted = list => { urgent++; return Promise.all(list.filter(Boolean).map(photo)).finally(() => { urgent--; morePhotos(); }); };
+const later = list => Promise.all(list.filter(x => x && x.src).map(it => { if (coming.has(it.src) && !it.front) return photo(it); if (!rowOf.has(it.src)) { const o = { it }; o.p = new Promise(r => { o.r = r; }); rowOf.set(it.src, o); morePhotos(); } return rowOf.get(it.src).p; }));
+function morePhotos() { for (const [src, o] of rowOf) { if (urgent || atOnce >= 3) return; if (o.on) continue; o.on = true; atOnce++; photo(o.it).finally(() => { atOnce--; rowOf.delete(src); o.r(); morePhotos(); }); } }
 /* A piece with its neck, and with its front line if it opens: what Rev set, or what came with a sample, or a guess from the outline. */
 function shape(it) {
   const said = (S.facts[it.id] || {}).line, op = opens(it), key = [it.src, said, op].join(), layered = it.k === "lay" || facts(it).over; if (shapes.has(key)) return shapes.get(key); let r;
@@ -106,7 +109,9 @@ function shape(it) {
 
 /* ───────────── sound ───────────── */
 let AC = null, lastTick = 0, handled = false;
-function unlock() { handled = true; if (AC || !S.sound) return; try { AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch (e) { AC = null; } }
+/* Setting sound up can take a fifth of a second, so that is done while nothing moves; a browser only lets it be heard after a press. */
+function tune() { if (!AC && S.sound) try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } }
+function unlock() { handled = true; if (!S.sound) return; if (AC) { if (AC.state !== "running") AC.resume().catch(() => { }); } else setTimeout(() => { tune(); if (AC && AC.state !== "running") AC.resume().catch(() => { }); }, 60); }
 function tick(k, land) {
   if (land && S.sound && navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate(7);      // Android only: an iPhone gives web pages no way to do this
   if (!AC || !S.sound || AC.state !== "running") return; const t = AC.currentTime, hi = k === "top";
@@ -144,7 +149,7 @@ function rebuild(focus) {
   const f = focus && BY.get(focus); if (f && place(f.k, focus) >= 0) { W[f.k].i = place(f.k, focus); W[f.k].hold = true; N.own = true; if (f.k === "lay") W.open = opens(f); }
   if (!$("sh").hidden && SH.order.some(id => !BY.get(id) || !BY.get(id).src)) closeShare();      // another tab took away a piece on offer
   if (!$("one").hidden && !hangs(oneId)) closeOne();
-  sensible(); if (began) wanted(all).then(() => { if (!st.busy()) st.paint(); }); st.settle(); buildParts(); size(); renderAll();
+  sensible(); if (began) later(all).then(() => { if (!st.busy()) st.paint(); }); st.settle(); buildParts(); size(); renderAll();
 }
 let began = false;                                          // at the start only what is on is loaded; the rest follows once that is on screen
 /* One piece cannot be the top and the layer at once, and only a piece that opens can be open. */
@@ -350,7 +355,7 @@ function openOne(id) {
   const x = BY.get(id); if (!x) return; if ($("one").hidden) oneBack = document.activeElement; oneId = id; const im = $("oneP"), n = wears(id), list = $("oneL"), mates = wornWith(id); im.src = x.small || x.src; if (x.src !== im.src) photo(x).then(() => { if (oneId === id) im.src = x.src; });
   setText($("oneT"), title(x)); setText($("oneS"), kindName(x) + ". " + times(n) + lastWorn(id) + "."); list.textContent = ""; $("oneW").hidden = !mates.length;
   for (const [o, k, day] of mates) { const y = BY.get(o), li = el("li"), b = btn("pic", null, () => together(id, o, day)); b.setAttribute("aria-label", "Wear it with " + title(y) + ", worn together " + k + (k === 1 ? " time" : " times")); b.append(pic(look(y))); li.append(b, k + "×"); list.append(li); }
-  $("one").hidden = false; cover(); $("oneOn").focus({ preventScroll: true });
+  askFront(S.own.find(o => o.id === id)); $("one").hidden = false; cover(); $("oneOn").focus({ preventScroll: true });
 }
 function closeOne() { const id = oneId; $("one").hidden = true; oneId = null; cover(); const b = partsEl.querySelector('.pr[data-id="' + id + '"]') || oneBack; if (b && b.isConnected) b.focus({ preventScroll: true }); }
 /* Two pieces the way they were worn together that day, both locked. */
@@ -359,6 +364,16 @@ function together(a, b, day) {
   if (has(v[0])) { o.t = p.t; W.top.hold = true; } if (has(v[1])) { o.b = p.b; W.bot.hold = true; } if (has(v[3])) { o.s = p.s; W.sho.hold = true; } if (((v[2] || [])[0] || []).some(has)) { o.l = p.l; o.open = p.open; W.lay.hold = true; }
   if (o.l && W.lay.items[o.l] === TOPS()[o.t]) { o.l = 0; o.open = false; W.lay.hold = false; } show_(o);
 }
+/* A pair seen from the side stands sideways. With a photo from the front, each shoe stands under its own leg. */
+const askFront = x => { $("oneF").hidden = !(x && x.k === "sho" && !x.demo && !x.front && x.w / x.h > 1.05); };
+$("oneFb").onclick = () => $("oneFf").click(); $("oneFf").addEventListener("change", async e => {
+  const f = e.target.files[0], id = oneId; e.target.value = ""; if (!f || !S.own.some(o => o.id === id)) return; $("oneFb").disabled = true;
+  try {
+    const { canvas } = cutout(await loadImage(f), { pair: true }), blob = await toBlob(canvas); if (!(await store(id + FACE, blob))) toast(NO_ROOM);
+    else { have(id + FACE, blob); edit(() => { const y = S.own.find(o => o.id === id); if (y) y.front = { w: canvas.width, h: canvas.height }; }); rebuild(); toast("The shoes face you now"); if (oneId === id) askFront(S.own.find(o => o.id === id)); }
+  } catch (err) { toast("That file could not be read as a photo. JPG, PNG and WebP work."); }
+  $("oneFb").disabled = false;
+});
 $("oneX").onclick = closeOne; $("oneOn").onclick = () => { const x = BY.get(oneId); closeOne(); if (!x) return; unlock(); view("outfit"); N.at = null; puton(x.k, place(x.k, x.id)); };
 $("oneEd").onclick = () => { const id = oneId; closeOne(); openEdit(id); }; $("oneRm").onclick = () => { const id = oneId; closeOne(); removePiece(id); };
 const many = (n, one, more) => n + " " + (n === 1 ? one : more || one + "s");
@@ -401,7 +416,7 @@ $("log").onclick = () => { unlock(); st.finish(); if (!dressed()) return; const 
 function drop_(v) { const was = S.saved; edit(() => { S.saved = S.saved.filter(x => !sameOutfit(x, v)); }); toast("Taken out of Saved", "Undo", () => edit(() => { S.saved = was; })); }
 $("save").onclick = () => { unlock(); if (!dressed()) return; st.finish(); const v = saved(); if (isSaved(v)) drop_(v); else { edit(() => { S.saved = [v, ...S.saved]; }); toast("Saved. It waits in Ideas.", "Show", () => { I.g = "saved"; view("ideas"); }); } };
 const sndShow = () => { soundFace(); $("snd").textContent = S.sound ? "Turn sound off" : "Turn sound on"; };
-$("snd").onclick = () => { const on = !S.sound; edit(() => { S.sound = on; }); if (S.sound) { unlock(); tick("top"); } };
+$("snd").onclick = () => { const on = !S.sound; edit(() => { S.sound = on; }); if (S.sound) { tune(); unlock(); tick("top"); } };
 sndShow();
 const VIEWS = { ideas: "vIdeas", closet: "vCloset" };
 function view(name) {
@@ -782,8 +797,8 @@ function instruments(){
    All for the occasion chosen, all with the pieces that are locked. at: which outfit hangs at which place. on: the place in front. They are thought of as they come into sight, so the rail never ends, and turning back finds the same ones. */
 const cabinet = $("stage"), RING = { key: "", at: new Map(), on: 0, pool: [], turn: 0 };
 const keyO = o => [o.t, o.b, o.l || 0, o.l ? !!o.open : false, o.s || 0].join();
-const rail = makeRail($("ring"), cv, { pics, still, box: () => st.box(), passed: v => { if (began) { tick("lay"); cord.nudge(0); } }, arrived: () => st.finishing(), at: i => {
-  const o = thinkOf(i); if (!o) return null; const q = got(o), s = look(q.sho), f = x => x && pics[x.id] ? shape(x) : null, need = [q.top, q.bot, q.lay, s].filter(Boolean), v = need.filter(x => pics[x.id]).length; if (v < need.length) wanted(need).then(() => rail.paint());
+const rail = makeRail($("ring"), cv, { pics, still, box: () => st.box(), beside: () => st.beside(), passed: () => { if (began) tick("lay"); }, arrived: () => { st.finishing(); st.sharpen(); hear(); }, at: i => {
+  const o = thinkOf(i); if (!o) return null; const q = got(o), s = look(q.sho), f = x => x && pics[x.id] ? shape(x) : null, need = [q.top, q.bot, q.lay, s].filter(Boolean), v = need.filter(x => pics[x.id]).length; if (v < need.length) later(need).then(() => rail.warm(i, i));
   return { key: keyO(o) + "|" + need.map(x => x.id).join(), open: o.open, ready: () => need.every(x => pics[x.id]), get o() { return { top: f(q.top), bot: f(q.bot), lay: f(q.lay), sho: s && pics[s.id] ? s : null }; } };
 } });
 /* The outfit for a place: the next good one that is not already in sight. null when the closet has no other. */
@@ -792,15 +807,20 @@ function thinkOf(i) {
   for (let go = 0; go < 3; go++) { const k = RING.pool.findIndex(o => !near.has(keyO(o))); if (k >= 0) { const o = RING.pool.splice(k, 1)[0]; RING.at.set(i, o); return o; } if (go < 2) RING.pool.push(...think()); if (RING.pool.length > 80) RING.pool.splice(0, 40); }
   RING.at.set(i, null); return null;
 }
+/* Thinking up outfits takes a moment, so there are always a few in store, thought up while the rail stands still. */
+let storing = 0; function store_() { clearTimeout(storing); storing = setTimeout(() => { if (rail.busy() || finger || st.busy()) { store_(); return; } if (dressed() && !full() && RING.pool.length < 12) RING.pool.push(...think()); }, 350); }
 function think() { const pieces = hung(), rate = rated(vibeNow(), pieces); return lookbook({ ...closet(), raters: Array(12).fill(rate), looks: o => looksOf(o, pieces), rnd: seeded(dayN() * 31 + RING.turn++ * 137) }); }
 /* After anything changes: what is on hangs in front. When the occasion or a lock changed, the others change with it. */
 function alternatives() {
   if (!dressed()) { RING.at.clear(); rail.paint(); return; }
   const now = here(), key = JSON.stringify([ORDER.map(k => [W[k].items.map(x => x && x.id), W[k].hold && W[k].i]), N.own ? RING.v : RING.v = vibeNow() && vibeNow().id]);
   if (key !== RING.key) { RING.key = key; RING.at.clear(); RING.pool = []; rail.forget(); } RING.at.set(RING.on, now); if (RING.at.size > 90) for (const j of RING.at.keys()) if (Math.abs(j - RING.on) > 40) RING.at.delete(j);
-  rail.paint(); rail.warm(RING.on - 4, RING.on + 4); others();
+  rail.paint(); rail.warm(RING.on - 3); others(); store_();
 }
-/* For someone who cannot see the rail: the same outfits as a row of buttons. */
+/* For someone who cannot see the rail: what came round, said once, when it has stopped. */
+let hearing = 0; function hear() { clearTimeout(hearing); if (began) hearing = setTimeout(() => { if (!rail.busy() && dressed()) setText($("worn"), spoken()); }, 60); }
+const spoken = () => ORDER.map(cur).filter(Boolean).map((x, i) => { const n = short(title(x)).replace(/\u2060/g, ""); return i && x.demo ? n[0].toLowerCase() + n.slice(1) : n; }).join(", ");
+/* The same outfits as a row of buttons. */
 function others() { const host = $("others"); host.textContent = ""; for (const d of [-2, -1, 1, 2]) { const o = thinkOf(RING.on + d); if (!o) continue; const li = el("li"), i = RING.on + d; li.append(btn(null, "Put on: " + named(asSaved(got(o))), () => wearPlace(i))); host.append(li); } }
 function hangOn(o) { W.top.i = o.t; W.bot.i = o.b; W.lay.i = o.l || 0; W.sho.i = o.s || 0; W.open = !!o.open; sensible(); }
 /* An outfit comes round whole, never half dressed: when a photo is still on its way, the rail waits for it. A newer press, a lock or a change in the closet makes the waiting one void. */
@@ -812,7 +832,7 @@ function whole(o, go) {
 }
 /* The outfit at this place goes on. turned: a finger is already bringing it round. */
 function wearPlace(i, turned) {
-  const o = thinkOf(i); if (!o) { rail.turn(RING.on); return; } let now = false; whole(o, () => { now = true; wearNow(o, i, turned); }); if (!now) rail.turn(RING.on);
+  const o = thinkOf(i); if (!o) { if (rail.p !== RING.on) rail.turn(RING.on); return; } let now = false; whole(o, () => { now = true; wearNow(o, i, turned); }); if (!now) rail.turn(RING.on);
 }
 function wearNow(o, i, turned) {
   unlock(); if (!turned) st.finish(); before(); N.at = null; N.own = false; const far = Math.abs(i - rail.p); hangOn(o); RING.on = i; if (!turned) rail.turn(i); st.settle(); note(); words();
@@ -821,6 +841,7 @@ function wearNow(o, i, turned) {
 function bringOn(o, run) { whole(o, () => bringNow(o, run)); }
 function bringNow(o, run) {
   const same = [...RING.at].filter(([, x]) => x && keyO(x) === keyO(o)).map(([j]) => j).sort((a, b) => Math.abs(a - RING.on) - Math.abs(b - RING.on))[0]; let i = run ? RING.on + run : same !== undefined && Math.abs(same - RING.on) < 12 ? same : RING.on - 1;
+  if (run && RING.pool.length < 6 && !full()) RING.pool.push(...think());      // before the rail sets off, not on the way
   hangOn(o); RING.on = i; RING.at.set(i, here()); st.settle(); if (run) rail.spin(i, 700 + run * 150); else if (Math.abs(i - rail.p) > 3) rail.spin(i, 1100); else rail.turn(i); note(); words();
 }
 
@@ -908,7 +929,7 @@ openDoors(!intro);
 
 doorW(); rebuild(); openToday(); renderAll(); size(); document.body.classList.remove("boot");      // nothing shows before it works
 new ResizeObserver(size).observe($("stage"));
-cabinet.classList.add("soon"); wanted(ORDER.map(cur)).then(() => { began = true; st.paint(); cabinet.classList.remove("soon"); if (intro && cabinet.classList.contains("shut") && !handled) entry = setTimeout(() => openDoors(true), 320); return wanted([...BY.values()].filter(x => x.src && !x.retired)); }).then(() => { if (!st.busy()) st.paint(); });
+cabinet.classList.add("soon"); const firstOnes = wanted(ORDER.map(cur).map(look)); urgent--; firstOnes.then(() => { began = true; st.paint(); cabinet.classList.remove("soon"); setTimeout(tune, 500); if (intro && cabinet.classList.contains("shut") && !handled) entry = setTimeout(() => openDoors(true), 320); return later([...BY.values()].filter(x => x.src && !x.retired)); }).then(() => { if (!st.busy()) st.paint(); });
 if (fromAddress() === "outfit") trail("outfit"); else goTo(fromAddress());      // an address that no longer leads anywhere goes away
 let shape0 = ""; new ResizeObserver(() => { const now = [innerWidth, innerHeight].join(); size(); if (now !== shape0) { shape0 = now; words(); if (!$("vCloset").hidden) days(); if (!$("vIdeas").hidden) book(); } }).observe($("app"));
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
@@ -916,6 +937,6 @@ setInterval(newDay, 60000); addEventListener("pageshow", newDay); document.addEv
 loadOwn().then(more => { if (more) { rebuild(); if (!handled) { openToday(); renderAll(); } } storeNote(); ready = true; remember(); });
 /* On the web, a copy of the files is kept so Almira opens without a connection (see sw.js). The first visit fills it. */
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").then(async () => {
-  if (navigator.serviceWorker.controller) return; await wanted([...BY.values()].filter(x => x.demo && !x.retired)); const here = new URL("./", location).href, had = performance.getEntriesByType("resource").map(e => e.name).filter(u => u.startsWith(here) && !u.endsWith("/sw.js"));
+  if (navigator.serviceWorker.controller) return; await later([...BY.values()].filter(x => x.demo && !x.retired)); const here = new URL("./", location).href, had = performance.getEntriesByType("resource").map(e => e.name).filter(u => u.startsWith(here) && !u.endsWith("/sw.js"));
   await (await caches.open("almira-files")).addAll([...new Set([here, ...had, ...["manifest.webmanifest", "favicon.ico", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"].map(f => new URL(f, here).href)])]);
 }).catch(() => { });

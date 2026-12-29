@@ -1,5 +1,5 @@
 /* The outfit on screen: what hangs where, how it is drawn, and how it moves from one outfit to the next. */
-import { draw, feet, hanger as hook, NECK, pair, piece, shoesOn, SIZE, standing } from "./figure.js?v=26";
+import { BROW, draw, feet, hanger as hook, hangsIn, NECK, pair, piece, shoesOn, SIZE, standing } from "./figure.js?v=26";
 import { spots } from "./extras.js?v=26";
 import { follow, give, landing, ring, row, spring } from "./drag.js?v=26";
 export const ORDER = ["lay", "top", "bot", "sho"];
@@ -32,9 +32,9 @@ export function makeStage(cv, { pics, shape, wanted, tick, still, extras = () =>
     ORDER.forEach((k, i) => { if (Math.round(M[k]) !== old[i]) tick(k); }); for (const r of ended) { if (r.path) rest(r.k); r.done(!r.path && (r.k === "top" || r.k === "bot") ? tick(r.k, true) : 0); }
     paint(); if (runs.length) requestAnimationFrame(frame); else { live = false; sharpen(); }
   }
-  /* Three dots to a pixel is only worth it, and only quick enough, for an outfit that hangs still. */
+  /* Three dots to a pixel is only worth it, and only quick enough, for an outfit that hangs still; not while the rail runs over it either. */
   function res(d) { const w = Math.round(G.W * d), h = Math.round(G.H * d); G.d = d; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } }
-  function sharpen() { clearTimeout(soon); if (G.d < G.best) soon = setTimeout(() => { if (!live && !busy && !hand && G.d < G.best) { res(G.best); paint(); } }, 120); }
+  function sharpen() { clearTimeout(soon); if (G.d < G.best) soon = setTimeout(() => { if (!live && !busy && !hand && G.d < G.best && cv.style.opacity !== "0") { res(G.best); paint(); } }, 120); }
   const shade = a => { g.shadowColor = "rgba(28,34,37," + a + ")"; g.shadowBlur = .06 * G.U * G.d; g.shadowOffsetY = .045 * G.U * G.d; };
 
   const slot = k => k==='sho' ? .7*G.U : Math.min(G.W*.88,1.16*G.U);
@@ -100,7 +100,7 @@ export function makeStage(cv, { pics, shape, wanted, tick, still, extras = () =>
   }
   /* top, low: room to leave above and below, in pixels. */
   function size(top, low, wide) {
-    const d = Math.min(3, devicePixelRatio || 1), W_ = cv.clientWidth, H = cv.clientHeight; if (!W_ || !H) return; const tall = 1.86, rail = H * .066, floor = H * .905, U = Math.max(35, (floor - rail) * .925 / 1.9);
+    const d = Math.min(3, devicePixelRatio || 1), W_ = cv.clientWidth, H = cv.clientHeight; if (!W_ || !H) return; const tall = 1.86, { rail, floor, full: U } = hangsIn(W_, H);
     if (G.W !== W_ || G.H !== H) M.fade = 0; G = { best: d, W: W_, H, full: U, mid: W_ / 2, rail, floor, top: rail, wide, tall }; res(live ? Math.min(2, d) : d); memo = ""; paint();
   }
   /* A piece that has arrived: its list is whole again, and it stands where its peg says. */
@@ -209,7 +209,7 @@ export function makeStage(cv, { pics, shape, wanted, tick, still, extras = () =>
   function swap(change) { was.width = cv.width; was.height = cv.height; was.getContext("2d").drawImage(cv, 0, 0); change(); settle(); M.fade = still ? 0 : 1; paint(); if (!still) go("fade", 0, 260); }
   function flip() { const to = lifted() ? 0 : 1; if (M.dress !== to) go("dress", to, 300); go("open", W.open ? 1 : 0, W.open ? 760 : 620, "lin"); }
   /* Which piece a press on the picture means. */
-  function under(x, y, reach = .4) { const s = has(look(cur("sho"))), p = s && stands(s), dx = Math.abs(x - G.x) / G.U, dy = (y - G.y) / G.U; if (p && Math.abs((x - G.x) / G.U - p.x) < p.w / 2 && Math.abs(dy - p.y) < p.h / 2) return "sho"; if (s && dx < .3 && y > G.floor - pair(s).h * .7 * G.U && y < G.floor + 14) return "sho"; if (dy < -1.02 || dy > G.tall - .97 || dx > reach) return null; return dy > 0 ? "bot" : cur("lay") && !lifted() && !(W.open && dx < .09) ? "lay" : "top"; }
+  function under(x, y, reach = .4) { const s = has(look(cur("sho"))), p = s && stands(s), dx = Math.abs(x - G.x) / G.U, dy = (y - G.y) / G.U; if (p && Math.abs((x - G.x) / G.U - p.x) < p.w / 2 && Math.abs(dy - p.y) < p.h / 2) return "sho"; if (s && dx < .3 && y > G.floor - pair(s).h * .7 * G.U && y < G.floor + 14) return "sho"; const up = [has(cur("top")) && BROW(shape(cur("top"))), !lifted() && has(cur("lay")) && BROW(shape(cur("lay")), true)].filter(v => typeof v === "number"); if (dy < Math.min(0, ...up) - .02 || dy > G.tall - .97 || dx > reach) return null; return dy > 0 ? "bot" : cur("lay") && !lifted() && !(W.open && dx < .09) ? "lay" : "top"; }
   /* put(k, i, wrap): puts place i on peg k by hand, making its change through wrap. tap(k): a press that did not move. */
   /* A finger on a piece moves that piece; anywhere else it moves the rail. */
   function drag(o) {
@@ -218,5 +218,6 @@ export function makeStage(cv, { pics, shape, wanted, tick, still, extras = () =>
   }
   /* The extras go on last, once the outfit has come round. */
   const finishing = () => { if (still || !extras().length) return; M.ext = 0; go("ext", 1, 340, "out"); };
-  return { finishing, box: () => ({ W: G.W, H: G.H, rail: G.rail, floor: G.floor, full: G.full, mid: G.mid }), spot: () => ({ x: G.x, y: G.y, U: G.U }), size, paint, settle, finish, land, swap, flip, under, drag, dress: () => go("dress", lifted() ? 0 : 1, 300), lift: f => { lifted = f; }, busy: () => busy };
+  return { finishing, sharpen, /* How far the extras by the feet reach from the middle, in pixels. */
+    beside: () => G.W ? Math.max(0, ...extrasAt().map(q => Math.abs(q.x) + q.w / 2)) * G.U : 0, box: () => ({ W: G.W, H: G.H, rail: G.rail, floor: G.floor, full: G.full, mid: G.mid }), spot: () => ({ x: G.x, y: G.y, U: G.U }), size, paint, settle, finish, land, swap, flip, under, drag, dress: () => go("dress", lifted() ? 0 : 1, 300), lift: f => { lifted = f; }, busy: () => busy };
 }

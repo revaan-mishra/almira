@@ -1,7 +1,7 @@
 // Run from the repo folder with: node --test
 import test from "node:test";
 import assert from "node:assert/strict";
-import { OV, room, tuck } from "../figure.js";
+import { feet, OV, room, tuck } from "../figure.js";
 
 const inside = (span, at) => { const { k, dx } = room(span, at), left = at.x + dx + span.x0 * at.U * k, right = at.x + dx + span.x1 * at.U * k; assert.ok(left >= at.edge - .001 && right <= at.width - at.edge + .001, left + " to " + right); return { k, dx }; };
 test("an outfit that fits stays where it is, at full size", () => assert.deepEqual(room({ x0: -.3, x1: .5 }, { width: 500, x: 220, U: 400, edge: 20 }), { k: 1, dx: 0, dy: 0 }));
@@ -21,3 +21,15 @@ const upDown = (span, at) => { const { k, dy } = room({ x0: -.3, x1: .3, ...span
 test("a high collar moves the outfit down, and does not make it smaller", () => { const { k, dy } = upDown({ y0: -1.07, y1: .9 }, { high: 400, U: 200 }); assert.equal(k, 1); assert.ok(dy > 13 && dy < 15); });
 test("an outfit with room above and below stays where it is", () => assert.deepEqual(upDown({ y0: -.8, y1: .9 }, { high: 400, U: 200 }), { k: 1, dy: 0 }));
 test("one taller than its picture is made smaller, no more than it takes", () => assert.ok(Math.abs(upDown({ y0: -1.2, y1: 1 }, { high: 400, U: 200 }).k - 400 / 440) < 1e-9));
+
+/* ── shoes ── */
+/* A photo that only has to say where it has cloth. */
+globalThis.OffscreenCanvas ??= class { getContext() { let on; return { drawImage(img) { on = img.on; }, getImageData: () => { const data = new Uint8ClampedArray(40000); for (let y = 0; y < 100; y++) for (let x = 0; x < 100; x++) data[(y * 100 + x) * 4 + 3] = on(x, y) ? 255 : 0; return { data }; } }; } };
+const front = { id: "f", w: 400, h: 430 }, side = { id: "s", w: 900, h: 420 }, legsOf = { id: "b", k: "bot", w: 600, h: 960, ww: .6, ax: .5 };
+const imgs = { f: { on: (x, y) => x < 44 || x > 56 }, s: { on: () => true }, b: { on: (x, y) => y < 40 ? x > 15 && x < 85 : x > 12 && x < 42 || x > 58 && x < 88 } };
+test("a photo from the front is split, and each shoe stands under its own leg", () => {
+  const f = feet(front, legsOf, imgs); assert.equal(f.length, 2); assert.ok(f[0].x < -.07 && f[1].x > .07, f.map(q => q.x).join()); assert.ok(f[0].x + f[0].w / 2 < f[1].x - f[1].w / 2 + .02, "they do not stand in each other"); assert.equal(f[0].u1, f[1].u0); assert.ok(f[0].u1 > .44 && f[0].u1 < .57);
+});
+test("a photo from the side stays together, in the middle", () => assert.deepEqual(feet(side, legsOf, imgs).map(q => [q.u0, q.u1, q.x]), [[0, 1, 0]]));
+test("shoes that touch in a photo from the front stay together too", () => assert.equal(feet({ ...front, id: "t" }, legsOf, { ...imgs, t: { on: () => true } }).length, 1));
+test("without trousers the shoes still stand apart", () => { const f = feet(front, null, imgs); assert.equal(f.length, 2); assert.equal(f[0].x, -f[1].x); });
