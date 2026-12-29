@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { blank, cleanOwn, keeper } from "../data.js";
 import { packBackup, readBackup } from "../backup.js";
-import { blankMore, cleanMore, DAYPIC, joinMore, MAPS, moreKeeper, SINGLES, takeOut, rulesOf } from "../more.js";
+import { blankMore, cleanMore, DAYPIC, joinMore, MAPS, moreKeeper, priceOf, SINGLES, takeOut, rulesOf } from "../more.js";
 import { seeded } from "../pick.js";
 import { TRAITS } from "../style.js";
 
@@ -79,7 +79,7 @@ test("a new piece without its photo is left out and counted, a day only loses it
 });
 test("full-size photos go along when they are in it", () => { const r = readBackup(packBackup(closet(), { ...PHOTOS, "u-hat1~o": PIC, "u-gown~o": "data:text/html;base64,AAAA" }, "", ALL())); assert.equal(r.photos["u-hat1~o"], PIC); assert.equal(r.photos["u-gown~o"], undefined); });
 test("restoring adds what is new, and what is here wins", () => {
-  const here = { ...blankMore(), items: [{ ...item("u-hat1"), n: "My hat" }], out: { "u-cccc": true }, pins: { loose: -1 }, picks: { rest: 3, less: false, vary: 1 } }, got = joinMore(here, ALL(), blank(), closet());
+  const here = { ...blankMore(), items: [{ ...item("u-hat1"), n: "My hat" }], out: { "u-cccc": true }, pins: { loose: -1 }, picks: { rest: 3, less: false, vary: 1 } }, got = joinMore(here, ALL(), blank(), { ...closet(), own: [top("u-bbbb")] });
   assert.deepEqual(got.items.map(x => x.n), ["My hat", "u-gown"]); assert.deepEqual(got.out, { "u-cccc": true, "u-bbbb": true }); assert.deepEqual(got.pins, { loose: -1, dark: 0, black: -1 }); assert.equal(got.picks.rest, 3); assert.deepEqual(got.you, ALL().you); assert.equal(got.coach, false); assert.deepEqual(got.taste, ALL().taste);
 });
 test("what belongs to an outfit does not move to another one worn that day", () => {
@@ -90,4 +90,16 @@ test("half a suit is no reason for a no while only some of the outfit is asked a
   const M = { ...blankMore(), suits: { "a|b": true, "b|c": true } }, may = rulesOf(M); assert.deepEqual([may(["a"], true), may(["a"]), may(["a", "b"]), may(["b", "c"]), may(["d"])], [true, false, true, true, true]);
   assert.equal(rulesOf({ ...M, never: { "a|b": true } })(["a"]), true); assert.equal(rulesOf({ ...M, out: { b: true } })(["a"]), true);
   assert.equal(rulesOf(M, ["a"])(["a", "c"]), false); assert.equal(rulesOf({ ...M, suits: { "a|b": true } }, ["a"])(["a", "c"]), true); assert.equal(rulesOf({ ...M, suits: { "a|b": true } }, ["a"], true)(["a", "c"]), false);
+});
+const top = id => cleanOwn([{ id, k: "top", c: "TP-01", n: id, w: 300, h: 280 }])[0];
+test("a dress that is a top here by now does not come back a second time", () => { const here = { ...blank(), own: [top("u-gown")] }; assert.deepEqual(joinMore(blankMore(), ALL(), here, closet()).items.map(x => x.id), ["u-hat1"]); });
+test("restoring never puts away, sets apart or stops suggesting what is here", () => {
+  const there = { ...closet(), own: ["u-aaaa", "u-bbbb", "u-cccc"].map(top) }, theirs = { ...ALL(), away: { "u-aaaa": true, "u-cccc": true, "u-hat1": true }, out: { "u-bbbb": true, "SH-01": true }, never: { "SH-01|TR-01": true, "u-aaaa|u-cccc": true }, suits: { "u-aaaa|u-bbbb": true } };
+  const here = { ...blank(), own: ["u-aaaa", "u-bbbb"].map(top) }, got = joinMore({ ...blankMore(), items: [item("u-hat1")] }, theirs, here, there);
+  assert.deepEqual([got.away, got.out, got.never, got.suits], [{ "u-cccc": true }, {}, { "u-aaaa|u-cccc": true }, {}]);
+  const kept = joinMore({ ...blankMore(), away: { "u-bbbb": true } }, theirs, here, there); assert.deepEqual(kept.away, { "u-bbbb": true, "u-cccc": true, "u-hat1": true }, "what was put away here stays away");
+  const fresh = joinMore(blankMore(), theirs, blank(), there); for (const n of ["away", "out", "never", "suits"]) assert.deepEqual(fresh[n], theirs[n], "all of it comes along to an empty closet: " + n);
+});
+test("a price is read the way people write it", () => {
+  for (const [t, n] of [["1499", 1499], ["Rs. 1499", 1499], ["Rs.1,499", 1499], ["\u20b91,499.50", 1499.5], ["1499/-", 1499], ["1,00,000", 1e5], ["1.200,50", 1200.5], ["1,200.50", 1200.5], ["1.200", 1200], ["12,5", 12.5], ["12.50", 12.5], ["$ 45", 45], ["45 EUR", 45], ["1 200", 1200], ["0", 0], ["", undefined], ["a gift", undefined], ["99999999", 1e6], [".50", .5]]) assert.equal(priceOf(t), n, t);
 });

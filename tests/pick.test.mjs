@@ -191,3 +191,7 @@ test("a suit stays together, unless one half is locked or cannot come", () => {
   const seen = all(rulesOf(M)); assert.ok(seen.includes("b1l1") && seen.includes("b2l2") && !seen.some(x => x.includes("b1") !== x.includes("l1")), [...new Set(seen)].join()); assert.ok(all(rulesOf(M, ["b1"])).includes("b1null")); assert.ok(all(rulesOf({ ...M, away: { l1: true } })).includes("b1null"));
   const held = pickOutfit({ ...o, bot: wheel(["b0", "b1", "b2"], 1, true), may: rulesOf(M, ["b1"]), rnd: seeded(1) }); assert.ok(!held.none);
 });
+test("the same rater for many outfits is asked once, and picks the same ones", () => {
+  let asked = 0; const rate = l => { asked++; return l.map(o => 1 + (o.t + 2 * o.b) % 5); }, c = { top: wheel(T3), bot: wheel(B3), log: USED, today: TODAY }, once = lookbook({ ...c, raters: Array(6).fill(rate), rnd: seeded(8) }); assert.equal(asked, 1);
+  assert.deepEqual(once, lookbook({ ...c, raters: Array.from({ length: 6 }, () => l => rate(l)), rnd: seeded(8) }));
+});

@@ -5,9 +5,9 @@
      more/<name>/<key>      every list in more.js. more/shots/<day> also has the fingerprint of its photo, as ph
      set/<name>             every single thing in more.js, and three of the older ones. Only when it is not as it always was
    Three such lists tell what happened: what both had last time (base), what is here (mine) and what is there (theirs). What only one side changed comes from that side. */
-import { blank, fill, LARGE, photosOf, stored } from "./data.js?v=40";
-import { ABOUT, blankMore, cleanMore, DAYPIC, MAPS, SINGLES, WORN } from "./more.js?v=40";
-import { startVibes } from "./style.js?v=40";
+import { blank, fill, LARGE, photosOf, stored } from "./data.js?v=41";
+import { ABOUT, blankMore, cleanMore, DAYPIC, MAPS, SINGLES, WORN } from "./more.js?v=41";
+import { startVibes } from "./style.js?v=41";
 
 const NONE = blankMore(), LATER = ["lay", "sho"], IN_MORE = ["ext", "one"], thing = x => !!x && typeof x === "object" && !Array.isArray(x);
 /* The same, whatever order it was written in. */
@@ -116,5 +116,5 @@ export function without(doc, missing, instead = {}) {
 }
 /* What to send, what to keep here, and what counts as had by both, when some photos did not make it. noThere, noHere: the fingerprints of those that are still missing on each side. Whichever side could not take a piece keeps the one it had. */
 export function settled(joined, mine, theirs, noThere, noHere) { const sent = without(joined, noThere, theirs); return { sent, here: without(joined, noHere, mine), base: without(sent, noHere, mine) }; }
-/* Whether so much is gone here that it is more likely lost than removed. It is then joined as if for the first time, so nothing is taken away elsewhere. */
-export const suspicious = (base, mine) => { const had = Object.keys(base).filter(k => k.startsWith("piece/") && base[k].own); return had.length >= 5 && had.filter(k => !mine[k]).length > had.length / 2; };
+/* Whether so much is gone here that it is more likely lost than removed: of the pieces, or of the days and saved outfits. It is then joined as if for the first time, so nothing is taken away elsewhere. */
+export const suspicious = (base, mine) => [k => k.startsWith("piece/") && base[k].own, k => /^(log|saved)\//.test(k)].some(of => { const had = Object.keys(base).filter(of); return had.length >= 5 && had.filter(k => !mine[k]).length > had.length / 2; });

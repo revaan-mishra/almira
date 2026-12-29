@@ -28,9 +28,9 @@ test("the page can only reach itself", () => {
 });
 test("nothing is left of the 3D view or the weather", () => { assert.ok(!existsSync(new URL("fit.js", root))); for (const f of [...files, "README.md"]) assert.doesNotMatch(read(f), /fit\.js|id="fit"|fitMod|#fit\b|#d3\b|"d3"|#sky|open-meteo|in 3D\b|3D view|id="mom"|moment\(|__rail/i, f); });
 test("nothing works before it is ready, so nothing shows before it works", () => {
-  const html = read("index.html"), app = read("app.js"), start = app.indexOf('document.body.classList.remove("boot")');
+  const html = read("index.html"), app = read("app.js"), start = app.indexOf("else opened();");
   assert.match(html, /<body class="boot">/); assert.match(html, /\.boot :is\(header,main\)>\*\{visibility:hidden\}/); assert.match(html, /<noscript><style>\.boot::after\{content:none\}<\/style>/);
-  assert.ok(start > app.indexOf("rebuild(); openToday();"), "the controls come once the outfit is laid out");
+  assert.ok(start > app.indexOf("rebuild(); openToday();") && app.indexOf("rebuild(); openToday();") > 0, "the controls come once the outfit is laid out"); assert.equal(app.split('classList.remove("boot")').length, 2, "in one place"); assert.match(app, /setTimeout\(opened, 2000\)/, "and never later than two seconds");
 });
 test("no style is left for something that is not on the page", () => {
   const html = read("index.html"), css = html.slice(html.indexOf("<style>"), html.indexOf("</head>")).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\{[^{}]*\}/g, "{}"), app = read("app.js"), gone = new Set();

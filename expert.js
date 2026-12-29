@@ -1,7 +1,7 @@
 /* The style knowledge at work: it measures an outfit on 27 things, says how far a change goes towards a goal or an occasion, and finds the few entries that matter for a question.
    The words are in style-guide.js. No page or storage in here, and nothing about a body is ever worked out: Almira only knows what Rev said. */
-import { GUIDE } from "./style-guide.js?v=40";
-import { KINDS } from "./style.js?v=40";
+import { GUIDE } from "./style-guide.js?v=41";
+import { KINDS } from "./style.js?v=41";
 
 const TABLES = new Map(), ONES = new Map();
 /* What a goal pulls on, "legs+3 dark-1", as [["legs", 3], ["dark", -1]]. */

@@ -17,7 +17,7 @@ function tints(tint, { top, bot, lay, sho }, not) {
 const NOTQUITE = .5;                                        // what is left of the chance of an outfit that was not quite right
 const daysAgo = (day, today) => Math.max(0, Math.round((Date.parse(today) - Date.parse(day)) / 864e5));
 
-const MANY = 50000, CARDS = 12000;                                         // past this many outfits a random fifty thousand are weighed, so a spin never keeps you waiting
+const MANY = 20000, CARDS = 12000;                                         // past this many outfits a random twenty thousand are weighed, so a spin never keeps you waiting
 
 /* Every outfit these wheels could land on, each piece as its place on its wheel. t, b, l, s: the places allowed. fits: whether a top and a layer can go together.
    ones: which places on the top wheel are a whole outfit by themselves, such as a dress. Those have no bottom (b: null), so each is one outfit and not one for every bottom. */
@@ -85,20 +85,21 @@ export function pickOutfit({ top, bot, lay, sho, log = {}, felt, today, rate, ma
 }
 
 /* One outfit for each vibe, for the lookbook: what is held stays, yesterday's outfit rests, and pieces already shown give way to others.
-   raters: one per vibe. Returns { t, b, l, open, s } for each, or an empty list when there is no top or no bottom. The same rnd gives the same looks. */
+   raters: one per vibe. most: how many outfits to weigh. Returns { t, b, l, open, s } for each, or an empty list when there is no top or no bottom. The same rnd gives the same looks. */
 const SHARP = 3, SHOWN = .00001, SHOWN2 = .04;               // a look for show is chosen more strictly than a spin; what is left of a piece's chance, in front or elsewhere, once another card has it. A piece worn as a top here and a layer there is still the same piece
-export function lookbook({ top, bot, lay, sho, log = {}, felt, today, raters, looks, may, how, tint, rnd = Math.random }) {
+export function lookbook({ top, bot, lay, sho, log = {}, felt, today, raters, looks, may, how, tint, most = CARDS, rnd = Math.random }) {
   if (!dressable(top, bot)) return [];
-  const on = w => w.hold ? [w.cur] : w.ids.map((_, i) => i), c = { top, bot, lay, sho }, list = outfits(possible({ t: under(top, bot, on(top)), b: on(bot), l: layers(lay), s: sho ? on(sho) : [null] }, c, may), allowed(c, may), rnd, CARDS, top.ones);
+  const on = w => w.hold ? [w.cur] : w.ids.map((_, i) => i), c = { top, bot, lay, sho }, list = outfits(possible({ t: under(top, bot, on(top)), b: on(bot), l: layers(lay), s: sho ? on(sho) : [null] }, c, may), allowed(c, may), rnd, most, top.ones);
   return list.length ? inTurn(list, raters, { c, log, felt, today, looks, how, tint, rnd }) : [];
 }
 /* One outfit from the list for each rater in turn. far: in how many pieces each should differ from the ones before it, where the list allows it; one that could only be the same again is null. not: a piece that may be in all of them. */
 function inTurn(list, raters, { c: { top, bot, lay, sho }, log, felt, today, looks, how, tint, far = 0, not, rnd }) {
   const ds = looks ? looks(list) : undefined, shown = {}, done = new Set(), dist = far ? list.map(() => 4) : null, hue = tints(tint, { top, bot, lay, sho }, not);
   const { rested } = habits(log, today, top, bot, felt, how), front = o => o.l !== null && lay.ids[o.l] || top.ids[o.t], less = (id, much) => id === not ? 1 : Math.pow(much, shown[id] || 0), key = o => [o.t, o.b, o.l, o.open, o.s].join();
+  const odds_ = new Map(), chance = rate => { if (!odds_.has(rate)) odds_.set(rate, rate(list, ds)); return odds_.get(rate); };      // the rail asks for twelve outfits for one occasion
   return raters.map(rate => {
     const need = far ? Math.min(far, dist.reduce((a, b) => Math.max(a, b), 0)) : 0; if (far && !need) return null;
-    const c = rate(list, ds), odds = list.map((o, i) => (need && dist[i] < need ? 0 : 1) * Math.pow(c[i], SHARP) * hue(o) * rested(o.t, o.b) * less(front(o), SHOWN) * (front(o) === top.ids[o.t] ? 1 : less(top.ids[o.t], SHOWN2)) * less(bot.ids[o.b], SHOWN2) * (sho ? less(sho.ids[o.s], SHOWN2) : 1) * (done.has(key(o)) ? 1e-9 : 1));
+    const c = chance(rate), odds = list.map((o, i) => (need && dist[i] < need ? 0 : 1) * Math.pow(c[i], SHARP) * hue(o) * rested(o.t, o.b) * less(front(o), SHOWN) * (front(o) === top.ids[o.t] ? 1 : less(top.ids[o.t], SHOWN2)) * less(bot.ids[o.b], SHOWN2) * (sho ? less(sho.ids[o.s], SHOWN2) : 1) * (done.has(key(o)) ? 1e-9 : 1));
     const best = Math.max(...odds) || 1, o = list[draw(odds.map(v => v / best), rnd)]; done.add(key(o)); for (const id of new Set([front(o), top.ids[o.t], bot.ids[o.b], sho && sho.ids[o.s]])) if (id) shown[id] = (shown[id] || 0) + 1;
     if (far) list.forEach((p, i) => { dist[i] = Math.min(dist[i], (p.t !== o.t) + (p.b !== o.b) + (p.l !== o.l) + (p.s !== o.s)); }); return o;
   });

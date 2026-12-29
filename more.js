@@ -1,7 +1,7 @@
 /* Everything Almira keeps that came after the first two names in data.js: extras and one-pieces, details, what Rev never wears together, plans, and what was learned.
    It lives under a name of its own, so an older copy of the app, still open somewhere, saves around it without losing any of it. */
-import { cleanIds, cleanOwn, ISO, num, outfit, sameOutfit, str } from "./data.js?v=40";
-import { CUT, TRAITS } from "./style.js?v=40";
+import { cleanIds, cleanOwn, ISO, num, outfit, sameOutfit, str } from "./data.js?v=41";
+import { CUT, TRAITS } from "./style.js?v=41";
 /* items: extras (k: "ext") and one-pieces (k: "one"), in the form of own; what kind they are is with all other details, in facts.
    Lists by name, all { key: value }. with: a day, or an outfit as text -> ids of the extras. info: id -> { brand, price, got, note, fav }. away, out: id -> true, for put away and never suggested.
    never, suits: "a|b" -> true, two pieces never together or always together. felt: day -> 1 or -1. plan: day -> outfit. shots: day -> { w, h }, the size of a photo of that day.
@@ -11,6 +11,7 @@ import { CUT, TRAITS } from "./style.js?v=40";
    A backup and syncing go through these two lists, so a new name only has to be added here. */
 export const MAPS = ["with", "info", "away", "out", "never", "suits", "felt", "plan", "shots", "cuts", "ctx", "pins", "since", "told"], SINGLES = ["picks", "you", "taste", "note", "coach"];
 export const ABOUT = ["info", "away", "out", "never", "suits", "cuts", "since"], WORN = ["with", "ctx", "felt"];          // what belongs to a piece, and what belongs to the outfit of a day
+const HIDES = ["away", "out", "never", "suits"];
 export const DAYPIC = "~d";          // the photo of a day is kept as <day>~d
 const SAYS = ["goals", "show", "soften", "comfort", "like", "avoid"], CUTS = ["rise", "length", "neck", "leg", "sleeve", "surface", "pattern"], WORD = /^[a-z0-9][a-z0-9 -]{0,23}$/;
 export const blankMore = () => ({ v: 1, items: [], ...Object.fromEntries(MAPS.map(n => [n, {}])), picks: { rest: 7, less: false, vary: 1 }, you: { goals: [], show: [], soften: [], fit: "", comfort: [], like: [], avoid: [] }, taste: { on: true, from: null }, note: null, coach: true });
@@ -53,10 +54,11 @@ export function moreKeeper(box, name, M) {
   };
 }
 
-/* What a backup adds to what is here. here and there: the two closets, for the days they were worn. What is here wins, and what belongs to an outfit only comes along when that is still the outfit of that day. */
+/* What a backup adds to what is here. here and there: the two closets, for their pieces and the days they were worn. What is here wins, and what belongs to an outfit only comes along when that is still the outfit of that day.
+   Put away, not suggested, never together, always together: only for a piece that comes in with the backup, or into a closet without any pieces. So nothing that is here goes out of sight. */
 export function joinMore(mine, theirs, here, there) {
-  const none = blankMore(), r = { ...mine }, have = new Set(mine.items.map(x => x.id)); r.items = [...mine.items, ...theirs.items.filter(x => !have.has(x.id))];
-  const other = d => here.log[d] && !sameOutfit(here.log[d], there.log[d]); for (const n of MAPS) { const t = { ...theirs[n] }; if (WORN.includes(n)) for (const d of Object.keys(t)) if (isDay(d) && other(d)) delete t[d]; r[n] = { ...t, ...mine[n] }; }
+  const none = blankMore(), r = { ...mine }, have = new Set([...mine.items, ...here.own].map(x => x.id)), comes = new Set([...theirs.items, ...there.own].map(x => x.id).filter(id => !have.has(id))); r.items = [...mine.items, ...theirs.items.filter(x => !have.has(x.id))];
+  const other = d => here.log[d] && !sameOutfit(here.log[d], there.log[d]); for (const n of MAPS) { const t = { ...theirs[n] }; if (WORN.includes(n)) for (const d of Object.keys(t)) if (isDay(d) && other(d)) delete t[d]; if (have.size && HIDES.includes(n)) for (const k of Object.keys(t)) if (!k.split("|").some(id => comes.has(id))) delete t[k]; r[n] = { ...t, ...mine[n] }; }
   for (const n of SINGLES) if (JSON.stringify(mine[n]) === JSON.stringify(none[n])) r[n] = theirs[n]; return cleanMore(r);
 }
 
@@ -77,4 +79,10 @@ export function rulesOf(M, by = [], strict = false) {
   const mine = new Set(by), no = new Set([...Object.keys(M.out), ...Object.keys(M.away)].filter(id => !mine.has(id))), apart = new Map(), half = new Map(), both = (map, k) => { const [a, b] = k.split("|"); for (const [x, y] of [[a, b], [b, a]]) map.set(x, [...(map.get(x) || []), y]); };
   for (const k of Object.keys(M.never)) if (!k.split("|").every(x => mine.has(x))) both(apart, k); for (const k of Object.keys(M.suits)) if (!M.never[k] && !k.split("|").some(x => no.has(x))) both(half, k);
   if (!no.size && !apart.size && !half.size) return () => true; return (ids, part) => { for (const id of ids) { if (no.has(id)) return false; const l = apart.get(id); if (l) for (const x of l) if (ids.includes(x)) return false; const h = !part && (strict || !mine.has(id)) && half.get(id); if (h && !h.some(x => ids.includes(x))) return false; } return true; };
+}
+
+/* A price as people write it: with a currency before or after it, with commas or dots between the thousands, or with cents. Nothing when there is no number in it. */
+export function priceOf(text) {
+  const m = String(text).replace(/\p{L}+\.?/gu, "|").match(/[.,]?\d[\d.,\s'\u2019]*/); if (!m) return undefined;
+  const s = m[0].replace(/[\s'\u2019]/g, "").replace(/[.,]+$/, ""), at = Math.max(s.lastIndexOf("."), s.lastIndexOf(",")), cents = at >= 0 && s.length - at < 4 ? s.slice(at + 1) : "", n = +(s.slice(0, cents ? at : s.length).replace(/[.,]/g, "") + "." + (cents || 0)); return Math.min(1e6, Math.round(n * 100) / 100);
 }

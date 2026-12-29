@@ -1,6 +1,6 @@
 /* Backups: one file with the closet, the log and the photos. No page in here, so it can be tested on its own (see tests/). */
-import { blank, cleanSaved, FACE, fill, LARGE, sameOutfit, stored } from "./data.js?v=40";
-import { blankMore, cleanMore, DAYPIC } from "./more.js?v=40";
+import { blank, cleanSaved, FACE, fill, LARGE, sameOutfit, stored } from "./data.js?v=41";
+import { blankMore, cleanMore, DAYPIC } from "./more.js?v=41";
 const PHOTO = /^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/]+=*$/;
 /* photos: { name: picture as text }, by the names they are kept under. M: everything in more.js. */
 export const packBackup = (S, photos, made, M = blankMore()) => JSON.stringify({ app: "almira", v: 3, made, ...stored(S), more: M, photos });
@@ -15,8 +15,9 @@ export function readBackup(text) {
   for (const day of Object.keys(more.shots)) if (!take(day + DAYPIC)) delete more.shots[day];
   return { state, more, photos, lost: all - state.own.length - more.items.length };
 }
-/* Restoring only adds. Where both have the same day, piece or detail, what is here wins. An empty closet takes the backup as it is. */
-export function merge(here, there) {
+/* Restoring only adds. Where both have the same day, piece or detail, what is here wins. An empty closet takes the backup as it is. others: the ids of the extras and one-pieces that are here (see more.js). A top that became a dress since the backup is one of those, and does not come back as a top. */
+export function merge(here, there, others = []) {
+  there = { ...there, own: there.own.filter(x => !others.includes(x.id)) };
   if (!Object.keys(here.log).length && !here.own.length && !here.dirty.length && !here.hidden.length && !here.vibes && !here.saved.length && !Object.keys(here.facts).length) return { ...there };
   const have = new Set(here.own.map(x => x.id)), fresh = there.own.filter(x => !have.has(x.id)), added = new Set(fresh.map(x => x.id));
   let vibes = here.vibes || there.vibes;

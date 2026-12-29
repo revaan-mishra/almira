@@ -171,3 +171,8 @@ test("the same with whole closets and everything one can do in them", () => {
     for (const i of [0, 1, 0, 1]) sync(C[i]); if (text(C[0].b) !== text(C[1].b)) count("apart at the end"); for (let i = made + 1; i <= id; i++) { const n = "u-n" + String(i).padStart(4, "0"); if (!killed.has(n)) for (const c of C) if (!all(c).some(x => x.id === n)) count("a piece nobody removed is gone"); }
   } assert.deepEqual(bad, {}); assert.ok(ABOUT.includes("info"));
 });
+test("days and saved outfits that are gone all at once are more likely lost than removed", () => {
+  const days = n => Object.fromEntries(Array.from({ length: n }, (_, i) => ["log/2026-11-" + String(i + 1).padStart(2, "0"), ["SH-01", "DN-01"]])), looks = n => Object.fromEntries(Array.from({ length: n }, (_, i) => ["saved/" + JSON.stringify(["t" + i, "b"]), true])), few = { "piece/u-aaaa": { own: { k: "top" }, facts: {}, ph: {} } };
+  assert.ok(suspicious({ ...few, ...days(28) }, {}), "an empty device with one piece and four weeks of days"); assert.ok(suspicious(looks(8), looks(2))); assert.equal(suspicious({ ...few, ...days(28) }, { ...few, ...days(27) }), false); assert.equal(suspicious(days(3), {}), false, "too little to tell");
+  const mac = { ...few, ...days(28) }; assert.deepEqual(join(suspicious(mac, {}) ? {} : mac, {}, mac), mac);
+});

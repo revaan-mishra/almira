@@ -189,3 +189,8 @@ test("a piece counts as saved once it was in a backup, and one without a photo c
   const own = ["u-aaaa", "u-bbbb", "u-cccc"].map(id => piece(id));
   assert.deepEqual(unsavedOf(own, null, []), ["u-aaaa", "u-bbbb", "u-cccc"]); assert.deepEqual(unsavedOf(own, { day: "2026-12-29", ids: ["u-aaaa"] }, ["u-cccc"]), ["u-bbbb"]); assert.deepEqual(unsavedOf(own, "nonsense", []), ["u-aaaa", "u-bbbb", "u-cccc"]);
 });
+test("a piece that is another kind here by now does not come back a second time", () => {
+  const there = state({ own: [piece("u-dress"), piece("u-bbbb")], log: { "2026-12-20": ["u-dress", "u-bbbb"] } });
+  assert.deepEqual(merge(state({ own: [piece("u-aaaa")] }), there, ["u-dress"]).own.map(x => x.id), ["u-aaaa", "u-bbbb"]);
+  const m = merge(blank(), there, ["u-dress"]); assert.deepEqual(m.own.map(x => x.id), ["u-bbbb"], "also when nothing else is here"); assert.ok(m.log["2026-12-20"]);
+});
