@@ -7,7 +7,7 @@
 <link rel="icon" href="favicon.ico" sizes="32x32"><link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f8f5f0"><meta name="color-scheme" content="only light"><meta name="apple-mobile-web-app-title" content="Almira">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Almira"><meta property="og:title" content="Can't decide what to wear?"><meta property="og:description" content="Almira makes outfits from the clothes you own. Free and private: your photos stay in your browser."><meta property="og:url" content="https://revaan-mishra.github.io/almira/"><meta property="og:image" content="https://revaan-mishra.github.io/almira/icons/card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Almira. Three outfits made from one closet."><meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="modulepreload" href="app.js?v=32"><link rel="modulepreload" href="cut.js?v=32"><link rel="modulepreload" href="data.js?v=32"><link rel="modulepreload" href="more.js?v=32"><link rel="modulepreload" href="backup.js?v=32"><link rel="modulepreload" href="pick.js?v=32"><link rel="modulepreload" href="style.js?v=32"><link rel="modulepreload" href="taste.js?v=32"><link rel="modulepreload" href="samples.js?v=32"><link rel="modulepreload" href="figure.js?v=32"><link rel="modulepreload" href="layer.js?v=32"><link rel="modulepreload" href="stage.js?v=32"><link rel="modulepreload" href="rail.js?v=32"><link rel="modulepreload" href="cord.js?v=32"><link rel="modulepreload" href="extras.js?v=32"><link rel="modulepreload" href="drag.js?v=32"><link rel="modulepreload" href="share.js?v=32"><link rel="modulepreload" href="sheet.js?v=32"><style>
+<link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="modulepreload" href="app.js?v=33"><link rel="modulepreload" href="cut.js?v=33"><link rel="modulepreload" href="data.js?v=33"><link rel="modulepreload" href="more.js?v=33"><link rel="modulepreload" href="backup.js?v=33"><link rel="modulepreload" href="pick.js?v=33"><link rel="modulepreload" href="style.js?v=33"><link rel="modulepreload" href="taste.js?v=33"><link rel="modulepreload" href="yours.js?v=33"><link rel="modulepreload" href="samples.js?v=33"><link rel="modulepreload" href="figure.js?v=33"><link rel="modulepreload" href="layer.js?v=33"><link rel="modulepreload" href="stage.js?v=33"><link rel="modulepreload" href="rail.js?v=33"><link rel="modulepreload" href="cord.js?v=33"><link rel="modulepreload" href="extras.js?v=33"><link rel="modulepreload" href="drag.js?v=33"><link rel="modulepreload" href="share.js?v=33"><link rel="modulepreload" href="sheet.js?v=33"><style>
 /* ── What everything shares ── */
 @font-face{font-family:Mona;src:url(fonts/mona-sans.woff2) format("woff2");font-weight:200 900;font-stretch:75% 125%;font-display:swap}
 :root{color-scheme:only light;--ink3:#879094;--wash:#93392a;--ease:cubic-bezier(.2,.7,.2,1);--nav:0px;--photo:none;--side:clamp(24px,5vw,90px);--paper:#f8f5f0;--slab:#efebe4;--ink:#28201e;--ink2:#665b55;--line:#49383229;--signal:#562d39;--pine:#562d39;--brushed:#9e7a57;--walnut:url("img/studio-walnut.webp");--serif:Baskerville, "Times New Roman", serif;--head:68px}
@@ -275,7 +275,7 @@ nav button{padding:10px 0;color:var(--ink2)}
 .rl li{flex:none}
 @property --fl{syntax:"<length>";inherits:false;initial-value:0px}
 @property --fr{syntax:"<length>";inherits:false;initial-value:0px}
-.rl ul,#oneW ul{transition:--fl .2s,--fr .2s;-webkit-mask:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);mask:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent)}
+.rl ul,#oneW ul,#oneNL{transition:--fl .2s,--fr .2s;-webkit-mask:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);mask:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent)}
 .pastl{--fl:32px}
 .paste{--fr:44px}
 .pr{display:block;transition:transform .2s var(--ease)}
@@ -326,8 +326,40 @@ nav button{padding:10px 0;color:var(--ink2)}
 .onep img{display:block;width:150px;height:170px;object-fit:contain;filter:var(--photo) drop-shadow(0 8px 8px rgba(28,34,37,.16))}
 .onep h2{overflow-wrap:anywhere}
 .onep p{color:var(--ink2);margin-top:6px}
-#oneW{margin-top:22px}
-#oneW h3{font-weight:600;margin-bottom:8px}
+.onep{position:relative}
+.heart{width:15px;height:14px;fill:var(--signal)}
+.onep .heart{position:absolute;left:0;top:0}
+.pr.fav{position:relative}
+.pr .heart{position:absolute;right:2px;top:0;width:13px;height:12px}
+.of{margin-top:22px}
+.of h3{font-weight:600;margin-bottom:8px}
+#oneIL{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#oneIL button{display:block;width:100%;text-align:center;transition:transform .2s var(--ease)}
+#oneIL button:active{transform:scale(.97)}
+#oneIL canvas,#oneIL .wait{display:block;width:100%;height:178px;border-radius:7px;background:var(--paper)}
+#oneIL canvas{filter:var(--photo)}
+#oneIL b{display:block;margin-top:6px;font-size:14px;font-weight:550}
+#oneIL .wait{margin-bottom:26px}
+#oneM{margin-top:18px;border-top:1px solid var(--line)}
+#oneM summary{cursor:pointer;font-weight:550;padding:12px 0}
+#oneM .dform{margin-top:4px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pair label{display:block;color:var(--ink2);margin-bottom:6px}
+.rows{border-top:1px solid var(--line)}
+#oneN{flex-wrap:wrap}
+#oneN>div{flex:1 1 180px}
+#oneNL{flex:1 1 100%;display:flex;gap:6px;overflow:auto hidden;scrollbar-width:none;padding:3px;margin:8px -3px 0}
+#oneNL li{flex:none}
+#oneNL .pic{position:relative;width:64px;height:74px;background:var(--paper)}
+#oneNL [aria-pressed=true]{background:#e6dcd8}
+#oneNL [aria-pressed=true] img{opacity:.5}
+#oneNL [aria-pressed=true]::after{content:"";position:absolute;right:5px;top:5px;width:18px;height:18px;border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5.500 5.500l7 7m0-7-7 7' stroke='%23fff' stroke-width='1.800' stroke-linecap='round'/%3E%3C/svg%3E") var(--signal)}
+#find{display:flex;align-items:center;gap:22px;margin:0 0 26px}
+#find input{flex:0 1 340px;height:44px;padding:0 14px;border:1px solid var(--ink3);border-radius:4px;background:none;color:var(--ink);font:inherit;font-size:16px;-webkit-appearance:none;appearance:none}
+#findF{padding:10px 0;border-bottom:2px solid transparent}
+#findF[aria-pressed=true]{border-color:var(--ink);font-weight:650}
+#edPic{width:110px!important;height:120px!important}
+#edPh>div{display:grid;justify-items:start}
 #oneW ul{display:flex;gap:6px;overflow:auto hidden;scrollbar-width:none;padding:3px;margin:0 -3px}
 #oneW li{flex:none;text-align:center;font-size:14px;color:var(--ink2)}
 .wide{display:block;width:100%;height:52px;border-radius:4px;background:var(--ink);color:#f1f3f2;font-weight:600;text-align:center}
@@ -364,7 +396,8 @@ nav button{padding:10px 0;color:var(--ink2)}
 .seg span{display:block;text-align:center;padding:10px 6px;border-radius:3px;cursor:pointer}
 .seg input:checked+span{background:var(--ink);color:#f1f3f2;font-weight:600}
 .seg input:focus-visible+span,.chips input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
-.dform input[type=text]{width:100%;height:44px;padding:0 12px;border:1px solid var(--ink3);background:none;color:var(--ink);font:inherit;border-radius:4px}
+.dform input:is([type=text],[type=date]),.dform textarea{width:100%;height:44px;padding:0 12px;border:1px solid var(--ink3);background:none;color:var(--ink);font:inherit;border-radius:4px;-webkit-appearance:none;appearance:none}
+.dform textarea{height:auto;min-height:64px;padding:10px 12px;resize:vertical}
 .dform input[type=range]{width:100%;accent-color:var(--ink);margin:0}
 .rng{display:flex;justify-content:space-between;color:var(--ink2);font-size:14px}
 #dMsg{color:var(--ink2)}
@@ -616,7 +649,7 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
  .dbox .sub{margin-bottom:14px}
  .dbtn{position:sticky;bottom:0;z-index:2;background:var(--slab);padding:10px 0 20px;box-shadow:0 2px 0 var(--slab)}
  .dbtn .pri{padding:0 16px}
- .dform input[type=text]{font-size:16px}
+ .dform input:is([type=text],[type=date]),.dform textarea{font-size:16px}
  .where canvas{max-width:200px;max-height:200px}
  #shBox{aspect-ratio:auto;height:min(30vh,calc(100vh - 510px),320px);min-height:150px;margin-bottom:12px}
  #shS{min-height:0}
@@ -757,7 +790,7 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
 <section id="tray" aria-label="Choose a piece" hidden><div class="tabs" role="tablist"></div><div id="grid"></div><div class="now"></div></section><button type="button" id="unlockAll" hidden>Unlock all</button></div>
 <section id="vIdeas" class="view" hidden aria-labelledby="bookT"><div class="vhead"><h2 id="bookT"></h2><p id="bookP"></p></div>
 <div class="sub2" id="bookK" role="tablist" aria-label="Which ideas"><button type="button" role="tab" data-g="for">Occasions</button><button type="button" role="tab" data-g="in">Styles</button><button type="button" role="tab" data-g="saved">Saved</button><button class="t" id="mix" type="button">Others</button><button class="t" id="bkEdit" type="button">Edit</button></div><ul class="looks" id="looks"></ul><div id="bookN"></div></section>
-<section id="vCloset" class="view" hidden><div class="vhead"><h2>Closet</h2><p id="cStat"></p></div><p class="note" id="alone" hidden></p><div id="wore" hidden><h3>What you wore</h3><ul id="days"></ul></div><div id="parts"></div><div class="ends"><section id="taste"><h3>Your taste</h3><p class="note" id="tasteP"></p><ul id="tasteL"></ul></section>
+<section id="vCloset" class="view" hidden><div class="vhead"><h2>Closet</h2><p id="cStat"></p></div><p class="note" id="alone" hidden></p><div id="wore" hidden><h3>What you wore</h3><ul id="days"></ul></div><div id="find" hidden><input id="findQ" type="search" placeholder="Name, kind or colour" aria-label="Find a piece by name, kind or colour" autocomplete="off" hidden><button class="t" id="findF" type="button" aria-pressed="false" hidden>Favourites</button></div><div id="parts"></div><div class="ends"><section id="taste"><h3>Your taste</h3><p class="note" id="tasteP"></p><ul id="tasteL"></ul></section>
 <section id="setup"><h3>Settings</h3>
   <div class="row"><b id="sndT">Sound</b><button class="tog" id="snd" type="button" role="switch" aria-labelledby="sndT"></button></div>
   <div class="row"><div><b id="learnT">Learn my taste</b><p class="note">From what you wear and save. It stays on this device.</p><button class="t" id="startOver" type="button">Start over</button></div><button class="tog" id="learn" type="button" role="switch" aria-labelledby="learnT"></button></div>
@@ -835,11 +868,20 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
 
 <div class="box" id="one" hidden role="dialog" aria-modal="true" aria-labelledby="oneT">
   <div class="dbox small">
-    <div class="onep"><img id="oneP" alt=""><div><h2 id="oneT"></h2><p id="oneS"></p></div></div>
+    <div class="onep"><img id="oneP" alt=""><div><h2 id="oneT"></h2><p id="oneS"></p></div><svg id="oneH" class="heart" viewBox="0 0 16 15" role="img" aria-label="A favourite" hidden><path d="M8 14C3.500 10.700 1 8 1 5.100 1 2.900 2.600 1.300 4.600 1.300 6 1.300 7.300 2.100 8 3.400 8.700 2.100 10 1.300 11.400 1.300 13.400 1.300 15 2.900 15 5.100 15 8 12.500 10.700 8 14z"/></svg></div>
     <p class="note" id="oneF" hidden>These stand sideways. With a photo from the front, there is one shoe under each leg. <button class="lnk" id="oneFb" type="button">Add a photo from the front</button></p><input id="oneFf" type="file" accept="image/*" hidden>
     <button class="wide" id="oneOn" type="button">Put it on</button>
-    <div id="oneW"><h3>Worn with</h3><ul id="oneL"></ul></div>
-    <div class="minor"><button class="t" id="oneEd" type="button">Edit</button><button class="t" id="oneRm" type="button">Remove</button><button class="t" id="oneX" type="button">Close</button></div>
+    <div id="oneI" class="of"><h3>Wear it with</h3><ul id="oneIL"></ul></div>
+    <div id="oneW" class="of"><h3>Worn with</h3><ul id="oneL"></ul></div>
+    <details id="oneM"><summary>More about this piece</summary><form class="dform" novalidate>
+      <div class="pair"><div><label for="inB">Brand</label><input id="inB" type="text" maxlength="60" autocomplete="off"></div><div><label for="inP">Price</label><input id="inP" type="text" inputmode="decimal" maxlength="12" autocomplete="off"></div></div>
+      <div><label for="inG">Bought on</label><input id="inG" type="date"></div>
+      <div><label for="inN">Note</label><textarea id="inN" rows="2" maxlength="300"></textarea></div>
+      <div class="rows"><div class="row"><b id="oneVt">Favourite</b><button class="tog" id="oneV" type="button" role="switch" aria-labelledby="oneVt"></button></div>
+      <div class="row"><div><b id="oneOt">Don't suggest it</b><p class="note">You can still put it on yourself.</p></div><button class="tog" id="oneO" type="button" role="switch" aria-labelledby="oneOt"></button></div>
+      <div class="row" id="oneN"><div><b>Never with</b><p class="note" id="oneNP"></p></div><button class="t" id="oneNb" type="button">Not with…</button><ul id="oneNL"></ul></div></div>
+    </form></details>
+    <div class="minor"><button class="t" id="oneEd" type="button">Edit</button><button class="t" id="oneAw" type="button">Put away</button><button class="t" id="oneRm" type="button">Remove</button><button class="t" id="oneX" type="button">Close</button></div>
   </div>
 </div>
 
@@ -855,6 +897,8 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
   <form class="dbox small" id="edF" novalidate>
     <h2 id="edT">Edit this piece</h2>
     <div class="dform">
+      <div id="edPh" class="face" hidden><canvas id="edPic"></canvas><div><button class="t" id="edTurn" type="button">Rotate</button><button class="t" id="edAgain" type="button" hidden>Start again from the photo</button></div></div>
+      <div id="edTolR" hidden><label for="edTol">How much to cut away</label><input id="edTol" type="range" min="0" max="100" value="50" step="2"><div class="rng"><span>Less</span><span>More</span></div></div>
       <div id="edOwn"><label for="edN">Name</label><input id="edN" type="text" maxlength="60" placeholder="Grey hoodie" autocomplete="off"></div>
       <fieldset id="edType"><legend>Kind of piece</legend><div class="seg">
         <label><input type="radio" name="ek" value="top"><span>Top</span></label>
@@ -869,4 +913,4 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
     </div>
   </form>
 </div>
-</main><dialog id="picker" aria-labelledby="pickerName"><div class="pop"><div class="popHead"><h2 id="pickerName">Dress for</h2><button id="dismiss" aria-label="Close">×</button></div><div id="options"></div></div></dialog><script type="module" src="app.js?v=32"></script></body></html>
+</main><dialog id="picker" aria-labelledby="pickerName"><div class="pop"><div class="popHead"><h2 id="pickerName">Dress for</h2><button id="dismiss" aria-label="Close">×</button></div><div id="options"></div></div></dialog><script type="module" src="app.js?v=33"></script></body></html>

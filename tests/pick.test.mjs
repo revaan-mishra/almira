@@ -1,7 +1,8 @@
 // Run from the repo folder with: node --test
 import test from "node:test";
 import assert from "node:assert/strict";
-import { pickOutfit } from "../pick.js";
+import { around, ideas, lookbook, pickOutfit, seeded } from "../pick.js";
+import { blankMore, rulesOf } from "../more.js";
 
 const wheel = (ids, cur = 0, hold = false) => ({ ids, cur, hold });
 const T3 = ["t0", "t1", "t2"], B3 = ["b0", "b1", "b2"];
@@ -58,4 +59,59 @@ test("a favourite never drops below half the chance of the least-worn piece", ()
 test("wears more than thirty days old no longer count", () => {
   near(odds(wearsOf("b1", ["2026-11-20", "2026-11-21", "2026-11-22"])), 1);
   near(odds(wearsOf("b1", ["2026-11-23"])), .5);
+});
+
+/* ── what Rev never wears together, and what is not to be suggested ── */
+const lays = (ids, cur = 0, hold = false) => ({ ids: [null, ...ids], cur, hold, open: false, opens: [false, ...ids.map(() => true)] });
+const RULES = (never = [], out = []) => { const M = blankMore(); for (const [a, b] of never) M.never[[a, b].sort().join("|")] = true; for (const id of out) M.out[id] = true; return M; };
+const FLAT = [l => l.map(() => 1), l => l.map(() => 1), l => l.map(() => 1)];
+const BIG = { top: wheel(T3), bot: wheel(B3), lay: lays(["l0", "l1"]), sho: wheel(["s0", "s1"]), today: TODAY };
+const idsOf = (o, c = BIG) => [c.top.ids[o.t], c.bot.ids[o.b], o.l === null ? null : c.lay.ids[o.l], c.sho.ids[o.s]].filter(Boolean);
+test("two pieces Rev never wears together, and one not to be suggested, stay out of every place that picks", () => {
+  const may = rulesOf(RULES([["t1", "b1"], ["s1", "l0"]], ["t2"])), bad = ids => ids.includes("t2") || ids.includes("t1") && ids.includes("b1") || ids.includes("s1") && ids.includes("l0"); let n = 0;
+  for (let seed = 0; seed < 300; seed++) {
+    const r = pickOutfit({ ...BIG, may, rnd: seeded(seed) }), at = { t: r.top ?? 0, b: r.bot ?? 0, l: r.lay ?? 0, s: r.sho ?? 0 }; assert.ok(!bad(idsOf(at)), "Shuffle " + idsOf(at)); n++;
+    if (seed < 40) for (const o of [...lookbook({ ...BIG, raters: FLAT, may, rnd: seeded(seed) }), ...ideas({ ...BIG, raters: FLAT, may, rnd: seeded(seed) }).map(x => x.o), ...around({ ...BIG, k: "bot", i: 1, raters: FLAT, may, rnd: seeded(seed) })]) { assert.ok(!bad(idsOf(o)), "" + idsOf(o)); n++; }
+  }
+  assert.ok(n > 500);
+});
+test("a rule only speaks about whole outfits it knows: without rules everything is allowed", () => {
+  const may = rulesOf(blankMore()); assert.equal(may(["t0", "b0"]), true); const M = RULES([["t0", "b0"]]), m = rulesOf(M); assert.equal(m(["b0", "x", "t0"]), false); assert.equal(m(["t0", "b1"]), true); M.away.b1 = true; assert.equal(rulesOf(M)(["t0", "b1"]), false, "what is put away is not suggested");
+});
+test("what Rev put on by hand is never the reason for a no", () => {
+  const M = RULES([["t0", "b1"], ["t0", "l0"]], ["t0"]); assert.equal(rulesOf(M, ["t0"])(["t0", "b2"]), true); assert.equal(rulesOf(M, ["t0"])(["t0", "b1"]), false); assert.equal(rulesOf(M, ["t0", "b1"])(["t0", "b1"]), true);
+});
+test("when the rules leave nothing, a spin says so and changes nothing", () => {
+  const c = { top: wheel(T3, 0, true), bot: wheel(B3), today: TODAY }, may = rulesOf(RULES([["t0", "b1"], ["t0", "b2"]]), ["t0"]);
+  assert.deepEqual(pickOutfit({ ...c, may }), { top: null, bot: null, none: true });
+});
+test("before giving up, a spin keeps one of the pieces that are on", () => {
+  const c = { top: wheel(["t0", "t1"]), bot: wheel(["b0", "b1"]), today: TODAY }, may = rulesOf(RULES([["t1", "b1"]]));
+  for (let seed = 0; seed < 40; seed++) { const r = pickOutfit({ ...c, may, rnd: seeded(seed) }), v = (r.top ?? 0) + "" + (r.bot ?? 0); assert.ok(v === "01" || v === "10", v); }
+});
+test("rules hold in a very large closet, however few outfits they leave", () => {
+  const many = (p, n) => Array.from({ length: n }, (_, i) => p + i), top = many("t", 90), bot = many("b", 60), out = [...top.slice(3), ...bot.slice(2)], may = rulesOf(RULES([["t1", "b1"]], out)), c = { top: wheel(top), bot: wheel(bot), lay: lays(many("l", 20)), sho: wheel(many("s", 20)), today: TODAY };
+  for (let seed = 0; seed < 6; seed++) { const r = pickOutfit({ ...c, may, rnd: seeded(seed) }); assert.ok(r.top <= 2 && r.bot <= 1 && !(r.top === 1 && r.bot === 1), JSON.stringify(r)); }
+});
+
+/* ── a few outfits around one piece ── */
+const parts = (o, c = BIG) => [c.top.ids[o.t], c.bot.ids[o.b], o.l === null ? null : c.lay.ids[o.l], c.sho ? c.sho.ids[o.s] : null], apart = (a, b, c) => parts(a, c).filter((x, i) => x !== parts(b, c)[i]).length;
+test("around one piece: three outfits with it, at least two pieces apart", () => {
+  for (const [k, i, id] of [["top", 1, "t1"], ["bot", 2, "b2"], ["lay", 2, "l1"], ["sho", 1, "s1"]]) for (let seed = 0; seed < 30; seed++) {
+    const l = around({ ...BIG, k, i, raters: FLAT, rnd: seeded(seed) }); assert.equal(l.length, 3); for (const o of l) assert.ok(idsOf(o).includes(id), id + " in " + idsOf(o));
+    for (const a of l) for (const b of l) if (a !== b) assert.ok(apart(a, b) >= 2, idsOf(a) + " and " + idsOf(b));
+  }
+});
+test("around a top that is also a layer: it is worn both ways, never twice in one outfit", () => {
+  const c = { ...BIG, lay: lays(["l0", "t1"]) }, how = new Set(); for (let seed = 0; seed < 20; seed++) for (const o of around({ ...c, k: "top", i: 1, raters: FLAT, rnd: seeded(seed) })) { const ids = idsOf(o, c); assert.equal(ids.filter(x => x === "t1").length, 1, "" + ids); how.add(c.top.ids[o.t] === "t1" ? "top" : "layer"); }
+  assert.deepEqual([...how].sort(), ["layer", "top"]);
+});
+test("around one piece in a small closet: as many as there are, and none without a bottom", () => {
+  const one = { top: wheel(["t0"]), bot: wheel(["b0"]), today: TODAY }; assert.equal(around({ ...one, k: "top", i: 0, raters: FLAT }).length, 1);
+  assert.equal(around({ ...one, bot: wheel(["b0", "b1"]), k: "top", i: 0, raters: FLAT }).length, 2); assert.deepEqual(around({ ...one, bot: wheel([]), k: "top", i: 0, raters: FLAT }), []);
+  assert.deepEqual(around({ ...one, k: "top", i: 0, raters: FLAT, may: () => false }), []);
+});
+test("around one piece: the occasions it suits best, each named once", () => {
+  const like = id => l => l.map(o => T3[o.t] === id ? 5 : 1), raters = [like("t0"), like("t1"), like("t2"), like("t1"), like("t1")];
+  assert.deepEqual(around({ ...BIG, k: "top", i: 1, raters, rnd: seeded(3) }).map(o => o.v).sort(), [1, 3, 4]);
 });

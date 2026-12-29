@@ -190,6 +190,19 @@ export function measure(canvas, kind, mode) {
   return out;
 }
 
+/* A small fingerprint of a photo, 64 bits as 16 letters and digits: whether each spot is darker than the one to its right, on a grid of nine by eight over the piece itself.
+   A smaller, darker or paler copy of the same photo gets nearly the same one; what is outside the piece counts as brighter than any cloth, so the outline counts too. */
+export function printOf(canvas) {
+  const W = canvas.width, H = canvas.height, d = ctx2(canvas).getImageData(0, 0, W, H).data; let x0 = W, x1 = -1, y0 = H, y1 = -1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 128) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < x0) return "0".repeat(16); const w = x1 - x0 + 1, h = y1 - y0 + 1, sum = new Float64Array(72), n = new Float64Array(72);
+  for (let y = y0; y <= y1; y++) { const r = Math.floor((y - y0) * 8 / h) * 9; for (let x = x0; x <= x1; x++) { const i = (y * W + x) * 4, c = r + Math.floor((x - x0) * 9 / w), a = d[i + 3] / 255; n[c]++; sum[c] += a * Math.sqrt(.2126 * d[i] + .7152 * d[i + 1] + .0722 * d[i + 2]) + (1 - a) * 18; } }
+  let out = ""; for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c += 4) { let v = 0; for (let b = 0; b < 4; b++) { const i = r * 9 + c + b; v = v * 2 + (sum[i] / (n[i] || 1) < sum[i + 1] / (n[i + 1] || 1) ? 1 : 0); } out += v.toString(16); }
+  return out;
+}
+/* In how many of the 64 bits two fingerprints differ. */
+export const alikePrint = (a, b) => { let n = 0; for (let i = 0; i < 16; i++) { let v = parseInt(a[i], 16) ^ parseInt(b[i], 16); for (; v; v >>= 1) n += v & 1; } return n; };
+
 /* The photo as it was taken, only smaller: for a closer look, or a better cut later. */
 export const loadLarge = async file => toBlob(await loadImage(file, 1600), "image/jpeg", .85);
 export const toBlob = (canvas, type = "image/webp", q = .86) => new Promise((res, rej) => canvas.toBlob(b => b ? res(b) : rej(new Error("encode")), type, q));

@@ -1,6 +1,7 @@
 // Run from the repo folder with: node --test
 import test from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { DEMO } from "../samples.js";
 
@@ -45,4 +46,7 @@ test("whatever a file uses from another one, it loads", () => {
     for (const n of out) if (!has.has(n) && new RegExp("(?<![.\\w])" + n + "\\(").test(code[f]) && !new RegExp("(const|let|function) " + n + "\\b|\\b" + n + " = |\\b" + n + " =>|\\{ [\\w, ]*\\b" + n + "\\b[\\w, ]* \\}\\) ").test(code[f])) missing.push(n);
     assert.deepEqual(missing, [], f);
   }
+});
+test("every file can be read by a browser: no name is declared twice", () => {
+  for (const f of files.filter(f => f.endsWith(".js"))) { const r = spawnSync(process.execPath, ["--check", "--input-type=module"], { input: read(f), encoding: "utf8" }); assert.equal(r.status, 0, f + ": " + r.stderr.split("\n").slice(0, 5).join(" ")); }
 });

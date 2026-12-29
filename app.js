@@ -1,19 +1,20 @@
-import { loadImage, loadLarge, cutout, measure, toBlob, readURL } from "./cut.js?v=32";
-import { blank, cleanBin, cleanIds, FACE, keeper, LARGE, lostPhotos, outfit, photosOf, sameOutfit, unsavedOf, withPiece } from "./data.js?v=32";
-import { merge, packBackup, readBackup } from "./backup.js?v=32";
-import { blankMore, DAYPIC, joinMore, moreKeeper, takeOut } from "./more.js?v=32";
-import { ideas, lookbook, pickOutfit, seeded } from "./pick.js?v=32";
-import { boost, eleven, ENOUGH, evidence, leans, learn, mean, sayings, sentence, usualOf } from "./taste.js?v=32";
-import { KINDS, describe, factsOf, groupOf, grown, looksOf, ownFirst, railOf, rails, rater, startVibes, wear } from "./style.js?v=32";
-import { DEMO, FIRST18, T0, B0 } from "./samples.js?v=32";
-import { cloth, draw, extent, room, tuck, hungUp } from "./figure.js?v=32";
-import { guessLine, lineOf, shapeFrom } from "./layer.js?v=32";
-import { SORTS, crown, extrasAt, layDown, placeOf, sameOn, sketched, swapped } from "./extras.js?v=32";
-import { makeRail } from "./rail.js?v=32";
-import { makeCord } from "./cord.js?v=32";
-import { ORDER, W, clash, cur, look, makeStage } from "./stage.js?v=32";
-import { LETTERS, WHICH, askPicture, askWords, laidPicture, rivals, sized } from "./share.js?v=32";
-import { begin, sheets } from "./sheet.js?v=32";
+import { alikePrint, loadImage, loadLarge, cutout, measure, printOf, toBlob, readURL } from "./cut.js?v=33";
+import { blank, cleanBin, cleanIds, FACE, keeper, LARGE, lostPhotos, outfit, photosOf, sameOutfit, unsavedOf, withPiece } from "./data.js?v=33";
+import { merge, packBackup, readBackup } from "./backup.js?v=33";
+import { blankMore, DAYPIC, joinMore, moreKeeper, rulesOf, takeOut } from "./more.js?v=33";
+import { around, ideas, lookbook, pickOutfit, seeded } from "./pick.js?v=33";
+import { boost, eleven, ENOUGH, evidence, leans, learn, mean, sayings, sentence, usualOf } from "./taste.js?v=33";
+import { KINDS, describe, factsOf, groupOf, grown, looksOf, ownFirst, railOf, rails, rater, startVibes, wear } from "./style.js?v=33";
+import { DEMO, FIRST18, T0, B0 } from "./samples.js?v=33";
+import { cloth, draw, extent, room, tuck, hungUp } from "./figure.js?v=33";
+import { guessLine, lineOf, shapeFrom } from "./layer.js?v=33";
+import { SORTS, crown, extrasAt, layDown, placeOf, sameOn, sketched, swapped } from "./extras.js?v=33";
+import { makeRail } from "./rail.js?v=33";
+import { makeCord } from "./cord.js?v=33";
+import { ORDER, W, clash, cur, look, makeStage } from "./stage.js?v=33";
+import { LETTERS, WHICH, askPicture, askWords, laidPicture, rivals, sized } from "./share.js?v=33";
+import { begin, sheets } from "./sheet.js?v=33";
+import { colourName } from "./yours.js?v=33";
 
 const DEMO_ID = new Set(DEMO.map(x => x.id)), SAMPLES = DEMO.filter(x => !x.retired);
 
@@ -73,7 +74,7 @@ async function loadOwn() {                                  // true when a photo
 /* NOW holds what is on, and backup: { day, ids } of the last backup. */
 const nowKept = () => { try { const o = JSON.parse(box.getItem(NOW)); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; } }, keepNow = o => { try { box.setItem(NOW, JSON.stringify({ ...nowKept(), ...o })); } catch (e) { } };
 /* Every change goes through edit(): take in what other tabs saved, make the change, save, redraw. Returns false when the browser would not store it. */
-const pieces = () => JSON.stringify([S.own, S.hidden, S.facts, M.items]);
+const pieces = () => JSON.stringify([S.own, S.hidden, S.facts, M.items, M.away]);
 function show(was, focus) { known = null; sndShow(); if (pieces() === was) { renderAll(); return; } rebuild(focus); loadOwn().then(more => { if (more) rebuild(focus); }); }
 let unsaved = 0;
 function edit(change, focus) {
@@ -132,7 +133,7 @@ const st = makeStage(cv, { pics, shape, wanted, tick, still, extras: () => ready
 st.lift(() => N.at === "top" && !!cur("lay") && !W.open);      // while a top is being chosen, a closed layer comes off so the top can be seen
 const SLOT = { lay: "Layer", top: "Top", bot: "Bottom", sho: "Shoes", ext: "Extras" }, ONE = { lay: "layer", top: "top", bot: "bottom", sho: "pair of shoes", ext: "extra" };
 /* E: the extras that are on, by id. They are not part of an outfit's own short form: which ones went with a day or a saved outfit is kept in M.with. */
-let E = []; const extraOf = id => (BY.get(id) || {}).kind, ready_ = ids => (ids || []).map(id => BY.get(id)).filter(x => x && x.k === "ext" && x.src), owned = () => ready_(M.items.filter(x => x.k === "ext").map(x => x.id)).sort((a, b) => SORTS.indexOf(placeOf(a.kind)) - SORTS.indexOf(placeOf(b.kind))), putE = id => { if (BY.has(id) && !E.includes(id)) E = swapped(E, id, extraOf); };
+let E = []; const extraOf = id => (BY.get(id) || {}).kind, ready_ = ids => (ids || []).map(id => BY.get(id)).filter(x => x && x.k === "ext" && x.src), owned = () => ready_(M.items.filter(x => x.k === "ext" && !M.away[x.id]).map(x => x.id)).sort((a, b) => SORTS.indexOf(placeOf(a.kind)) - SORTS.indexOf(placeOf(b.kind))), putE = id => { if (BY.has(id) && !E.includes(id)) E = swapped(E, id, extraOf); };
 const withKey = k => typeof k === "string" ? k : JSON.stringify(k), withIt = k => M.with[withKey(k)] || [], keepWith = (k, ids) => { if (ids && ids.length) M.with[withKey(k)] = [...ids]; else delete M.with[withKey(k)]; }, sameExtras = ids => sameOn(ready_(ids).map(x => x.id), ready_(E).map(x => x.id));
 const TOPS = () => W.top.items, BOTS = () => W.bot.items, title = it => it.n || (it.k === "ext" ? kindName(it) : "Untitled " + (it.k === "sho" ? "shoes" : ONE[it.k])), dressed = () => !!cur("top") && !!cur("bot");
 const here = () => ({ t: W.top.i, b: W.bot.i, l: W.lay.i, s: W.sho.i, open: W.open }), got = o => ({ top: TOPS()[o.t], bot: BOTS()[o.b], lay: W.lay.items[o.l], sho: W.sho.items[o.s], open: o.open });
@@ -149,13 +150,13 @@ const place = (k, id) => W[k].items.findIndex(x => (x && x.id) === (id || undefi
 function rebuild(focus) {
   known = null;
   const was = ORDER.map(k => cur(k) && cur(k).id), cleared = FIRST18.every(c => S.hidden.includes(c)), out = x => S.hidden.includes(x.id) || cleared && !FIRST18.includes(x.id);
-  BY.clear(); const both = x => x.front ? { ...x, front: { ...x, small: null, ...x.front, id: x.id + FACE, face: true, front: null } } : x; for (const x of DEMO) BY.set(x.id, both(x)); for (const x of S.own) BY.set(x.id, both({ ...x, src: urls.get(x.id), front: x.front && urls.has(x.id + FACE) ? { ...x.front, src: urls.get(x.id + FACE) } : null })); for (const x of M.items) BY.set(x.id, { ...x, src: urls.get(x.id), kind: (S.facts[x.id] || {}).kind }); BY.forEach(tucked); E = E.reduce((on, id) => BY.has(id) ? swapped(on, id, extraOf) : on, []);
-  const all = [...S.own.map(x => BY.get(x.id)).filter(x => x.src), ...SAMPLES.filter(x => !out(x)).map(x => BY.get(x.id))], of = k => all.filter(x => x.k === k);
+  BY.clear(); const both = x => x.front ? { ...x, front: { ...x, small: null, ...x.front, id: x.id + FACE, face: true, front: null } } : x; for (const x of DEMO) BY.set(x.id, both(x)); for (const x of S.own) BY.set(x.id, both({ ...x, src: urls.get(x.id), front: x.front && urls.has(x.id + FACE) ? { ...x.front, src: urls.get(x.id + FACE) } : null })); for (const x of M.items) BY.set(x.id, { ...x, src: urls.get(x.id), kind: (S.facts[x.id] || {}).kind }); BY.forEach(tucked); E = E.reduce((on, id) => BY.has(id) && !M.away[id] ? swapped(on, id, extraOf) : on, []);
+  const all = [...S.own.map(x => BY.get(x.id)).filter(x => x.src && !M.away[x.id]), ...SAMPLES.filter(x => !out(x)).map(x => BY.get(x.id))], of = k => all.filter(x => x.k === k);
   W.top.items = of("top"); W.bot.items = of("bot"); W.sho.items = of("sho"); W.lay.items = [null, ...of("lay"), ...of("top").filter(x => facts(x).over)];
   ORDER.forEach((k, j) => { const w = W[k]; let i = w.items.findIndex(x => x && x.id === was[j]); if (i < 0 || !was[j]) { if (was[j]) w.hold = false; i = k === "lay" ? 0 : Math.max(0, Math.min(w.i, w.items.length - 1)); } w.i = i; });
   const f = focus && BY.get(focus); if (f && f.k === "ext") putE(focus); else if (f && place(f.k, focus) >= 0) { W[f.k].i = place(f.k, focus); W[f.k].hold = true; N.own = true; if (f.k === "lay") W.open = opens(f); }
   if (!$("sh").hidden && SH.order.some(id => !BY.get(id) || !BY.get(id).src)) closeShare();      // another tab took away a piece on offer
-  if (!$("one").hidden && !hangs(oneId) && !ready_([oneId]).length) closeOne();
+  if (!$("one").hidden && !(BY.get(oneId) || {}).src) closeOne();
   sensible(); if (began) later([...all, ...owned()]).then(() => { if (!st.busy()) st.paint(); }); st.settle(); buildParts(); size(); renderAll();
 }
 let began = false;                                          // at the start only what is on is loaded; the rest follows once that is on screen
@@ -173,11 +174,13 @@ function rated(v, P, sharp, plain) {
   return (list, ds) => { const s = share(list), all = know ? ds || looksOf(list, P) : ds, b = know && boost(know.leans, all.map(eleven), know.usual, power); return suit(list, all).map((c, i) => c * s[i] * (b ? b[i] : 1)); };
 }
 const wheelOf = k => ({ ids: W[k].items.map(x => x && x.id), cur: W[k].i, hold: W[k].hold });
-const closet = () => ({ top: wheelOf("top"), bot: wheelOf("bot"), ...(W.lay.items.length > 1 && { lay: { ...wheelOf("lay"), open: W.open, opens: W.lay.items.map(opens) } }), ...(W.sho.items.length && { sho: wheelOf("sho") }), log: S.log, today: ymd(new Date()) });
+const closet = () => ({ top: wheelOf("top"), bot: wheelOf("bot"), ...(W.lay.items.length > 1 && { lay: { ...wheelOf("lay"), open: W.open, opens: W.lay.items.map(opens) } }), ...(W.sho.items.length && { sho: wheelOf("sho") }), log: S.log, today: ymd(new Date()), may: rules() });
+/* What Rev never wears together or does not want to be shown. What Rev locked or put on by hand is no reason for a no, and an extra that is on counts as part of the outfit. */
+const rules = () => { const on = ready_(E).map(x => x.id), may = rulesOf(M, [...ORDER.filter(k => W[k].hold && cur(k)).map(k => cur(k).id), ...on]); return on.length ? ids => may([...ids, ...on]) : may; };
 const recent = [];                                         // what the last spins showed, so they move on
 let wornOn = ymd(new Date());                               // the day what is on was put on
-let around = { day: "", all: [] };                          // the outfits shown today, as qualities, the last twelve
-const note = () => { wornOn = ymd(new Date()); if (around.day !== wornOn) around = { day: wornOn, all: [] }; if (dressed()) { around.all.push(eleven(onScreen().d)); if (around.all.length > 12) around.all.shift(); } recent.unshift(ORDER.map(k => cur(k) && cur(k).id).filter(Boolean)); recent.length = Math.min(recent.length, 6); };
+let today_ = { day: "", all: [] };                          // the outfits shown today, as qualities, the last twelve
+const note = () => { wornOn = ymd(new Date()); if (today_.day !== wornOn) today_ = { day: wornOn, all: [] }; if (dressed()) { today_.all.push(eleven(onScreen().d)); if (today_.all.length > 12) today_.all.shift(); } recent.unshift(ORDER.map(k => cur(k) && cur(k).id).filter(Boolean)); recent.length = Math.min(recent.length, 6); };
 const kept = () => ORDER.filter(k => W[k].hold), full = () => ORDER.every(k => W[k].hold || W[k].items.length < 2), free = () => { for (const k of ORDER) W[k].hold = false; };
 const tell = t => { const s = t || stays(); setText($("say"), s); $("spin").classList.toggle("told", !!t); $("spin").classList.toggle("stay", !t && !!s); };
 const dayN = () => Math.round(Date.parse(ymd(new Date())) / 864e5);
@@ -214,7 +217,8 @@ let spins = 0;                                              // every fifth Shuff
 function spin(sharp, hard) { reveal(); if (!hard) cord.tug();
   unlock(); st.finish(); if (!dressed()) { tell("Add a top and bottom first"); return; }
   if (full()) { N.at = null; words(); tell(kept().length ? "Unlock a piece first" : "Add more clothes first"); return; }
-  if (sharp !== true) before(); N.own = false; N.at = null; words(); const v = vibeNow(), rate = rated(v, hung(), sharp === true, ++spins % 5 === 0), r = pickOutfit({ ...closet(), recent, rate: sharp === true ? l => rate(l).map(c => c ** 3) : rate });
+  const v = vibeNow(), rate = rated(v, hung(), sharp === true, ++spins % 5 === 0), r = pickOutfit({ ...closet(), recent, rate: sharp === true ? l => rate(l).map(c => c ** 3) : rate }); if (r.none) { N.at = null; words(); tell(kept().length ? "Nothing else goes with what is locked" : "Nothing else is left to suggest"); return; }
+  if (sharp !== true) before(); N.own = false; N.at = null; words();
   show_({ t: r.top ?? W.top.i, b: r.bot ?? W.bot.i, l: r.lay ?? W.lay.i, s: r.sho ?? W.sho.i, open: (r.lay ?? null) === null ? W.open : r.open }, 5 + Math.round((typeof hard === "number" ? hard : .3) * 5));
 }
 /* An occasion or a style pressed: the same closet, and whatever is locked, made for that. Pressed again, it spins. */
@@ -345,17 +349,24 @@ const partsEl = $("parts"), hanging = () => [...W.lay.items.filter(x => x && x.k
 function clearSamples() { let h; edit(() => { h = S.hidden; S.hidden = DEMO.map(x => x.id); }); toast("Samples put away.", "Undo", () => edit(() => { S.hidden = h; })); }
 /* A row that goes on past the edge fades there, and only there. */
 const edge = u => { u.classList.toggle("pastl", u.scrollLeft > 4); u.classList.toggle("paste", u.scrollWidth - u.clientWidth - u.scrollLeft > 4); }, seen = new ResizeObserver(l => l.forEach(e => edge(e.target))), edges = u => { u.addEventListener("scroll", () => edge(u), { passive: true }); seen.observe(u); };
+/* Finding a piece: by its name, what it is, its colour and its brand, once there are many, and favourites once there are any. */
+const HEART = '<svg class="heart" viewBox="0 0 16 15" aria-hidden="true"><path d="M8 14C3.500 10.700 1 8 1 5.100 1 2.900 2.600 1.300 4.600 1.300 6 1.300 7.300 2.100 8 3.400 8.700 2.100 10 1.300 11.400 1.300 13.400 1.300 15 2.900 15 5.100 15 8 12.500 10.700 8 14z"/></svg>', MANY_ = 60, F = { q: "", fav: false }, filtering = () => !!F.q || F.fav;
+const finds = x => { if (F.fav && !(M.info[x.id] || {}).fav) return false; if (!F.q) return true; const t = [title(x), kindName(x), railOf(x.k, facts(x).kind), colourName(x.tone), (M.info[x.id] || {}).brand || ""].join(" ").toLowerCase().split(/[^\p{L}\p{N}]+/u); return F.q.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean).every(w => t.some(y => y.startsWith(w))); };
+function finder() { const own = allMine().length >= MANY_, fav = Object.values(M.info).some(i => i.fav); if (!own) F.q = ""; if (!fav) F.fav = false; $("findQ").hidden = !own; $("findF").hidden = !fav; $("find").hidden = !own && !fav; $("findF").setAttribute("aria-pressed", F.fav); }
+$("findQ").addEventListener("input", () => { F.q = $("findQ").value.trim(); buildParts(); }); $("findF").onclick = () => { F.fav = !F.fav; buildParts(); };
 function buildParts() {
   partsEl.textContent = ""; const all = everything(), lost = lostPhotos(allMine(), there); alone();
   if (lost.length) {
     const s = el("section", "rl lost"), h = el("h3", null, "Photo missing"), ul = el("ul"); h.append(el("span", null, lost.length)); s.append(h, ul); partsEl.append(s); edges(ul);
     for (const id of lost) { const x = allMine().find(y => y.id === id), li = el("li"), add = btn("lnk", "Add the photo again", () => { againId = id; $("againF").click(); }), rm = btn("lnk", "Remove", () => removePiece(id)); li.innerHTML = HANGER; for (const b of [add, rm]) b.setAttribute("aria-label", b.textContent + ": " + title(x)); li.append(el("b", null, title(x)), add, rm); ul.append(li); }
   }
-  for (const [name, items] of rails(all, x => facts(x).kind)) {
+  const hidden_ = allMine().filter(x => M.away[x.id]).map(x => BY.get(x.id)).filter(x => x && x.src), shown_ = all.filter(finds), away = hidden_.filter(finds); finder();
+  for (const [name, items] of [...rails(shown_, x => facts(x).kind), ...(away.length ? [["Put away", away]] : [])]) {
     const s = el("section", "rl" + (items[0].k === "sho" || items[0].k === "ext" && !/^(scarf|tie)$/.test(items[0].kind) ? " shelf" : "")), h = el("h3", null, name), ul = el("ul"); h.append(el("span", null, items.length)); s.append(h, ul);
-    for (const it of items) { const li = el("li"), b = btn(it.k === "ext" ? "pr xs" : "pr", null, () => openOne(it.id)), { w: true_, h } = sized(it), k = it.k === "ext" ? Math.max(1, .24 / Math.max(true_, h)) : 1, w = true_ * k, tall = h * k; b.dataset.id = it.id; b.setAttribute("aria-label", title(it)); b.style.setProperty("--w", w.toFixed(3)); b.style.setProperty("--r", (w / tall).toFixed(3)); b.append(pic(it, true)); li.append(b); ul.append(li); } partsEl.append(s); edges(ul);
+    for (const it of items) { const li = el("li"), b = btn(it.k === "ext" ? "pr xs" : "pr", null, () => openOne(it.id)), { w: true_, h } = sized(it), k = it.k === "ext" ? Math.max(1, .24 / Math.max(true_, h)) : 1, w = true_ * k, tall = h * k; b.dataset.id = it.id; b.setAttribute("aria-label", title(it)); b.style.setProperty("--w", w.toFixed(3)); b.style.setProperty("--r", (w / tall).toFixed(3)); b.append(pic(it, true)); if ((M.info[it.id] || {}).fav) { b.classList.add("fav"); b.insertAdjacentHTML("beforeend", HEART); b.setAttribute("aria-label", title(it) + ", a favourite"); } li.append(b); ul.append(li); } partsEl.append(s); edges(ul);
   }
-  for (const [k, list] of [["top", TOPS()], ["bot", BOTS()]]) if (!list.length) partsEl.append(btn("lnk", "Add a " + ONE[k], () => openDlg(k)));
+  if (!shown_.length && !away.length && filtering()) partsEl.append(el("p", "note", "Nothing here matches."), btn("lnk", "Show everything", () => { F.q = $("findQ").value = ""; F.fav = false; buildParts(); }));
+  if (!filtering()) for (const [k, list] of [["top", TOPS()], ["bot", BOTS()]]) if (!list.length) partsEl.append(btn("lnk", "Add a " + ONE[k], () => openDlg(k)));
   const sm = $("samples"), shown = all.filter(x => x.demo).length, link = (t, fn) => btn("lnk", t, fn); sm.textContent = "";
   if (shown) sm.append((S.own.length ? shown + " of these are samples that came with the app. You can " : "These are samples that came with the app. Add your own, or "), link("put all " + shown + " samples away", clearSamples), ".");
   if (shown < SAMPLES.length) { if (shown) sm.append(" "); sm.append(link("Bring back " + (shown ? "the other " : "the ") + (SAMPLES.length - shown) + " samples", () => edit(() => { S.hidden = []; })), "."); }
@@ -385,12 +396,42 @@ function wornWith(id) {
   return Object.values(n).sort((a, b) => b[1] - a[1]).slice(0, 12);
 }
 function openOne(id) {
-  const x = BY.get(id); if (!x) return; if ($("one").hidden) oneBack = document.activeElement; oneId = id; const im = $("oneP"), n = wears(id), list = $("oneL"), mates = wornWith(id); im.src = x.small || x.src; if (x.src !== im.src) photo(x).then(() => { if (oneId === id) im.src = x.src; });
-  setText($("oneT"), title(x)); setText($("oneS"), (x.k === "ext" && !x.n ? "" : kindName(x) + ". ") + times(n) + lastWorn(id) + "."); list.textContent = ""; $("oneW").hidden = !mates.length;
+  const x = BY.get(id); if (!x) return; if ($("one").hidden) oneBack = document.activeElement; const again = oneId === id; oneId = id; const im = $("oneP"), list = $("oneL"), mates = wornWith(id), away = !!M.away[id]; im.src = x.small || x.src; if (x.src !== im.src) photo(x).then(() => { if (oneId === id) im.src = x.src; });
+  oneWords(); list.textContent = ""; $("oneW").hidden = !mates.length;
   for (const [o, k, day] of mates) { const y = BY.get(o), li = el("li"), b = btn("pic", null, () => together(id, o, day)); b.setAttribute("aria-label", "Wear it with " + title(y) + ", worn together " + k + (k === 1 ? " time" : " times")); b.append(pic(look(y))); li.append(b, k + "×"); list.append(li); }
-  setText($("oneOn"), E.includes(id) ? "Take it off" : "Put it on"); askFront(S.own.find(o => o.id === id)); $("one").hidden = false; cover(); $("oneOn").focus({ preventScroll: true });
+  setText($("oneOn"), away ? "Take it back out" : E.includes(id) ? "Take it off" : "Put it on"); $("oneAw").hidden = !!x.demo || away; askFront(S.own.find(o => o.id === id)); if (!again) { $("oneM").open = false; choosing = false; } oneDetails(); wearWith(id); $("one").hidden = false; cover(); if (!again) { $("one").querySelector(".dbox").scrollTop = 0; $("oneOn").focus({ preventScroll: true }); }
 }
-function closeOne() { const id = oneId; $("one").hidden = true; oneId = null; cover(); const b = partsEl.querySelector('.pr[data-id="' + id + '"]') || oneBack; if (b && b.isConnected) b.focus({ preventScroll: true }); }
+function oneWords() { const x = BY.get(oneId), i = M.info[oneId] || {}; setText($("oneT"), title(x)); setText($("oneS"), (x.k === "ext" && !x.n ? "" : kindName(x) + ". ") + (i.brand ? i.brand + ". " : "") + times(wears(oneId)) + lastWorn(oneId) + "." + (M.away[oneId] ? " Put away." : M.out[oneId] ? " Not suggested." : "")); $("oneH").toggleAttribute("hidden", !i.fav); }
+function closeOne() { if (oneId && BY.has(oneId)) oneSave(); const id = oneId; $("one").hidden = true; oneId = null; cover(); const b = partsEl.querySelector('.pr[data-id="' + id + '"]') || oneBack; if (b && b.isConnected) b.focus({ preventScroll: true }); }
+/* Wear it with: up to three outfits around this piece, each for another occasion it suits. The room for them is there at once, and they come a moment later, so the window opens without waiting. */
+function wearWith(id) {
+  const x = BY.get(id), host = $("oneIL"), at = ORDER.includes(x.k) ? place(x.k, id) : -1, set = inGroup("for").length ? inGroup("for") : vibes(); host.textContent = ""; const can = at >= 0 && TOPS().length > 0 && BOTS().length > 0 && set.length > 0; $("oneI").hidden = !can; if (!can) return;
+  const room_ = Math.min(3, W.top.items.length * W.bot.items.length); for (let i = 0; i < room_; i++) host.append(el("li", "wait")); setTimeout(() => {
+    if (oneId !== id) return; const P = hung(), l = around({ ...closet(), k: x.k, i: at, may: rulesOf(M, [id]), raters: set.map(v => rated(v, P, true)), looks: o => looksOf(o, P), rnd: seeded(dayN() * 7 + [...id].reduce((n, c) => n * 31 + c.charCodeAt(0) | 0, 0)) }); host.textContent = ""; $("oneI").hidden = !l.length;
+    for (const o of l) {
+      const c = hang(got(o)), v = set[o.v], li = el("li"), b = btn(null, null, () => wearThis(c, o, () => { closeOne(); choose(v.id); free(); W[W.lay.items[o.l] && W.lay.items[o.l].id === id ? "lay" : x.k].hold = true; })); b.append(c, el("b", null, v.n)); b.setAttribute("aria-label", v.n + ": " + named(asSaved(got(o)))); li.append(b); host.append(li);
+    }
+  }, 40);
+}
+/* What Rev may add about a piece. All of it can be left out, and everything is kept as soon as it is filled in. */
+const priceOf = t => { const n = parseFloat(t.replace(/\s/g, "").replace(/,(?=\d{1,2}$)/, ".").replace(/[^\d.]/g, "")); return isFinite(n) ? Math.min(1e6, Math.round(n * 100) / 100) : undefined; };
+const oneInfo = () => { const r = { brand: $("inB").value.trim().slice(0, 60), price: priceOf($("inP").value), got: ISO.test($("inG").value) ? $("inG").value : "", note: $("inN").value.trim().slice(0, 300), fav: $("oneV").getAttribute("aria-checked") === "true" }; return Object.fromEntries(Object.entries(r).filter(([, v]) => v !== "" && v !== undefined && v !== false)); };
+function oneSave() { const id = oneId, next = oneInfo(), was = M.info[id] || {}; if (["brand", "price", "got", "note", "fav"].every(k => next[k] === was[k])) return; const fav = !!next.fav !== !!was.fav; edit(() => { if (Object.keys(next).length) M.info[id] = next; else delete M.info[id]; }); if (fav) buildParts(); if (oneId === id) oneWords(); }
+let choosing = false;                                       // whether the pieces it is never worn with are being chosen
+const meets = (a, b) => a.id !== b.id && (a.k !== b.k ? true : a.k === "top" ? facts(a).over || facts(b).over : a.k === "ext" && placeOf(a.kind) !== placeOf(b.kind)), pairOf = (a, b) => [a, b].sort().join("|");
+function oneDetails() {
+  const id = oneId, x = BY.get(id), i = M.info[id] || {}; $("inB").value = i.brand || ""; $("inP").value = i.price ?? ""; $("inG").value = i.got || ""; $("inG").max = ymd(new Date()); $("inN").value = i.note || ""; $("oneV").setAttribute("aria-checked", !!i.fav); $("oneO").setAttribute("aria-checked", !!M.out[id]);
+  const host = $("oneNL"), has = y => !!M.never[pairOf(id, y.id)], all = everything().filter(y => meets(x, y)), l = choosing ? all : all.filter(has), at = host.scrollLeft; host.textContent = ""; host.hidden = !l.length; setText($("oneNb"), choosing ? "Done" : "Not with…"); setText($("oneNP"), choosing ? "Press what it is never worn with." : l.length ? "Shuffle and Ideas keep these apart." : "Nothing chosen."); $("oneN").hidden = !all.length;
+  for (const y of l) { const li = el("li"), b = btn("pic", null, () => { const k = pairOf(id, y.id), on = !M.never[k]; edit(() => { if (on) M.never[k] = true; else delete M.never[k]; }); if (choosing) b.setAttribute("aria-pressed", on); else { oneDetails(); $("oneNb").focus({ preventScroll: true }); } wearWith(id); }); b.append(pic(look(y))); b.setAttribute("aria-label", "Never with " + title(y)); b.setAttribute("aria-pressed", has(y)); li.append(b); host.append(li); } host.scrollLeft = at;
+}
+for (const n of ["inB", "inP", "inG", "inN"]) $(n).addEventListener("change", oneSave); $("oneM").querySelector("form").addEventListener("submit", e => { e.preventDefault(); oneSave(); });
+$("oneV").onclick = () => { $("oneV").setAttribute("aria-checked", $("oneV").getAttribute("aria-checked") !== "true"); oneSave(); };
+$("oneO").onclick = () => { const id = oneId; edit(() => { if (M.out[id]) delete M.out[id]; else M.out[id] = true; }); $("oneO").setAttribute("aria-checked", !!M.out[id]); oneWords(); };
+$("oneNb").onclick = () => { choosing = !choosing; $("oneNL").scrollLeft = 0; oneDetails(); };
+/* Off the pegs, but still in the closet: for clothes that wait for another season. */
+function putAway(id) { const on = E.includes(id); edit(() => { M.away[id] = true; }); toast(title(BY.get(id)) + " is put away", "Undo", () => bringBack(id, on ? id : undefined)); }
+function bringBack(id, focus) { edit(() => { delete M.away[id]; }, focus); }
+$("oneAw").onclick = () => { const id = oneId; closeOne(); putAway(id); };
 /* Two pieces the way they were worn together that day, both locked. */
 function together(a, b, day) {
   const v = S.log[day]; closeOne(); view("outfit"); if (!v) return; st.finish(); before(); N.at = null; N.own = true; const o = here(), p = placesOf(v), has = id => id === a || id === b;
@@ -407,7 +448,7 @@ $("oneFb").onclick = () => $("oneFf").click(); $("oneFf").addEventListener("chan
   } catch (err) { toast("That file could not be read as a photo. JPG, PNG and WebP work."); }
   $("oneFb").disabled = false;
 });
-$("oneX").onclick = closeOne; $("oneOn").onclick = () => { const x = BY.get(oneId); closeOne(); if (!x) return; unlock(); view("outfit"); N.at = null; if (x.k === "ext") pressExtra(x.id); else puton(x.k, place(x.k, x.id)); };
+$("oneX").onclick = closeOne; $("oneOn").onclick = () => { const x = BY.get(oneId); closeOne(); if (!x) return; if (M.away[x.id]) { bringBack(x.id); toast(title(x) + " is back in the closet", "Undo", () => putAway(x.id)); return; } unlock(); view("outfit"); N.at = null; if (x.k === "ext") pressExtra(x.id); else puton(x.k, place(x.k, x.id)); };
 $("oneEd").onclick = () => { const id = oneId; closeOne(); openEdit(id); }; $("oneRm").onclick = () => { const id = oneId; closeOne(); removePiece(id); };
 const many = (n, one, more) => n + " " + (n === 1 ? one : more || one + "s");
 function renderAll() {
@@ -443,7 +484,7 @@ function removePiece(id) {
 const dayName = (day, cap) => { const now = new Date(); if (day === ymd(now)) return cap ? "Today" : "today"; if (day === ymd(addDays(now, -1))) return cap ? "Yesterday" : "yesterday"; const [y, m, d] = day.split("-").map(Number); return DAYS[new Date(y, m - 1, d).getDay()]; };
 const setDay = (day, v, ex, c) => edit(() => { if (v) S.log[day] = v; else delete S.log[day]; keepWith(day, v && ex); if (v && c) M.ctx[day] = c; else delete M.ctx[day]; });
 /* What else was shown on the day something was worn. Only for today, and only when there was a choice. */
-const shownBy = (day, v) => day === ymd(new Date()) && day === around.day && around.all.length > 2 && sameOutfit(v, saved()) ? { m: mean(around.all).map(n => Math.round(n * 100) / 100), own: N.own } : null;
+const shownBy = (day, v) => day === ymd(new Date()) && day === today_.day && today_.all.length > 2 && sameOutfit(v, saved()) ? { m: mean(today_.all).map(n => Math.round(n * 100) / 100), own: N.own } : null;
 function logDay(day, v, ex) { let was, had, by; const c = shownBy(day, v); edit(() => { was = S.log[day]; had = withIt(day); by = M.ctx[day]; S.log[day] = v; keepWith(day, ready_(ex).map(x => x.id)); if (c) M.ctx[day] = c; else delete M.ctx[day]; }); toast((was && !sameOutfit(was, v) ? "Replaced the outfit for " : "Logged for ") + dayName(day), "Undo", () => setDay(day, was, had, by)); }
 function clearDay(day) { let was, had, by; edit(() => { was = S.log[day]; had = withIt(day); by = M.ctx[day]; delete S.log[day]; delete M.ctx[day]; keepWith(day); }); if (was) toast("Cleared " + dayName(day), "Undo", () => setDay(day, was, had, by)); }
 $("log").onclick = () => { unlock(); st.finish(); if (!dressed()) return; const day = wornOn = ymd(new Date()), v = saved(); if (wornSo(day, v)) clearDay(day); else logDay(day, v, E); };
@@ -559,7 +600,7 @@ const inPlace = (v, k) => k === "top" ? v[0] : k === "bot" ? v[1] : k === "lay" 
 function suggest(v, k) {
   const list = fits(v, k), P = hung(), at = placesOf(v), slot = { top: "t", bot: "b", lay: "l", sho: "s" }[k], looks = list.map(x => ({ ...at, l: at.l || null, s: W.sho.items.length ? at.s : null, [slot]: place(k, x.id), ...(k === "lay" && { open: opens(x) }) })), one = !N.own && vibeNow();
   const rates = (one ? [one] : inGroup("for")).map(v => rated(v, P)(looks)), score = list.map((_, i) => rates.reduce((n, r) => n + r[i] / Math.max(1e-9, ...r), 0)), all = list.map((x, i) => { const { L, a, b } = worn(x); return { id: x.id, score: score[i] * (k === "top" && at.l && facts(x).over ? .1 : 1), L, a, b }; }), on = all.find(x => x.id === inPlace(v, k));
-  return [on, ...rivals(all, on, on ? 2 : 3)].filter(Boolean).map(x => x.id);
+  const may = rulesOf(M, idsIn(v)), good = all.filter(x => x === on || may(idsIn(v).map(id => id === inPlace(v, k) ? x.id : id))); return [on, ...rivals(good.length > 1 ? good : all, on, on ? 2 : 3)].filter(Boolean).map(x => x.id);
 }
 const address = () => /\.[a-z]{2,}$/i.test(location.hostname) ? (location.host + location.pathname).replace(/index\.html$/, "").replace(/\/+$/, "") : "";
 const shMsg = (t, warn) => { setText($("shM"), t || ""); $("shM").classList.toggle("warn", !!warn); };
@@ -670,6 +711,11 @@ const addForm = pieceForm($("dKind"), "a"), edForm = pieceForm($("eKind"), "e");
 /* ───────────── adding a piece from a photo ───────────── */
 const D = { queue: [], file: null, src: null, res: null, raf: 0, added: 0, busy: false, said: null, last: null, told: "", what: "" }, PRE = { top: "TP-", bot: "BT-", lay: "LY-", sho: "SH-", ext: "EX-" }, inTwo = kind => ["socks", "tights", "jewel"].includes(kind);      // what: the kind of extra. inTwo: may come as two of the same      // said: the kind Rev chose, which a guess must not undo
 const TIP = { top: "Lay it flat on a plain floor, bed or wall and take the photo from above.", lay: "Zip or button it up, lay it flat on a plain floor or bed and take the photo from above. Almira opens it for you.", sho: "Stand the pair on a plain floor and take the photo from the side, a little above. Edit lets you add a front view later.", ext: "Take a hat or a bag from the front. Lay anything else flat on a plain floor and take it from above." }; TIP.bot = TIP.top;
+/* A small fingerprint of every photo, worked out when it is first needed. A piece of the same kind with nearly the same one is probably the same piece. */
+const prints = new Map(), small1 = t => /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t, tiny = im => { const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height, k = Math.min(1, 240 / Math.max(w, h)), c = el("canvas"); c.width = Math.max(8, Math.round(w * k)); c.height = Math.max(8, Math.round(h * k)); const g = c.getContext("2d", { willReadFrequently: true }); g.imageSmoothingQuality = "high"; g.drawImage(im, 0, 0, c.width, c.height); return c; };
+async function alikeOne(canvas, kind) {
+  const p = printOf(tiny(canvas)); for (const x of allMine().map(o => BY.get(o.id))) { if (!x || !x.src || facts(x).kind !== kind) continue; if (!prints.has(x.src)) { await photo({ id: x.id, src: x.src }); if (!pics[x.id]) continue; prints.set(x.src, printOf(tiny(pics[x.id]))); } if (alikePrint(p, prints.get(x.src)) <= 6) return x; } return null;
+}
 const kindOf = () => (document.querySelector('#dlgF input[name=kind]:checked') || {}).value, setKind = k => { document.querySelectorAll('#dlgF input[name=kind]').forEach(r => { r.checked = r.value === k; }); tip(); }, keepOf = () => document.querySelector('#dlgF input[name=cut]:checked').value === "keep";
 const tip = () => setText($("dlgP"), TIP[kindOf() || "top"] + " The background is cut away here in your browser.");
 function nextCode(kind) { const used = new Set([...BY.values()].map(x => x.c)); let n = allMine().filter(x => x.k === kind).length + 1; while (used.has(PRE[kind] + pad(n))) n++; return PRE[kind] + pad(n); }
@@ -683,7 +729,7 @@ let dBack = null;
 /* An iPhone gives Safari and the Home Screen app a closet each, so clothes had better go straight into the one that stays. */
 const homeFirst = () => !S.own.length && (/iP(hone|ad|od)/.test(navigator.userAgent) || /Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1) && !matchMedia("(display-mode:standalone)").matches && !navigator.standalone;
 const enough = () => S.own.filter(x => x.k === "top").length > 2 && S.own.filter(x => x.k === "bot").length > 1;
-function openDlg(kind) { $("dlgH").hidden = !homeFirst(); D.had = S.own.length; D.ready = enough(); dBack = document.activeElement; D.queue = []; D.added = 0; D.last = null; D.said = kind || null; D.what = ""; clearPhoto(); setKind(kind || "top"); addForm.set(kindOf()); $("dlg").hidden = false; cover(); $("file").focus({ preventScroll: true }); }
+function openDlg(kind) { D.run = (D.run || 0) + 1; D.busy = false; $("dlgH").hidden = !homeFirst(); D.had = S.own.length; D.ready = enough(); dBack = document.activeElement; D.queue = []; D.added = 0; D.last = null; D.said = kind || null; D.what = ""; clearPhoto(); setKind(kind || "top"); addForm.set(kindOf()); $("dlg").hidden = false; cover(); $("file").focus({ preventScroll: true }); }
 function closeDlg() { $("dlg").hidden = true; D.queue = []; D.src = D.res = null; cover(); (dBack && dBack.isConnected ? dBack : $("add")).focus({ preventScroll: true });
   if (S.own.length <= D.had) return; if (enough() && !D.ready && hanging().some(x => x.demo)) toast("You can now dress entirely from your own closet.", "Put the samples away", clearSamples); else if (!D.had) toast("Your first piece is on. Shuffle builds around it with samples until you add more.");
 }
@@ -716,13 +762,14 @@ $("tol").addEventListener("input", () => { cancelAnimationFrame(D.raf); D.raf = 
 $("dlgF").addEventListener("change", e => { if (e.target.name === "cut") compute(false); if (e.target.name === "kind") { D.said = kindOf(); tip(); D.what = ""; addForm.set(D.said); compute(false); } if (e.target.name === "akind" && kindOf() === "ext") { D.what = e.target.value; compute(false); } });
 $("dlgF").addEventListener("submit", async e => {
   e.preventDefault(); if (!D.res || D.busy || !kindOf() || kindOf() === "ext" && !D.what) return; D.busy = true; $("dAdd").disabled = true;
-  try {
+  const run = D.run; try {
+    const twin = D.sure !== D.src && await alikeOne(D.res.canvas, addForm.get().kind); if (twin) { D.sure = D.src; D.busy = false; $("dAdd").disabled = false; dMsg("This looks like " + (twin.n ? "your " + small1(short(twin.n)) : "one you already have") + ". Add it anyway?", true); return; }
     const kind = kindOf(), m = measure(D.res.canvas, kind, D.res.mode), id = "u-" + (Math.random().toString(36) + "00000000").slice(2, 10), name = $("nm").value.trim().slice(0, 60);
     const blob = await toBlob(D.res.canvas);
     if (!(await store(id, blob))) { D.busy = false; $("dAdd").disabled = false; dMsg(NO_ROOM, true); return; }
-    have(id, blob); hold(); const more = addForm.get(), file = D.file; edit(() => { (kind === "ext" ? M.items : S.own).push({ id, k: kind, c: nextCode(kind), n: name, ...m }); S.facts[id] = more; M.since[id] = ymd(new Date()); }, id); D.added++; D.last = kind; D.said = null; D.what = ""; D.told = (name || "New " + (kind === "ext" ? KINDS.ext[more.kind].n.toLowerCase() : ONE[kind])) + " added. "; large(await keepLarge(id, file)); await nextPhoto(); D.told = "";
+    have(id, blob); hold(); const more = addForm.get(), file = D.file; edit(() => { (kind === "ext" ? M.items : S.own).push({ id, k: kind, c: nextCode(kind), n: name, ...m }); S.facts[id] = more; M.since[id] = ymd(new Date()); }, id); D.added++; D.last = kind; D.said = null; D.what = ""; D.told = (name || "New " + (kind === "ext" ? KINDS.ext[more.kind].n.toLowerCase() : ONE[kind])) + " added. "; large(await keepLarge(id, file)); if (D.run === run) await nextPhoto(); D.told = "";
   } catch (err) { dMsg("That piece could not be saved. Try a smaller photo.", true); $("dAdd").disabled = false; }
-  D.busy = false;
+  if (D.run === run) D.busy = false;
 });
 /* The larger copy is an extra: a piece does without it. Said once. */
 let small_ = false; function large(ok) { weighed = ""; weigh(); if (ok || small_) return; small_ = true; toast("There was no room for the larger copy of the photo. The piece itself is kept."); }
@@ -730,6 +777,16 @@ $("dSkip").onclick = nextPhoto; $("dClose").onclick = closeDlg;
 $("add").onclick = () => openDlg();
 
 /* ───────────── changing a piece: its name and type when it is Rev's own, what it is for any piece ───────────── */
+/* edNew: a new picture of the piece: { c, mode, turns, src, tol }. src: the larger copy it is being cut from again. */
+let edNew = null; const turned = c => { const r = el("canvas"), g = r.getContext("2d"); r.width = c.height; r.height = c.width; g.translate(r.width, 0); g.rotate(Math.PI / 2); g.drawImage(c, 0, 0); return r; }, asCanvas = im => { const c = el("canvas"); c.width = im.naturalWidth || im.width; c.height = im.naturalHeight || im.height; c.getContext("2d").drawImage(im, 0, 0); return c; }, edKind = () => document.querySelector("#edF input[name=ek]:checked").value;
+function showPic() {
+  const x = BY.get(edId), img = edNew ? edNew.c : pics[x.id], c = $("edPic"), k = edKind(); $("edPh").hidden = !!x.demo || !img; $("edTolR").hidden = !(edNew && edNew.src) || edNew.mode === "alpha"; if (!img) return; const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height; c.width = w; c.height = h; c.getContext("2d").drawImage(img, 0, 0);
+  if (edNew && (k === "top" || k === "lay")) edForm.photo(edNew.c, guessLine(cloth(edNew.c), measure(edNew.c, "top", edNew.mode).ax, w / h));
+}
+function recut() { const k = edKind(), r = cutout(edNew.src, { tol: edNew.tol, pair: k === "sho" || k === "ext" && inTwo(edForm.get().kind) }); edNew.mode = r.mode; edNew.c = r.canvas; for (let i = 0; i < edNew.turns % 4; i++) edNew.c = turned(edNew.c); setText($("edMsg"), r.note || ""); showPic(); }
+$("edTurn").onclick = () => { const x = BY.get(edId); if (!edNew) edNew = { c: asCanvas(pics[x.id]), mode: x.photo ? "photo" : "cut", turns: 0 }; edNew.c = turned(edNew.c); edNew.turns++; showPic(); };
+$("edAgain").onclick = async () => { const id = edId; $("edAgain").disabled = true; try { const r = await idb.get(id + LARGE), src = await loadImage(r.blob); if (edId === id) { edNew = { src, turns: 0, tol: 50 }; $("edTol").value = 50; recut(); } } catch (e) { setText($("edMsg"), "The larger copy of the photo could not be read."); } $("edAgain").disabled = false; };
+let edRaf = 0; $("edTol").addEventListener("input", () => { cancelAnimationFrame(edRaf); edRaf = requestAnimationFrame(() => { if (edNew && edNew.src) { edNew.tol = +$("edTol").value; recut(); } }); });
 let edId = null, face;                                      // face: a new front view for shoes, null once it is taken away, undefined while nothing changed
 function showFace(k) {
   const x = BY.get(edId), img = face ? face.c : face === undefined && x && pics[x.id + FACE], c = $("faceC"); $("edFace").hidden = k !== "sho" || !x || !!x.demo; c.hidden = $("faceX").hidden = !img; setText($("faceB"), img ? "Change photo" : "Add a photo");
@@ -743,27 +800,28 @@ $("faceF").addEventListener("change", async e => {
 const edPhoto = (x, k) => { const im = pics[x.id]; if (im && (k === "top" || k === "lay")) { const s = k === x.k && (S.facts[x.id] || {}).line; edForm.photo(im, s || (x.neck && x.neck.l.length > 1 ? lineOf(x) : guessLine(cloth(im), x.ax, x.w / x.h))); } };
 function openEdit(id) {
   const x = BY.get(id); if (!x) return; edId = id; $("edN").value = x.n; $("edOwn").hidden = $("edType").hidden = !!x.demo; $("edT").textContent = x.demo ? title(x) : "Edit this piece"; edForm.fresh();
-  document.querySelector("#edF input[name=ek][value=" + x.k + "]").checked = true; $("edMsg").textContent = ""; edForm.set(x.k, facts(x)); edPhoto(x, x.k); face = undefined; showFace(x.k);
+  document.querySelector("#edF input[name=ek][value=" + x.k + "]").checked = true; $("edMsg").textContent = ""; edForm.set(x.k, facts(x)); edPhoto(x, x.k); face = undefined; showFace(x.k); edNew = null; $("edAgain").hidden = true; photo(x).then(() => { if (edId === id && !edNew) showPic(); }); showPic(); if (!x.demo) idb.get(id + LARGE).then(r => { if (edId === id) $("edAgain").hidden = !(r && r.blob); }, () => { });
   edWas = edNow(); $("ed").hidden = false; cover(); begin(x.demo ? $("eKind").querySelector("input:checked") : $("edN"));
 }
 /* Pulled down, or left with Back or a press beside it: what was changed is not saved, but it is not lost either. */
-const edNow = () => JSON.stringify([$("edN").value, (document.querySelector("#edF input[name=ek]:checked") || {}).value, edForm.get(), face === undefined ? 0 : face ? 1 : 2]); let edWas = "";
+const edNow = () => JSON.stringify([$("edN").value, (document.querySelector("#edF input[name=ek]:checked") || {}).value, edForm.get(), face === undefined ? 0 : face ? 1 : 2, edNew ? [edNew.turns % 4, !!edNew.src, edNew.tol] : 0]); let edWas = "";
 function leaveEdit() {
-  const id = edId, f = face, was = edWas, lost = edNow() !== was; closeEdit(); if (!lost) return;
-  toast("Your changes were not saved", "Go back", () => { if (!BY.get(id) || boxed()) return; edId = id; face = f; edWas = was; $("ed").hidden = false; cover(); $("edT").tabIndex = -1; $("edT").focus({ preventScroll: true }); });
+  const id = edId, f = face, p = edNew, was = edWas, lost = edNow() !== was; closeEdit(); if (!lost) return;
+  toast("Your changes were not saved", "Go back", () => { if (!BY.get(id) || boxed()) return; edId = id; face = f; edNew = p; edWas = was; $("ed").hidden = false; cover(); $("edT").tabIndex = -1; $("edT").focus({ preventScroll: true }); });
 }
 function closeEdit() { const b = partsEl.querySelector('.pr[data-id="' + edId + '"]'); $("ed").hidden = true; edId = null; cover(); if (b) b.focus({ preventScroll: true }); }
-$("edType").addEventListener("change", e => { const x = BY.get(edId); edForm.fresh(); edForm.set(e.target.value, e.target.value === x.k ? facts(x) : undefined); edPhoto(x, e.target.value); showFace(e.target.value); });
+$("edType").addEventListener("change", e => { const x = BY.get(edId); edForm.fresh(); edForm.set(e.target.value, e.target.value === x.k ? facts(x) : undefined); edPhoto(x, e.target.value); showFace(e.target.value); if (edNew && edNew.src) recut(); else showPic(); });
 $("edF").addEventListener("submit", async e => {
   e.preventDefault(); const id = edId, x = BY.get(id), more = edForm.get(); if (!x || !x.demo && !allMine().some(o => o.id === id)) { closeEdit(); return; }
   const n = $("edN").value.trim().slice(0, 60), k = document.querySelector("#edF input[name=ek]:checked").value; let again = {}; if (k === "ext" && !more.kind) { $("edMsg").textContent = "Say which kind of extra it is first."; return; }
-  if (k !== x.k) try { again = { ...measure(await loadImage(blobs.get(id)), k, x.photo ? "photo" : "cut"), k, c: nextCode(k) }; }      // a waistband sits elsewhere than a hem, so measure again
+  const next = x.demo ? null : edNew; if (k !== x.k || next) try { again = { ...measure(next ? next.c : await loadImage(blobs.get(id)), k, next ? next.mode : x.photo ? "photo" : "cut"), ...(k !== x.k && { k, c: nextCode(k) }) }; }      // a waistband sits elsewhere than a hem, so measure again
   catch (err) { $("edMsg").textContent = "The photo could not be read, so the type stays as it was."; return; }
   const shoes = k === "sho" && !x.demo, off = x.front && (!shoes || face === null), now = shoes && face; let blob;
+  let cut_; if (next) try { cut_ = await toBlob(next.c); } catch (err) { $("edMsg").textContent = "The photo could not be saved. Try again."; return; } if (edId !== id) return; if (next && !(await store(id, cut_))) { $("edMsg").textContent = NO_ROOM; return; }
   if (now) try { blob = await toBlob(now.c); } catch (err) { $("edMsg").textContent = "The front view could not be saved. Try a smaller photo."; return; }
   if (edId !== id) return; if (now && !(await store(id + FACE, blob))) { $("edMsg").textContent = NO_ROOM; return; }
-  if (now) { have(id + FACE, blob); again.front = { w: now.c.width, h: now.c.height }; } else if (off) { dropPhoto(id + FACE); idb.del(id + FACE).catch(() => { }); }
-  edit(() => { S.facts[id] = k === x.k ? { ...S.facts[id], ...more } : more; const y = allMine().find(o => o.id === id); if (y) { if (off) delete y.front; Object.assign(y, again, { n }); const [from, to] = k === "ext" ? [S.own, M.items] : [M.items, S.own], i = from.indexOf(y); if (i >= 0) { from.splice(i, 1); to.push(y); } } }); if (now) rebuild(); if (edId === id) closeEdit(); toast("Saved");
+  if (next) have(id, cut_); if (now) { have(id + FACE, blob); again.front = { w: now.c.width, h: now.c.height }; } else if (off) { dropPhoto(id + FACE); idb.del(id + FACE).catch(() => { }); }
+  edit(() => { S.facts[id] = k === x.k ? { ...S.facts[id], ...more } : more; const y = allMine().find(o => o.id === id); if (y) { if (off) delete y.front; Object.assign(y, again, { n }); const [from, to] = k === "ext" ? [S.own, M.items] : [M.items, S.own], i = from.indexOf(y); if (i >= 0) { from.splice(i, 1); to.push(y); } } }); if (now || next) rebuild(); if (edId === id) closeEdit(); toast("Saved");
 });
 $("edX").onclick = closeEdit;
 
@@ -869,7 +927,7 @@ function think() { const pieces = hung(), rate = rated(vibeNow(), pieces, true);
 /* After anything changes: what is on hangs in front. When the occasion or a lock changed, the others change with it. */
 function alternatives() {
   if (!dressed()) { RING.at.clear(); rail.paint(); return; }
-  const now = here(), key = JSON.stringify([ORDER.map(k => [W[k].items.map(x => x && x.id), W[k].hold && W[k].i]), leaning(), N.own ? RING.v : RING.v = vibeNow() && vibeNow().id]);
+  const now = here(), key = JSON.stringify([ORDER.map(k => [W[k].items.map(x => x && x.id), W[k].hold && W[k].i]), leaning(), M.never, M.out, E.some(id => Object.keys(M.never).some(k => k.includes(id))) && E, N.own ? RING.v : RING.v = vibeNow() && vibeNow().id]);
   if (key !== RING.key) { RING.key = key; RING.at.clear(); RING.pool = []; rail.forget(); } RING.at.set(RING.on, now); if (RING.at.size > 90) for (const j of RING.at.keys()) if (Math.abs(j - RING.on) > 40) RING.at.delete(j);
   rail.paint(); rail.warm(RING.on - 3); others(); store_();
 }
