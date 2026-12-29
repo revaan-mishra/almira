@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { seeded } from "../pick.js"; import { TRAITS, looksOf, wear } from "../style.js"; import { DEMO } from "../samples.js";
-import { boost, evidence, leans, learn, sayings, usualOf } from "../taste.js";
+import { pickOutfit, seeded } from "../pick.js"; import { TRAITS, groupOf, looksOf, rater, startVibes, wear } from "../style.js"; import { DEMO } from "../samples.js";
+import { boost, eleven, evidence, leans, learn, sayings, usualOf } from "../taste.js";
 
 const of = k => DEMO.filter(x => x.k === k).map(x => wear(x)), P = { top: of("top"), bot: of("bot"), lay: [null, ...of("lay")], sho: of("sho") }, ALL = [], IDS = [], at = t => TRAITS.indexOf(t), none = () => TRAITS.map(() => 0);
 P.top.forEach((x, t) => P.bot.forEach((y, b) => P.lay.forEach((z, l) => P.sho.forEach((w, s) => { ALL.push({ t, b, l, open: false, s }); IDS.push([x.id, y.id, z ? [[z.id, false]] : [], w.id]); }))));
@@ -47,6 +47,7 @@ test("before fifteen different outfits nothing leans, and after that only what i
 });
 test("boost never leaves .4 to 2.5, and never gives NaN", () => {
   const r = seeded(2); for (let k = 0; k < 200; k++) { const l = none().map(() => (r() - .5) * 6), b = boost(l, V.slice(k, k + 60), USUAL); assert.equal(b.length, 60); assert.ok(b.every(v => v >= .4 && v <= 2.5)); }
+  { const l = none().map(() => 9), b = boost(l, V, USUAL, 1 / 3).map(v => v ** 3); assert.ok(Math.max(...b) <= 2.5 && Math.min(...b) >= .4, "raised to the third power, as Ideas does, it still stays within bounds"); }
   const l = none().map(() => 1); assert.deepEqual(boost(l, [], USUAL), []); assert.deepEqual(boost(l, [V[0]], usualOf([V[0]])), [1]); assert.deepEqual(boost(l, [V[0], V[0]], usualOf([V[0], V[0]])), [1, 1]); assert.deepEqual(boost(none(), V.slice(0, 3), USUAL), [1, 1, 1]);
   const loose = none(); loose[at("loose")] = .5; const by = V.map((_, i) => i).sort((a, b) => V[a][at("loose")] - V[b][at("loose")]), b = boost(loose, V, USUAL); assert.ok(b[by[by.length - 1]] > b[by[0]]);
   const e = learn([], USUAL); assert.equal(e.n, 0); assert.ok([...e.w, ...e.se].every(Number.isFinite)); const u = usualOf([]); assert.ok(learn([{ key: "a", a: 1, x: V[0], m: V[0] }], u).w.every(Number.isFinite));
@@ -55,4 +56,14 @@ test("what is said: the strongest three, never what was already answered, and in
   const w = none(), se = none().map(() => .1); Object.entries({ loose: 1, dark: -.9, black: -.95, dress: .5, heavy: .4, layered: .34 }).forEach(([t, v]) => { w[at(t)] = v; }); assert.deepEqual(sayings({ w, se, n: 15 }, {}), [{ trait: "loose", up: true, text: "You reach for looser fits." }, { trait: "dark", up: false, text: "You reach for lighter outfits." }, { trait: "dress", up: true, text: "You dress up a little." }]);
   assert.deepEqual(sayings({ w, se, n: 15 }, { loose: 0, dark: -1 }).map(q => q.trait), ["dress", "heavy"]); assert.deepEqual(sayings({ w, se, n: 14 }, {}), []); assert.deepEqual(sayings({ w, se: none().map(() => .3), n: 20 }, {}).map(q => q.trait), ["loose", "dark"].slice(0, 2)); 
   for (let i = 0; i < TRAITS.length; i++) for (const s of [1, -1]) for (const q of sayings({ w: none().map((_, j) => i === j ? s : 0), se, n: 20 }, {})) assert.ok(/^You [a-z' ]+\.$/.test(q.text) && !/!/.test(q.text));
+});
+test("the closet stays in use: over 20 days, five Shuffles a day, it shows at least 95% of the pieces it shows without", () => {
+  const vibes = startVibes().filter(v => groupOf(v) === "for"), ids = Object.fromEntries(Object.entries(P).map(([k, l]) => [k, l.map(x => x && x.id)])); let liked = [0, 0];
+  const used = [false, true].map((on, w) => { let all = 0; for (let run = 0; run < 14; run++) {
+    const who = wearer({ loose: 1.5, dark: 1 }, 40, run * 7 + 2), lean = leans(learn(evidence({ ...base, ...who }), USUAL), {}), rnd = seeded(run * 97 + 5), seen = new Set(), cur = { top: 0, bot: 0, lay: 0, sho: 0 }, recent = []; let k = 0;
+    for (let d = 0; d < 20; d++) for (let s = 0; s < 5; s++) {
+      const base = rater(vibes[Math.floor(rnd() * 3)], P, vibes), plain = ++k % 5 === 0 || !on, rate = l => { const ds = looksOf(l, P), c = base(l, ds); if (plain) return c; const b = boost(lean, ds.map(eleven), USUAL); return c.map((v, i) => v * b[i]); }, wheel = q => ({ ids: ids[q], cur: cur[q], hold: false });
+      const r = pickOutfit({ top: wheel("top"), bot: wheel("bot"), lay: { ...wheel("lay"), open: false, opens: P.lay.map(() => false) }, sho: wheel("sho"), log: who.log, today: TODAY, rate, recent, rnd }); for (const q in cur) cur[q] = r[q] ?? cur[q]; for (const q in cur) if (ids[q][cur[q]]) seen.add(ids[q][cur[q]]); recent.unshift(Object.entries(cur).map(([q, i]) => ids[q][i]).filter(Boolean)); recent.length = Math.min(6, recent.length); liked[w] += V[KEY.get(JSON.stringify([ids.top[cur.top], ids.bot[cur.bot], ids.lay[cur.lay] ? [[ids.lay[cur.lay], false]] : [], ids.sho[cur.sho]]))][at("loose")];
+    } all += seen.size; } return all; });
+  assert.ok(used[1] >= .95 * used[0], used.join(" against ")); assert.ok(liked[1] > liked[0] * 1.02, "and it does lean: " + liked.map(v => v.toFixed(1)).join(" to "));
 });

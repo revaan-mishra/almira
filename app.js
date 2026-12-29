@@ -1,18 +1,19 @@
-import { loadImage, loadLarge, cutout, measure, toBlob, readURL } from "./cut.js?v=31";
-import { blank, cleanBin, cleanIds, FACE, keeper, LARGE, lostPhotos, outfit, photosOf, sameOutfit, unsavedOf, withPiece } from "./data.js?v=31";
-import { merge, packBackup, readBackup } from "./backup.js?v=31";
-import { blankMore, DAYPIC, joinMore, moreKeeper, takeOut } from "./more.js?v=31";
-import { ideas, lookbook, pickOutfit, seeded } from "./pick.js?v=31";
-import { KINDS, describe, factsOf, groupOf, grown, looksOf, ownFirst, railOf, rails, rater, startVibes, wear } from "./style.js?v=31";
-import { DEMO, FIRST18, T0, B0 } from "./samples.js?v=31";
-import { cloth, draw, extent, room, tuck, hungUp } from "./figure.js?v=31";
-import { guessLine, lineOf, shapeFrom } from "./layer.js?v=31";
-import { SORTS, crown, extrasAt, layDown, placeOf, sameOn, sketched, swapped } from "./extras.js?v=31";
-import { makeRail } from "./rail.js?v=31";
-import { makeCord } from "./cord.js?v=31";
-import { ORDER, W, clash, cur, look, makeStage } from "./stage.js?v=31";
-import { LETTERS, WHICH, askPicture, askWords, laidPicture, rivals, sized } from "./share.js?v=31";
-import { begin, sheets } from "./sheet.js?v=31";
+import { loadImage, loadLarge, cutout, measure, toBlob, readURL } from "./cut.js?v=32";
+import { blank, cleanBin, cleanIds, FACE, keeper, LARGE, lostPhotos, outfit, photosOf, sameOutfit, unsavedOf, withPiece } from "./data.js?v=32";
+import { merge, packBackup, readBackup } from "./backup.js?v=32";
+import { blankMore, DAYPIC, joinMore, moreKeeper, takeOut } from "./more.js?v=32";
+import { ideas, lookbook, pickOutfit, seeded } from "./pick.js?v=32";
+import { boost, eleven, ENOUGH, evidence, leans, learn, mean, sayings, sentence, usualOf } from "./taste.js?v=32";
+import { KINDS, describe, factsOf, groupOf, grown, looksOf, ownFirst, railOf, rails, rater, startVibes, wear } from "./style.js?v=32";
+import { DEMO, FIRST18, T0, B0 } from "./samples.js?v=32";
+import { cloth, draw, extent, room, tuck, hungUp } from "./figure.js?v=32";
+import { guessLine, lineOf, shapeFrom } from "./layer.js?v=32";
+import { SORTS, crown, extrasAt, layDown, placeOf, sameOn, sketched, swapped } from "./extras.js?v=32";
+import { makeRail } from "./rail.js?v=32";
+import { makeCord } from "./cord.js?v=32";
+import { ORDER, W, clash, cur, look, makeStage } from "./stage.js?v=32";
+import { LETTERS, WHICH, askPicture, askWords, laidPicture, rivals, sized } from "./share.js?v=32";
+import { begin, sheets } from "./sheet.js?v=32";
 
 const DEMO_ID = new Set(DEMO.map(x => x.id)), SAMPLES = DEMO.filter(x => !x.retired);
 
@@ -73,7 +74,7 @@ async function loadOwn() {                                  // true when a photo
 const nowKept = () => { try { const o = JSON.parse(box.getItem(NOW)); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; } }, keepNow = o => { try { box.setItem(NOW, JSON.stringify({ ...nowKept(), ...o })); } catch (e) { } };
 /* Every change goes through edit(): take in what other tabs saved, make the change, save, redraw. Returns false when the browser would not store it. */
 const pieces = () => JSON.stringify([S.own, S.hidden, S.facts, M.items]);
-function show(was, focus) { sndShow(); if (pieces() === was) { renderAll(); return; } rebuild(focus); loadOwn().then(more => { if (more) rebuild(focus); }); }
+function show(was, focus) { known = null; sndShow(); if (pieces() === was) { renderAll(); return; } rebuild(focus); loadOwn().then(more => { if (more) rebuild(focus); }); }
 let unsaved = 0;
 function edit(change, focus) {
   const was = pieces(); pull(); change(); const ok = keepM.put() && keep.put(); show(was, focus); clearTimeout(unsaved);
@@ -146,6 +147,7 @@ const hangs = id => { const x = BY.get(id); return !!x && ORDER.some(k => place(
 const place = (k, id) => W[k].items.findIndex(x => (x && x.id) === (id || undefined) || !x && !id);
 
 function rebuild(focus) {
+  known = null;
   const was = ORDER.map(k => cur(k) && cur(k).id), cleared = FIRST18.every(c => S.hidden.includes(c)), out = x => S.hidden.includes(x.id) || cleared && !FIRST18.includes(x.id);
   BY.clear(); const both = x => x.front ? { ...x, front: { ...x, small: null, ...x.front, id: x.id + FACE, face: true, front: null } } : x; for (const x of DEMO) BY.set(x.id, both(x)); for (const x of S.own) BY.set(x.id, both({ ...x, src: urls.get(x.id), front: x.front && urls.has(x.id + FACE) ? { ...x.front, src: urls.get(x.id + FACE) } : null })); for (const x of M.items) BY.set(x.id, { ...x, src: urls.get(x.id), kind: (S.facts[x.id] || {}).kind }); BY.forEach(tucked); E = E.reduce((on, id) => BY.has(id) ? swapped(on, id, extraOf) : on, []);
   const all = [...S.own.map(x => BY.get(x.id)).filter(x => x.src), ...SAMPLES.filter(x => !out(x)).map(x => BY.get(x.id))], of = k => all.filter(x => x.k === k);
@@ -164,17 +166,18 @@ function sensible() { if (cur("lay") && cur("lay") === cur("top")) { W.lay.i = 0
 const vibes = () => !S.vibes ? startVibes() : S.sets ? S.vibes : grown(S.vibes), inGroup = g => vibes().filter(v => groupOf(v) === g), vibeNow = () => vibes().find(v => v.id === N.vibe) || null;
 const hung = () => Object.fromEntries(ORDER.map(k => [k, W[k].items.map(x => x && worn(x))])), FOR = { t: "top", b: "bot", l: "lay", s: "sho" };
 /* The chance of each outfit: how well it suits the occasion, and own clothes before samples. Each occasion is weighed against the others, and so is each style, so they don't all land on the same outfits.
-   sharp: for places that raise these odds to the third power, where what is not about the occasion must not grow with it. */
-function rated(v, P, sharp) {
-  const suit = rater(v, P, v ? inGroup(groupOf(v)) : []), on = Object.entries(FOR).map(([at, kind]) => [at, P[kind].map(x => x && { kind, demo: !!BY.get(x.id).demo })]), shares = new WeakMap(), power = sharp ? 1 / 3 : 1;
+   sharp: for places that raise these odds to the third power, where what is not about the occasion must not grow with it. plain: without what Almira learned. */
+function rated(v, P, sharp, plain) {
+  const suit = rater(v, P, v ? inGroup(groupOf(v)) : []), on = Object.entries(FOR).map(([at, kind]) => [at, P[kind].map(x => x && { kind, demo: !!BY.get(x.id).demo })]), shares = new WeakMap(), power = sharp ? 1 / 3 : 1, know = plain ? null : learned();
   const share = list => { if (!shares.has(list)) shares.set(list, ownFirst(list.map(o => { const all = []; for (const [at, on_] of on) { const x = o[at] === null ? null : on_[o[at]]; if (x) all.push(x); } return all; }), list.map(() => 1), power)); return shares.get(list); };
-  return (list, ds) => { const s = share(list); return suit(list, ds).map((c, i) => c * s[i]); };
+  return (list, ds) => { const s = share(list), all = know ? ds || looksOf(list, P) : ds, b = know && boost(know.leans, all.map(eleven), know.usual, power); return suit(list, all).map((c, i) => c * s[i] * (b ? b[i] : 1)); };
 }
 const wheelOf = k => ({ ids: W[k].items.map(x => x && x.id), cur: W[k].i, hold: W[k].hold });
 const closet = () => ({ top: wheelOf("top"), bot: wheelOf("bot"), ...(W.lay.items.length > 1 && { lay: { ...wheelOf("lay"), open: W.open, opens: W.lay.items.map(opens) } }), ...(W.sho.items.length && { sho: wheelOf("sho") }), log: S.log, today: ymd(new Date()) });
 const recent = [];                                         // what the last spins showed, so they move on
 let wornOn = ymd(new Date());                               // the day what is on was put on
-const note = () => { wornOn = ymd(new Date()); recent.unshift(ORDER.map(k => cur(k) && cur(k).id).filter(Boolean)); recent.length = Math.min(recent.length, 6); };
+let around = { day: "", all: [] };                          // the outfits shown today, as qualities, the last twelve
+const note = () => { wornOn = ymd(new Date()); if (around.day !== wornOn) around = { day: wornOn, all: [] }; if (dressed()) { around.all.push(eleven(onScreen().d)); if (around.all.length > 12) around.all.shift(); } recent.unshift(ORDER.map(k => cur(k) && cur(k).id).filter(Boolean)); recent.length = Math.min(recent.length, 6); };
 const kept = () => ORDER.filter(k => W[k].hold), full = () => ORDER.every(k => W[k].hold || W[k].items.length < 2), free = () => { for (const k of ORDER) W[k].hold = false; };
 const tell = t => { const s = t || stays(); setText($("say"), s); $("spin").classList.toggle("told", !!t); $("spin").classList.toggle("stay", !t && !!s); };
 const dayN = () => Math.round(Date.parse(ymd(new Date())) / 864e5);
@@ -189,11 +192,29 @@ function stays() {
   const t = real.map(n).join(" and "); return t[0].toUpperCase() + t.slice(1) + (real.length > 1 || real[0] === "sho" ? " stay" : " stays") + (none ? ", no layer" : "");
 }
 
+/* ───────────── what Almira learned (taste.js) ─────────────
+   Worked out when it is first needed after something changed. usual: what outfits from Rev's own clothes are like. Samples never count. */
+let known = null, usually = { key: "" };
+function knows() {
+  if (known) return known; const own = k => W[k].items.filter(x => x && !x.demo), P = { top: own("top"), bot: own("bot"), lay: [null, ...own("lay")], sho: own("sho") }, key = JSON.stringify(Object.values(P).map(l => l.map(x => x && [x.id, x.tone, S.facts[x.id]]))); if (!P.sho.length) P.sho.push(null);
+  if (usually.key !== key) {
+    const n = P.top.length * P.bot.length * P.lay.length * P.sho.length, rnd = seeded(1), w = Object.fromEntries(Object.entries(P).map(([k, l]) => [k, l.map(x => x && worn(x))])), at = i => { const o = {}; for (const [q, k] of [["s", "sho"], ["l", "lay"], ["b", "bot"], ["t", "top"]]) { o[q] = i % P[k].length; i = Math.floor(i / P[k].length); } return { ...o, open: opens(P.lay[o.l]) }; };
+    const all = Array.from({ length: Math.min(n, 3000) }, (_, i) => at(n > 3000 ? Math.floor(rnd() * n) : i)).filter(o => !P.lay[o.l] || P.lay[o.l] !== P.top[o.t]); usually = { key, usual: usualOf(looksOf(all, w).map(eleven)) };
+  }
+  const { usual } = usually, isOwn = id => { const x = BY.get(id); return !!x && !x.demo; }, see = v => { const l = v[2] && v[2][0], w = id => id ? worn(BY.get(id)) : null; return eleven(describe({ top: w(v[0]), bot: w(v[1]), lay: l ? w(l[0]) : null, open: !!(l && l[1]), sho: w(v[3]) })); };
+  const got_ = learn(evidence({ log: S.log, saved: S.saved, ctx: M.ctx, from: M.taste.from, today: ymd(new Date()), see, isOwn, usual }), usual); return known = { ...got_, usual, leans: leans(got_, M.pins) };
+}
+/* What it acts on, or null when there is nothing to act on. */
+const learned = () => { if (!M.taste.on) return null; const k = knows(); return k.leans.some(Boolean) ? k : null; };
+/* The others on the rail only change with it when it leans another way than before, not with every outfit worn. */
+const leaning = () => { const k = learned(); return k ? k.leans.map(l => Math.round(l * 5)).join() : ""; };
+let spins = 0;                                              // every fifth Shuffle goes without it, so the closet never narrows
+
 /* Shuffle: another outfit for the same thing, around whatever is locked. sharp: the first look for something else is chosen more strictly. */
 function spin(sharp, hard) { reveal(); if (!hard) cord.tug();
   unlock(); st.finish(); if (!dressed()) { tell("Add a top and bottom first"); return; }
   if (full()) { N.at = null; words(); tell(kept().length ? "Unlock a piece first" : "Add more clothes first"); return; }
-  if (sharp !== true) before(); N.own = false; N.at = null; words(); const v = vibeNow(), rate = rated(v, hung(), sharp === true), r = pickOutfit({ ...closet(), recent, rate: sharp === true ? l => rate(l).map(c => c ** 3) : rate });
+  if (sharp !== true) before(); N.own = false; N.at = null; words(); const v = vibeNow(), rate = rated(v, hung(), sharp === true, ++spins % 5 === 0), r = pickOutfit({ ...closet(), recent, rate: sharp === true ? l => rate(l).map(c => c ** 3) : rate });
   show_({ t: r.top ?? W.top.i, b: r.bot ?? W.bot.i, l: r.lay ?? W.lay.i, s: r.sho ?? W.sho.i, open: (r.lay ?? null) === null ? W.open : r.open }, 5 + Math.round((typeof hard === "number" ? hard : .3) * 5));
 }
 /* An occasion or a style pressed: the same closet, and whatever is locked, made for that. Pressed again, it spins. */
@@ -390,7 +411,7 @@ $("oneX").onclick = closeOne; $("oneOn").onclick = () => { const x = BY.get(oneI
 $("oneEd").onclick = () => { const id = oneId; closeOne(); openEdit(id); }; $("oneRm").onclick = () => { const id = oneId; closeOne(); removePiece(id); };
 const many = (n, one, more) => n + " " + (n === 1 ? one : more || one + "s");
 function renderAll() {
-  words(); setText($("cStat"), many(everything().length, "piece")); if (!$("vCloset").hidden) days(); if (!$("vIdeas").hidden) book();
+  words(); setText($("cStat"), many(everything().length, "piece")); if (!$("vCloset").hidden) { days(); tasteShow(); } if (!$("vIdeas").hidden) book();
 }
 
 /* ───────────── actions ───────────── */
@@ -420,20 +441,22 @@ function removePiece(id) {
   });
 }
 const dayName = (day, cap) => { const now = new Date(); if (day === ymd(now)) return cap ? "Today" : "today"; if (day === ymd(addDays(now, -1))) return cap ? "Yesterday" : "yesterday"; const [y, m, d] = day.split("-").map(Number); return DAYS[new Date(y, m - 1, d).getDay()]; };
-const setDay = (day, v, ex) => edit(() => { if (v) S.log[day] = v; else delete S.log[day]; keepWith(day, v && ex); });
-function logDay(day, v, ex) { let was, had; edit(() => { was = S.log[day]; had = withIt(day); S.log[day] = v; keepWith(day, ready_(ex).map(x => x.id)); }); toast((was && !sameOutfit(was, v) ? "Replaced the outfit for " : "Logged for ") + dayName(day), "Undo", () => setDay(day, was, had)); }
-function clearDay(day) { let was, had; edit(() => { was = S.log[day]; had = withIt(day); delete S.log[day]; keepWith(day); }); if (was) toast("Cleared " + dayName(day), "Undo", () => setDay(day, was, had)); }
+const setDay = (day, v, ex, c) => edit(() => { if (v) S.log[day] = v; else delete S.log[day]; keepWith(day, v && ex); if (v && c) M.ctx[day] = c; else delete M.ctx[day]; });
+/* What else was shown on the day something was worn. Only for today, and only when there was a choice. */
+const shownBy = (day, v) => day === ymd(new Date()) && day === around.day && around.all.length > 2 && sameOutfit(v, saved()) ? { m: mean(around.all).map(n => Math.round(n * 100) / 100), own: N.own } : null;
+function logDay(day, v, ex) { let was, had, by; const c = shownBy(day, v); edit(() => { was = S.log[day]; had = withIt(day); by = M.ctx[day]; S.log[day] = v; keepWith(day, ready_(ex).map(x => x.id)); if (c) M.ctx[day] = c; else delete M.ctx[day]; }); toast((was && !sameOutfit(was, v) ? "Replaced the outfit for " : "Logged for ") + dayName(day), "Undo", () => setDay(day, was, had, by)); }
+function clearDay(day) { let was, had, by; edit(() => { was = S.log[day]; had = withIt(day); by = M.ctx[day]; delete S.log[day]; delete M.ctx[day]; keepWith(day); }); if (was) toast("Cleared " + dayName(day), "Undo", () => setDay(day, was, had, by)); }
 $("log").onclick = () => { unlock(); st.finish(); if (!dressed()) return; const day = wornOn = ymd(new Date()), v = saved(); if (wornSo(day, v)) clearDay(day); else logDay(day, v, E); };
 /* An outfit kept for later, without wearing it. */
 function drop_(v) { const was = S.saved, had = withIt(v); edit(() => { S.saved = S.saved.filter(x => !sameOutfit(x, v)); keepWith(v); }); toast("Taken out of Saved", "Undo", () => edit(() => { S.saved = was; keepWith(v, had); })); }
 $("save").onclick = () => { unlock(); if (!dressed()) return; st.finish(); const v = saved(); if (savedSo(v)) drop_(v); else { const had = isSaved(v); edit(() => { if (!had) S.saved = [v, ...S.saved]; keepWith(v, ready_(E).map(x => x.id)); }); toast(had ? "Saved the way it is now." : "Saved. It waits in Ideas.", "Show", () => { I.g = "saved"; view("ideas"); }); } };
-const sndShow = () => { soundFace(); $("snd").textContent = S.sound ? "Turn sound off" : "Turn sound on"; };
+const sndShow = () => { soundFace(); $("snd").setAttribute("aria-checked", S.sound); };
 $("snd").onclick = () => { const on = !S.sound; edit(() => { S.sound = on; }); if (S.sound) { tune(); unlock(); tick("top"); } };
 sndShow();
 const VIEWS = { ideas: "vIdeas", closet: "vCloset" };
 function view(name) {
   document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === name)); const was = at_; for (const v in VIEWS) $(VIEWS[v]).hidden = v !== name; $("toast").classList.remove("on"); cover(); trail(name);
-  if (name === "ideas") { if (was !== name) { I.edit = false; I.run = Math.floor(Math.random() * 2 ** 31); $("vIdeas").scrollTop = 0; } book(); } if (name === "closet") days();
+  if (name === "ideas") { if (was !== name) { I.edit = false; I.run = Math.floor(Math.random() * 2 ** 31); $("vIdeas").scrollTop = 0; } book(); } if (name === "closet") { days(); tasteShow(); }
 }
 /* What lies behind an open screen or window cannot be pressed or reached with the keyboard. */
 const onOutfit = () => Object.values(VIEWS).every(id => $(id).hidden), boxed = () => Object.keys(BOXES).some(id => !$(id).hidden);
@@ -491,6 +514,19 @@ function book() {
   if (at) { const e = host.querySelector('[data-f="' + at + '"]'); if (e) e.focus({ preventScroll: true }); }
 }
 $("bookK").addEventListener("click", e => { const b = e.target.closest("[role=tab]"); if (b && b.dataset.g !== I.g) { I.g = b.dataset.g; I.edit = false; book(); $("vIdeas").scrollTop = 0; } }); $("mix").onclick = () => { I.run = Math.floor(Math.random() * 2 ** 31); book(); }; $("bkEdit").onclick = () => { I.edit = !I.edit; book(); };
+/* What Almira learned, in at most three sentences, and what Rev said about them. */
+function tasteShow() {
+  const on = M.taste.on, k = knows(), list = $("tasteL"), at = list.contains(document.activeElement); list.textContent = ""; $("learn").setAttribute("aria-checked", on); $("startOver").hidden = !on || !k.n && !Object.keys(M.pins).length;
+  const sure = Object.entries(M.pins).filter(([, p]) => p).map(([trait, p]) => ({ trait, up: p > 0, text: sentence(trait, p > 0), said: true })).filter(q => q.text), all = on ? [...sure, ...sayings(k, M.pins)].slice(0, Math.max(3, sure.length)) : [];
+  const samples = Object.entries(S.log).some(([d, v]) => (!M.taste.from || d >= M.taste.from) && idsIn(v).some(id => (BY.get(id) || {}).demo));
+  setText($("tasteP"), !on ? "Shuffle and Ideas go by the occasion only." : k.n < ENOUGH ? "Almira learns from what you wear. " + k.n + " of " + ENOUGH + " outfits so far." + (samples ? " Outfits with samples in them don't count." : "") : all.length ? "Seen in what you wore and saved. Shuffle and Ideas lean this way a little." : "No clear favourites yet. You wear a bit of everything.");
+  const answer = (q, v) => { const was = M.pins[q.trait]; edit(() => { M.pins[q.trait] = v; }); toast(v ? "Good to know" : "Taken back. It won't count", "Undo", () => edit(() => { if (was === undefined) delete M.pins[q.trait]; else M.pins[q.trait] = was; })); };
+  for (const q of all) { const li = el("li"); const two = el("span"); li.append(el("p", null, q.text), two); if (!q.said) two.append(btn("t", "That's me", () => answer(q, q.up ? 1 : -1))); two.append(btn("t", "Not really", () => answer(q, 0))); for (const b of li.querySelectorAll("button")) b.setAttribute("aria-label", b.textContent + ": " + q.text); list.append(li); }
+  if (at) { const b = list.querySelector("button") || $("learn"); b.focus({ preventScroll: true }); }
+}
+$("learn").onclick = () => edit(() => { M.taste.on = !M.taste.on; });
+$("startOver").onclick = () => { let from, pins; edit(() => { from = M.taste.from; pins = M.pins; M.taste.from = ymd(new Date()); M.pins = {}; }); toast("Almira forgot what it learned", "Undo", () => edit(() => { M.taste.from = from; M.pins = pins; })); };
+
 /* The last seven days. There once something was worn. */
 function days() {
   const host = $("days"), now = new Date(), at = host.contains(document.activeElement) && document.activeElement.dataset.f; host.textContent = ""; $("wore").hidden = !Object.keys(S.log).length; if ($("wore").hidden) return;
@@ -833,7 +869,7 @@ function think() { const pieces = hung(), rate = rated(vibeNow(), pieces, true);
 /* After anything changes: what is on hangs in front. When the occasion or a lock changed, the others change with it. */
 function alternatives() {
   if (!dressed()) { RING.at.clear(); rail.paint(); return; }
-  const now = here(), key = JSON.stringify([ORDER.map(k => [W[k].items.map(x => x && x.id), W[k].hold && W[k].i]), N.own ? RING.v : RING.v = vibeNow() && vibeNow().id]);
+  const now = here(), key = JSON.stringify([ORDER.map(k => [W[k].items.map(x => x && x.id), W[k].hold && W[k].i]), leaning(), N.own ? RING.v : RING.v = vibeNow() && vibeNow().id]);
   if (key !== RING.key) { RING.key = key; RING.at.clear(); RING.pool = []; rail.forget(); } RING.at.set(RING.on, now); if (RING.at.size > 90) for (const j of RING.at.keys()) if (Math.abs(j - RING.on) > 40) RING.at.delete(j);
   rail.paint(); rail.warm(RING.on - 3); others(); store_();
 }
@@ -951,7 +987,7 @@ doorW(); rebuild(); openToday(); renderAll(); size(); document.body.classList.re
 new ResizeObserver(size).observe($("stage"));
 cabinet.classList.add("soon"); const firstOnes = wanted(ORDER.map(cur).map(look)); urgent--; firstOnes.then(() => { began = true; st.paint(); cabinet.classList.remove("soon"); setTimeout(tune, 500); if (intro && cabinet.classList.contains("shut") && !handled) entry = setTimeout(() => openDoors(true), 320); return later([...BY.values()].filter(x => x.src && !x.retired)); }).then(() => { if (!st.busy()) st.paint(); });
 if (fromAddress() === "outfit") trail("outfit"); else goTo(fromAddress());      // an address that no longer leads anywhere goes away
-let shape0 = ""; new ResizeObserver(() => { const now = [innerWidth, innerHeight].join(); size(); if (now !== shape0) { shape0 = now; words(); if (!$("vCloset").hidden) days(); if (!$("vIdeas").hidden) book(); } }).observe($("app"));
+let shape0 = ""; new ResizeObserver(() => { const now = [innerWidth, innerHeight].join(); size(); if (now !== shape0) { shape0 = now; words(); if (!$("vCloset").hidden) { days(); tasteShow(); } if (!$("vIdeas").hidden) book(); } }).observe($("app"));
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
 setInterval(newDay, 60000); addEventListener("pageshow", newDay); document.addEventListener("visibilitychange", () => { if (!document.hidden) newDay(); });
 loadOwn().then(more => { if (more) { rebuild(); if (!handled) { openToday(); renderAll(); } } storeNote(); ready = true; remember(); moveSketch(); });
