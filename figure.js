@@ -1,5 +1,5 @@
 /* One outfit on a canvas: shoes, bottom, top, layer. U: pixels for one unit, the width the wheels are measured in. x: the centre line, y: the waist. */
-import { edges, fronts, opening } from "./layer.js?v=12";
+import { edges, fronts, opening } from "./layer.js?v=26";
 export const OV = .035;
 const TOPW = .5, LAYW = .56, BOTW = .4, HIGH = 1.03, kept = new Map(), seen = new WeakMap();
 const mid = it => it.neck.mid || (it.neck.l[0][0] + it.neck.r[0][0]) / 2;
@@ -16,16 +16,12 @@ export function tuck(it, on) {
 }
 const reach = bot => OV + (bot.dy || 0) * BOTW / bot.ww * bot.h / bot.w;      // how far a bottom's photo reaches over the waist line
 const runs = (test, least) => { const out = []; let from = -1; for (let i = 0; i <= 100; i++) { const on = i < 100 && test(i); if (on && from < 0) from = i; if (!on && from >= 0) { if (i - from >= least) out.push([from, i]); from = -1; } } return out; };
-/* Where the shoes go, in units from the waist and the centre line: the pair whole, standing beside the hem. x, y: the middle. A pair seen from the side is wide, one seen from the front or from above is not, so each has its own room and neither ever fills more. lies: photographed from above, so in 3D it lies on the floor. */
+/* Where the shoes go, in units from the waist and the centre line: straight under the trouser legs, with the hem hanging over them. The same everywhere an outfit is shown. x, y: the middle of the pair. */
 export function beside(sho, bot, imgs) {
-  const r = sho.w / sho.h, w = Math.min(r > 1.15 ? .45 : .34, .41 * r), h = w / r, lies = !sho.demo && !sho.face && r <= 1.15, img = bot && imgs[bot.id]; if (!img) return { x: 0, y: .8, w, h, lies };
-  const wB = BOTW / bot.ww, hB = wB * bot.h / bot.w, on = cloth(img); let low = 99; while (low > 40 && !runs(x => on(x, low), 6).length) low--;
-  const foot = bot.photo ? 1 : (low + 1) / 100; let far = bot.photo ? 100 : 50; if (!bot.photo) for (let y = Math.max(0, Math.floor(low - h / hB * 100)); y <= low; y++) for (let x = 99; x > far; x--) if (on(x, y)) { far = x; break; }
-  return { x: (far / 100 - bot.ax) * wB + .015 + w / 2, y: foot * hB - reach(bot) + .03 - h / 2, w, h, lies };
+  const f = feet(sho, bot, imgs), p = pair(sho), hem = bot ? BOTW / bot.ww * bot.h / bot.w - reach(bot) : .9, x0 = Math.min(...f.map(q => q.x - q.w / 2)), x1 = Math.max(...f.map(q => q.x + q.w / 2)), low = Math.max(hem + p.h * (1 - MEETS(p)), LEG + p.h * .5);
+  return { x: (x0 + x1) / 2, y: low - p.h / 2, w: x1 - x0, h: p.h, lies: false };
 }
-export function stand(g, sho, bot, imgs, { x, y, U, step = 1, p = beside(sho, bot, imgs) }) {
-  g.drawImage(imgs[sho.id], x + (p.x - p.w / 2 + (1 - step) * .06) * U, y + (p.y - p.h / 2) * U, p.w * U, p.h * U);
-}
+export function stand(g, sho, bot, imgs, { x, y, U, p = beside(sho, bot, imgs) }) { shoesOn(g, sho, bot, imgs, { x, floor: y + (p.y + p.h / 2) * U, U }); }
 function pixels(it, img, W) {                              // the layer's photo at the size it is drawn, kept so a move only bends it
   const key = it.src + "|" + W; let r = kept.get(key); if (r) { kept.delete(key); kept.set(key, r); return r; } while (kept.size > 5) kept.delete(kept.keys().next().value); const h = Math.round(W * it.h / it.w), c = new OffscreenCanvas(W, h), g = c.getContext("2d", { willReadFrequently: true }); g.imageSmoothingQuality = "high"; g.drawImage(img, 0, 0, W, h);
   r = { h, c, src: g.getImageData(0, 0, W, h).data, out: new ImageData(W, h), top: new OffscreenCanvas(W, h) }; kept.set(key, r); return r;
@@ -103,3 +99,53 @@ export function parts({ top, lay, open }, imgs, W = 640) {
   return { H, front, inner, above: up / k };
 }
 export const SIZE = { TOPW, BOTW, reach };
+
+/* ── an outfit hanging in a wardrobe ──
+   The same for the large outfit and the small ones: everything on one centre line, shoes at their true size on the floor, the hem just over them, and the hanger's stem taking up what is left below the rail. */
+/* A pair of shoes: how wide and high it is, in units. A pair seen from the side is wide, one seen from the front is not. */
+export function pair(s) { const r = s.w / s.h, w = r > 1.5 ? .37 : r > 1.05 ? .3 : .26 * Math.sqrt(r / .93), h = w / r; return { w, h, front: r <= 1.05 }; }
+/* Where the two shoes stand, each under its own trouser leg, facing straight ahead. A pair seen from the side stays together, in the middle. u0, u1: which part of the picture is this shoe. x: its middle, from the centre line. */
+const split = new WeakMap(), legs = new WeakMap();
+export function feet(s, bot, imgs) {
+  const p = pair(s), img = imgs[s.id]; if (!p.front || !img) return [{ u0: 0, u1: 1, x: 0, w: p.w, h: p.h }];
+  if (!split.has(img)) { const on = cloth(img); let best = 50, least = 101; for (let x = 38; x <= 62; x++) { let n = 0; for (let y = 0; y < 100; y++) n += on(x, y); if (n < least || n === least && Math.abs(x - 50) < Math.abs(best - 50)) { least = n; best = x; } } split.set(img, least > 45 ? 0 : (best + .5) / 100); }
+  const m = split.get(img); if (!m) return [{ u0: 0, u1: 1, x: 0, w: p.w, h: p.h }];
+  let at = [-.085, .085]; const cut = bot && imgs[bot.id]; if (cut) {
+    if (!legs.has(cut)) { const on = cloth(cut); let low = 99; while (low > 40 && !runs(x => on(x, low), 6).length) low--; let two = null; for (let y = low - 2; y > low - 14 && !two; y--) { const r = runs(x => on(x, y), 9); if (r.length === 2) two = r.map(([a, b]) => (a + b) / 200); } legs.set(cut, two); }
+    const two = legs.get(cut), w = BOTW / bot.ww; if (two) at = two.map((c, i) => (i ? 1 : -1) * Math.max(.074, Math.min(.135, Math.abs((c - bot.ax) * w))));
+  }
+  return [{ u0: 0, u1: m, x: at[0], w: p.w * m, h: p.h }, { u0: m, u1: 1, x: at[1], w: p.w * (1 - m), h: p.h }];
+}
+/* The shoes on the floor, a soft shadow under each. */
+export function shoesOn(g, s, bot, imgs, { x, floor, U }) {
+  const img = imgs[s.id], W = img.naturalWidth || img.width, H = img.naturalHeight || img.height, all = feet(s, bot, imgs);
+  for (const f of all) ground(g, x + f.x * U, floor - .006 * U, f.w * U * 1.12);
+  for (const f of all) g.drawImage(img, f.u0 * W, 0, (f.u1 - f.u0) * W, H, x + (f.x - f.w / 2) * U, floor - f.h * U, f.w * U, f.h * U);
+}
+/* Where the top of the hanger is: inside the piece, at the back of its neck, so only the hook shows. In units from the waist. */
+export const NECK = (it, lay) => { const h = (lay ? LAYW : TOPW) * it.h / it.w / it.bw, y = lay ? Math.max(-HIGH, OV + .035 - (1 - (it.dy || 0)) * h) : OV - (1 - (it.dy || 0)) * h; return y + (it.neck && it.neck.back || 5) / 100 * h; };
+const MEETS = p => p.front ? .44 : .26, LEG = .88;           // how much of a shoe's height the hem hangs over; how far below the waist an ankle is, so shorts do not stand in their shoes
+/* W, H: the space. rail, floor: how far down they are. most: the largest scale, so outfits next to each other are the same size. */
+export function standing({ top, bot, lay, sho }, imgs, { W, H, rail, floor, most = 1 / 0, side = .025 }) {
+  const e = extent({ top, bot, lay, sho: null }, imgs), p = sho && pair(sho), under = p ? Math.max(p.h * (1 - MEETS(p)), LEG + p.h * .5 - e.y1) : .04, tall = e.y1 - e.y0 + under;
+  const half = Math.max(-e.x0, e.x1), U = Math.min(most, W * (1 - 2 * side) / (2 * half), (floor - rail) * .925 / tall);
+  return { U, x: W / 2, y: floor - (under + e.y1) * U, half, e, shoes: !!p };
+}
+export function hanger(g, x, rail, y, size) {
+  if (!Number.isFinite(y)) return; g.save(); g.translate(x, rail);
+  const scale = size / 210, dy = y - rail - 2 * scale, gold = g.createLinearGradient(-11 * scale, 0, 12 * scale, 0);
+  ["#715541", "#dbc6aa", "#8e6c52", "#f0ddbe", "#715441"].forEach((c, i) => gold.addColorStop(i / 4, c));
+  g.lineCap = "round"; g.lineWidth = Math.max(1, 3 * scale); g.strokeStyle = gold;
+  g.beginPath(); g.moveTo(-9 * scale, 0); g.bezierCurveTo(-10 * scale, -15 * scale, 12 * scale, -14 * scale, 9 * scale, 1); g.bezierCurveTo(8 * scale, 8 * scale, 0, 6 * scale, 0, 12 * scale); g.lineTo(0, Math.max(12 * scale, dy + 4 * scale)); g.stroke();
+  g.translate(0, dy); g.scale(scale * .72, scale * .8); const wood = g.createLinearGradient(0, 0, 0, 31);
+  wood.addColorStop(0, "#6d4d37"); wood.addColorStop(.15, "#b9916d"); wood.addColorStop(.41, "#956c4e"); wood.addColorStop(1, "#513a2b"); g.fillStyle = wood;
+  g.beginPath(); g.moveTo(-65, 30); g.bezierCurveTo(-62, 20, -24, 16, -9, 2); g.quadraticCurveTo(0, -3, 9, 2); g.bezierCurveTo(24, 16, 62, 20, 65, 30); g.lineTo(64, 34); g.quadraticCurveTo(21, 18, 0, 14); g.quadraticCurveTo(-21, 18, -64, 34); g.closePath(); g.fill(); g.restore();
+}
+/* A shoe touches the floor: a soft dark line under it. */
+export function ground(g, x, y, w) { g.save(); g.translate(x, y); g.scale(1, .13); const r = g.createRadialGradient(0, 0, 0, 0, 0, w * .56); r.addColorStop(0, "rgba(38,24,16,.5)"); r.addColorStop(.6, "rgba(38,24,16,.22)"); r.addColorStop(1, "rgba(38,24,16,0)"); g.fillStyle = r; g.fillRect(-w, -w, 2 * w, 2 * w); g.restore(); }
+/* A whole outfit, hung up, on a canvas of its own that is just wide enough. box: the space it would hang in (see standing). d: dots to a pixel. mid: where its centre line is on that canvas. */
+export function hungUp(o, imgs, box, d, open) {
+  const s = standing(o, imgs, box), { U, y } = s, mid = Math.ceil(s.half * U + .07 * U), c = document.createElement("canvas"); c.width = Math.ceil(2 * mid * d); c.height = Math.ceil(box.H * d); const g = c.getContext("2d"); g.save(); g.scale(d, d); g.imageSmoothingQuality = "high";
+  if (o.top) hanger(g, mid, box.rail, Math.min(y + NECK(o.top) * U, o.lay ? y + NECK(o.lay, true) * U : 1 / 0), U); if (s.shoes) shoesOn(g, o.sho, o.bot, imgs, { x: mid, floor: box.floor, U });
+  g.restore(); draw(g, { ...o, sho: null }, imgs, { x: mid * d, y: y * d, U: U * d, open }); return { c, mid, U, y, d };
+}

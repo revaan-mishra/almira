@@ -1,6 +1,6 @@
 /* Which outfits suit a vibe. An outfit is described by neutral traits, and a vibe leans towards some of them. No outfit is ever marked as wrong.
    No page or storage in here, so it can be tested on its own (see tests/). */
-import { lab } from "./cut.js?v=12";
+import { lab } from "./cut.js?v=26";
 
 /* What each kind of piece usually is, until Rev says otherwise. fit 1 slim, 3 loose. dress 1 casual, 3 smart. weight 1 light, 3 heavy. pat 0 plain, 1 fine, 2 bold.
    open: it opens at the front, so as a layer it can be worn open. */
@@ -96,10 +96,8 @@ export const grown = list => {
   return [...startVibes().filter(v => !have.has(v.id) && !WAS[v.id]), ...old];
 };
 
-/* The weather Rev says it is. An outfit's warmth comes from how heavy it is and whether there is a layer; the further from what the day asks, the rarer. */
-export const DAYS_OUT = { warm: "Warm day", mild: "Mild day", cold: "Cold day" };
+/* How warm an outfit is, from how heavy it is and whether there is a layer. The stylist and the coach use it; nothing on screen asks for the weather. */
 export const warmth = d => .55 * d.heavy + .45 * d.layered;
-export const suitsDay = (day, d) => day === "warm" ? Math.exp(-9 * warmth(d)) : day === "cold" ? Math.exp(-9 * (1 - warmth(d))) : day === "mild" ? Math.exp(-7 * Math.abs(warmth(d) - .4)) : 1;
 
 const KIND = .22;                                          // how much one fitting piece counts next to the traits
 const PULL = 1;                                            // how hard a vibe pulls: 0 is plain luck. It pulls harder the more outfits there are, or the many that half fit would drown the few that do
@@ -132,12 +130,12 @@ export const looksOf = (list, P) => list.map(o => describe({ top: P.top[o.t], bo
 export const chances = (vibe, ds) => { const pull = PULL * Math.sqrt(2 * Math.log(Math.max(2, ds.length))); return suits(vibe, ds).map(v => Math.exp(pull * Math.max(v, -8))); };
 const bulk = (t, l) => l && (l.fit < t.fit || l.weight + t.weight > 4) ? BULK : 1;
 /* all: every vibe of the same group. An outfit counts for a vibe by how well it suits it and by how much more it suits it than the others, which keeps vibes apart in any closet. */
-export const rater = (vibe, P, all = [], day) => (list, ds = vibe || day ? looksOf(list, P) : list) => {
+export const rater = (vibe, P, all = []) => (list, ds = vibe ? looksOf(list, P) : list) => {
   const c = chances(vibe, ds), rest = vibe ? all.filter(v => v.id !== vibe.id).map(v => chances(v, ds)) : [];
   let odds = c.map((v, i) => v * Math.pow(v / rest.reduce((sum, r) => sum + r[i], v), OWNS) * (list[i].l === null || !P.lay ? 1 : bulk(P.top[list[i].t], P.lay[list[i].l])));
   if (vibe) for (const of of [o => o.l !== null && P.lay && P.lay[o.l] ? P.lay[o.l].id : P.top[o.t].id, o => P.bot[o.b].id]) odds = even(odds, list.map(of));
   const not = ((vibe && NOT[vibe.id]) || []).filter(k => !(vibe.like || []).some(x => x.d && (x.d.kinds || []).includes(k))); if (not.length) odds = odds.map((v, i) => v * ODD ** ds[i].kinds.filter(k => not.includes(k)).length);
-  return day ? odds.map((v, i) => v * suitsDay(day, ds[i])) : odds;
+  return odds;
 };
 /* Takes the edge off a piece that a vibe would otherwise pick nearly every time. */
 function even(odds, keys) { const sum = {}; odds.forEach((v, i) => { sum[keys[i]] = (sum[keys[i]] || 0) + v; }); return odds.map((v, i) => v ? v / Math.pow(sum[keys[i]], EVEN) : 0); }

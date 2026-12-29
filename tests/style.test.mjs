@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { ideas, lookbook, pickOutfit, seeded } from "../pick.js";
 import { DEMO, FIRST18 } from "../samples.js";
-import { KINDS, RAILS, START, TRAITS, describe, factsOf, groupOf, grown, looksOf, railOf, rails, rater, startVibes, suitsDay, wear } from "../style.js";
+import { KINDS, RAILS, START, TRAITS, describe, factsOf, groupOf, grown, looksOf, railOf, rails, rater, startVibes, wear } from "../style.js";
 
 const T = DEMO.filter(x => x.k === "top"), B = DEMO.filter(x => x.k === "bot"), L = [null, ...T.filter(x => x.f.over)];
 const shoe = (id, kind, tone) => ({ id, k: "sho", tone, f: { kind } }), SH = [shoe("s-white", "trainers", "#f0f0ee"), shoe("s-boot", "boots", "#1c1a19"), shoe("s-loafer", "loafers", "#4a2a1d")];
@@ -196,13 +196,6 @@ test("every kind of clothes has a rail with a name people use", () => {
 });
 test("the samples hang on their rails, none twice and none missing", () => {
   const r = rails(DEMO, x => factsOf(x).kind); assert.equal(r.flatMap(([, a]) => a).length, DEMO.length); assert.deepEqual(r.slice(0, 3).map(x => x[0]), ["Jackets and coats", "Hoodies", "Shirts"]);
-});
-
-/* ── the weather ── */
-const out = (v, day) => { const list = everyOutfit(true), P = { ...P2, lay: worn(L) }, c = rater(v, P, v ? mates(v) : [], day)(list), all = c.reduce((a, b) => a + b); return f => list.reduce((s, o, i) => s + (f(o) ? c[i] : 0), 0) / all; }, layered = o => !!L[o.l];
-test("a warm day leaves the layer at home, a cold day rarely does", () => { for (const v of [null, vibe("everyday"), vibe("work")]) { assert.ok(out(v, "warm")(layered) < .1, "warm " + out(v, "warm")(layered)); assert.ok(out(v, "cold")(layered) > .8, "cold " + out(v, "cold")(layered)); } });
-test("no weather given changes nothing, and no weather rules anything out", () => {
-  const d = describe({ top: P2.top[0], bot: P2.bot[0] }); assert.equal(suitsDay(undefined, d), 1); const list = everyOutfit(true), P = { ...P2, lay: worn(L) }; for (const day of ["warm", "mild", "cold"]) for (const c of rater(null, P, [], day)(list)) assert.ok(c > 0 && isFinite(c));
 });
 
 /* ── closets from before the occasions ── */
