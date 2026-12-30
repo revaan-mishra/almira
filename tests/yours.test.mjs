@@ -2,7 +2,7 @@
 process.env.TZ = "Europe/Amsterdam";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { addDays, colourName, COLOURS, counts, month, ymd } from "../yours.js";
+import { aWear, addDays, colourName, COLOURS, counts, month, ymd, yearOf } from "../yours.js";
 import { DEMO } from "../samples.js";
 
 test("colours get the names people use", () => {
@@ -50,3 +50,12 @@ test("what came in lately is not said to be waiting, and extras count when they 
 });
 test("days that are still to come do not count as worn", () => assert.equal(counts({ own: OWN, log: { "2027-01-01": ["u-tee1", "u-jean"] }, today: NOW_ }).days, 0));
 test("colours by how many pieces have them, with the ones that are there", () => { const c = counts({ own: OWN, log: {}, today: NOW_ }).colours; assert.deepEqual(c.map(x => x.slice(0, 2)), [["black", 3], ["navy", 2], ["white", 1]]); for (const [, , tone] of c) assert.match(tone, /^#[0-9a-f]{6}$/); });
+
+/* ── looking back ── */
+test("what a piece has cost each time it was worn", () => { assert.deepEqual([[40, 10], [45, 2], [10, 3], [120, 7], [1, 9], [39.5, 1]].map(([p, n]) => aWear(p, n)), ["4", "23", "3.30", "17", "0.10", "40"]); for (const [p, n] of [[undefined, 5], [40, 0], [0, 5], [null, 3]]) assert.equal(aWear(p, n), "", "nothing to say without a price or a wear"); });
+test("a year: days, pieces, the most worn one, the outfit that came back most, and its colours", () => {
+  const own = [["a", "#1c1b1d"], ["b", "#26304a"], ["c", "#a8262a"], ["d", "#eeeeea"], ["e", "#1c1b1d"]].map(([id, tone]) => ({ id, tone })), log = { "2025-12-31": ["c", "b"], "2026-01-02": ["a", "b", [], "d"], "2026-02-03": ["a", "b", [["c", true]], "d"], "2026-03-04": ["a", "b", [], "d"], "2026-03-05": ["c", "b"], "2026-04-01": ["SAMPLE", "OTHER"], "2026-05-01": ["SAMPLE", "b"], "2026-06-01": ["c", "b"], "2027-01-01": ["c", "b"] };
+  const y = yearOf({ own, log, year: 2026, with: { "2026-01-02": ["e"] } }); assert.equal(y.days, 6, "a day with only samples does not count"); assert.equal(y.pieces, 5); assert.deepEqual(y.most, ["b", 6]); assert.deepEqual(y.repeat, [["a", "b", [], "d"], 3], "with what was worn over it most often"); assert.deepEqual(y.colours.map(c => [c[0], c[1]]), [["navy", 6], ["black", 4], ["white", 3], ["red", 3]].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)));
+  assert.equal(yearOf({ own, log, year: 2024 }).days, 0); assert.equal(yearOf({ own, log: { "2026-01-01": ["a", "b"] }, year: 2026 }).repeat, null, "worn once is no favourite"); assert.deepEqual(yearOf({ own, log: { "2026-01-01": ["a", "a"], "2026-01-09": ["a", "a"] }, year: 2026 }).repeat, [["a", "a"], 2], "a dress is an outfit");
+  assert.equal(yearOf({ own, log: { "2026-01-01": ["a", "gone"], "2026-01-02": ["a", "gone"] }, year: 2026 }).repeat, null, "an outfit with a piece that left cannot be shown");
+});

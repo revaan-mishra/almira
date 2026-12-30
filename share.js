@@ -59,3 +59,15 @@ export function laidPicture({ top, bot, lay, sho, ex = [] }, pics, { at = "", mi
   const apart = Math.min(80, (W - 2 * EDGE - long * U) / Math.max(1, row.length - 1)); x = (W - long * U - apart * (row.length - 1)) / 2; for (const p of row) { g.drawImage(pics[p.x.id], x, y0 + low + last + (high - p.h) * U / 2, p.w * U, p.h * U); x += p.w * U + apart; }
   return onPaper(tint(c, g), p => mark(p, at, mine));
 }
+
+/* A year of one's own clothes in one picture: the outfit that came back most, the piece worn most, and the colours, as wide as they were worn. y: see yearOf in yours.js. outfit: its pieces, piece: the one worn most. */
+export function yearPicture(y, outfit, piece, pics, { at = "" } = {}) {
+  const [c, g] = sheet(W, H), y0 = 276, y1 = 1010, times = n => n === 2 ? "twice" : n + " times"; g.imageSmoothingQuality = "high"; const half = outfit && piece;
+  if (outfit) { const all = worn(outfit, pics, 620), b = bounds(all); if (b) { const w = half ? 540 : W - 2 * EDGE, s = inside(b.w, b.h, w, y1 - y0); g.drawImage(all, EDGE + (w - b.w * s) / 2 - b.x * s, y0 + (y1 - y0 - b.h * s) / 2 - b.y * s, all.width * s, all.height * s); } }
+  shade(g); if (piece) { const im = pics[piece.id], w = half ? 380 : 640, x = half ? 652 : (W - w) / 2, s = inside(im.width, im.height, w, 480); g.drawImage(im, x + (w - im.width * s) / 2, y0 + (y1 - y0 - im.height * s) / 2, im.width * s, im.height * s); }
+  return onPaper(tint(c, g), p => {
+    p.fillStyle = "#562d39"; p.textAlign = "left"; p.font = "normal 128px Baskerville, 'Times New Roman', serif"; if ("letterSpacing" in p) p.letterSpacing = "-6px"; p.fillText("My " + y.year, EDGE - 6, 146); words(p, y.days + (y.days === 1 ? " day, " : " days, ") + y.pieces + (y.pieces === 1 ? " piece" : " pieces"), EDGE, 226, 40, { weight: 500, ink: GREY });
+    if (outfit) words(p, "Back most often: " + times(y.repeat[1]), EDGE, 1068, 32, { weight: 600, room: half ? 540 : 900 }); if (piece) words(p, "Worn most: " + times(y.most[1]), half ? 652 : EDGE, 1068, 32, { weight: 600, room: 380 });
+    const sum = y.colours.reduce((n, q) => n + q[1], 0), wide = W - 2 * EDGE; let x = EDGE; p.save(); p.beginPath(); if (p.roundRect) p.roundRect(EDGE, 1118, wide, 76, 12); else p.rect(EDGE, 1118, wide, 76); p.clip(); for (const [, n, tone] of y.colours) { const w = wide * n / sum; p.fillStyle = tone; p.fillRect(x, 1118, w + 1, 76); x += w; } p.restore(); const [a, b] = y.colours; if (a) words(p, "Mostly " + a[0] + (b ? " and " + b[0] : ""), EDGE, 1244, 32, { weight: 500, ink: GREY }); mark(p, at);
+  });
+}

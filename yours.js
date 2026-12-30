@@ -33,3 +33,16 @@ export function counts({ own, log, today, with: extra = {}, since = {} }) {
   const by = {}; for (const x of own) (by[colourName(x.tone)] ||= []).push(x.tone); const colours = Object.entries(by).map(([n, l]) => [n, l.length, l.sort()[l.length >> 1]]).sort((a, b) => b[1] - a[1] || order(a[0], b[0]));
   return { most, waiting, colours, worn, days };
 }
+
+/* ── looking back ── */
+/* What a piece has cost for each time it was worn, as people say it: in whole ones from ten on or when it comes out even, or else to the tenth. Nothing without a price or before the first time. */
+export function aWear(price, n) { if (!price || !n) return ""; const v = price / n, r = Math.round(v * 10) / 10; return v >= 9.95 || r % 1 === 0 && r > 0 ? String(Math.round(v)) : Math.max(.1, r).toFixed(2); }
+/* One year of Rev's own clothes. days: how many had something of Rev's own on. pieces: how many different ones were worn. most: [id, times]. repeat: [outfit, times], the top and bottom that came back most often, as they were worn most, or null. colours: [[name, times worn, a tone that is really there]]. */
+export function yearOf({ own, log, year, with: extra = {} }) {
+  const by = new Map(own.map(x => [x.id, x])), worn = {}, pairs = {}, tones = {}, first = o => Object.entries(o).sort((a, b) => b[1].n - a[1].n || (a[0] < b[0] ? -1 : 1))[0]; let days = 0;
+  for (const day of Object.keys(log).filter(d => d.startsWith(year + "-")).sort()) {
+    const v = log[day], [t, b, l = [], s] = v, ids = [...new Set([t, b, ...l.map(x => x[0]), s, ...(extra[day] || [])])].filter(id => by.has(id)); if (!ids.length) continue; days++; for (const id of ids) { (worn[id] ||= { n: 0 }).n++; const c = colourName(by.get(id).tone), q = tones[c] ||= { n: 0, all: [] }; q.n++; q.all.push(by.get(id).tone); }
+    if ([t, b, ...l.map(x => x[0]), s].filter(Boolean).every(id => by.has(id))) { const p = pairs[t + "|" + b] ||= { n: 0, as: {} }; p.n++; (p.as[JSON.stringify(v)] ||= { n: 0 }).n++; }
+  }
+  const m = first(worn), r = first(pairs); return { year, days, pieces: Object.keys(worn).length, most: m && m[1].n > 1 ? [m[0], m[1].n] : null, repeat: r && r[1].n > 1 ? [JSON.parse(first(r[1].as)[0]), r[1].n] : null, colours: Object.entries(tones).map(([n, q]) => [n, q.n, q.all.sort()[q.all.length >> 1]]).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)) };
+}

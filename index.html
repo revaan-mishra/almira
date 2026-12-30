@@ -299,8 +299,9 @@ nav button{padding:10px 0;color:var(--ink2)}
 #bookN{display:flex;flex-wrap:wrap;gap:4px 28px;justify-content:center;margin:28px 0 0;color:var(--ink2);text-align:center}
 #bookN .t{white-space:normal;color:var(--ink)}
 
-#ideasX{display:flex;flex-wrap:wrap;gap:8px;margin:-6px 0 22px}
-#ideasX button{padding:11px 18px;border-radius:60px;border:1px solid #67465168;color:var(--signal);font-weight:600;font-size:14px}
+#ideasX,#yoYr{display:flex;flex-wrap:wrap;gap:8px;margin:-6px 0 22px}
+#yoYr[hidden]{display:none}
+:is(#ideasX,#yoYr) button{padding:11px 18px;border-radius:60px;border:1px solid #67465168;color:var(--signal);font-weight:600;font-size:14px}
 /* ── Pack for a trip ── */
 #vTrip .vhead{display:block}
 #trP{margin-top:6px}
@@ -982,7 +983,7 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
  .vhead h2{font-size:27px;width:100%}
  .sub2{gap:18px;margin-bottom:20px}
  .sub2 [role=tab]{padding:12px 0 10px}
- #ideasX{margin:0 0 12px}
+ :is(#ideasX,#yoYr){margin:0 0 12px}
  #trD.long{--edge:20px}
  .looks{grid-template-columns:1fr 1fr;gap:30px 10px}
  .looks canvas{height:244px}
@@ -1216,7 +1217,7 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
   <div class="row"><div><b>Samples</b><p class="note" id="samples"></p></div></div>
   <div class="row"><div><b>Backup</b><p class="note" id="store"></p><p class="note">A backup is one file with your clothes, photos, saved outfits and log. Restoring adds what is missing and keeps what is here.</p><label class="tick" id="bigL" hidden><input type="checkbox" id="big"><span id="bigT"></span></label><div class="acts"><button class="t" id="bBackup" type="button">Save a backup</button><button class="t" id="bRestore" type="button">Restore a backup</button></div></div></div>
 </section></div><input id="againF" type="file" accept="image/*" hidden><input id="fRestore" type="file" accept=".json,application/json" hidden></section>
-<section id="vYours" class="view" hidden aria-labelledby="yoT"><div class="vhead"><button class="t back" id="yoX" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Closet</button><h2 id="yoT">Your clothes</h2></div>
+<section id="vYours" class="view" hidden aria-labelledby="yoT"><div class="vhead"><button class="t back" id="yoX" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Closet</button><h2 id="yoT">Your clothes</h2></div><div id="yoYr" hidden><button type="button"></button></div>
 <div class="yo"><section><div class="wh"><h3 id="yoMt" aria-live="polite"></h3><div class="arr"><button id="yoP" type="button" aria-label="The month before"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="yoN" type="button" aria-label="The month after"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div><div id="yoD" aria-hidden="true"></div><ul id="yoM"></ul></section>
 <div class="yb"><section id="yoMost"><h3>Most worn</h3><ul></ul></section><section id="yoWait"><h3>Not worn lately</h3><ul></ul></section><section id="yoCol"><h3>Colours</h3><div id="tones" aria-hidden="true"></div><ul></ul></section><p class="note" id="yoNote">Only your own clothes are counted. Add some, and what you wear most and your colours show up here.</p></div></div></section>
 <section id="vTrip" class="view" hidden aria-labelledby="trT"><div class="vhead"><button class="t back" id="trX" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Ideas</button><h2 id="trT">Pack for a trip</h2><p id="trP" hidden><span id="trPt"></span><button class="lnk" id="trE" type="button">Change</button></p></div>
