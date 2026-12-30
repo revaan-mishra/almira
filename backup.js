@@ -1,6 +1,6 @@
 /* Backups: one file with the closet, the log and the photos. No page in here, so it can be tested on its own (see tests/). */
-import { blank, cleanSaved, FACE, fill, LARGE, sameOutfit, stored } from "./data.js?v=44";
-import { blankMore, cleanMore, DAYPIC } from "./more.js?v=44";
+import { blank, cleanSaved, FACE, fill, LARGE, sameOutfit, stored } from "./data.js?v=45";
+import { blankMore, cleanMore, DAYPIC } from "./more.js?v=45";
 const PHOTO = /^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/]+=*$/;
 /* photos: { name: picture as text }, by the names they are kept under. M: everything in more.js. */
 export const packBackup = (S, photos, made, M = blankMore()) => JSON.stringify({ app: "almira", v: 3, made, ...stored(S), more: M, photos });

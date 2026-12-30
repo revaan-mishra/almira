@@ -81,10 +81,10 @@ function morph(M, w, h, grow) {                           // 3×3 dilate (grow) 
 }
 
 /* src: canvas from loadImage. tol 0..100, 50 = automatic. keep: leave the photo whole. pair: two shoes, not one piece.
-   Returns {canvas, mode: "cut" | "alpha" | "photo", note}. */
+   Returns {canvas, mode: "cut" | "alpha" | "photo", note, x, y}; x, y: where the corner of the canvas was in the photo. */
 export function cutout(src, { tol = 50, keep = false, pair = false } = {}) {
   const W = src.width, H = src.height, full = ctx2(src).getImageData(0, 0, W, H), px = full.data;
-  const whole = note => { const c = mk(W, H); ctx2(c).putImageData(full, 0, 0); return { canvas: c, mode: "photo", note: note || "" }; };
+  const whole = note => { const c = mk(W, H); ctx2(c).putImageData(full, 0, 0); return { canvas: c, mode: "photo", note: note || "", x: 0, y: 0 }; };
   const crop = (A, mode) => {
     let x0 = W, y0 = H, x1 = -1, y1 = -1;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (A[y * W + x] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
@@ -92,7 +92,7 @@ export function cutout(src, { tol = 50, keep = false, pair = false } = {}) {
     x0 = Math.max(0, x0 - 2); y0 = Math.max(0, y0 - 2); x1 = Math.min(W - 1, x1 + 2); y1 = Math.min(H - 1, y1 + 2);
     const cw = x1 - x0 + 1, ch = y1 - y0 + 1, c = mk(cw, ch), out = ctx2(c).createImageData(cw, ch), o = out.data;
     for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { const s = ((y + y0) * W + x + x0) * 4, d = (y * cw + x) * 4; o[d] = px[s]; o[d + 1] = px[s + 1]; o[d + 2] = px[s + 2]; o[d + 3] = A[(y + y0) * W + x + x0]; }
-    ctx2(c).putImageData(out, 0, 0); return { canvas: c, mode, note: "" };
+    ctx2(c).putImageData(out, 0, 0); return { canvas: c, mode, note: "", x: x0, y: y0 };
   };
   if (keep) return whole("");
   let tr = 0, tn = 0; for (let i = 3; i < px.length; i += 28) { tn++; if (px[i] < 200) tr++; }
@@ -200,6 +200,11 @@ export function printOf(canvas) {
   for (let y = y0; y <= y1; y++) { const r = Math.floor((y - y0) * 8 / h) * 9; for (let x = x0; x <= x1; x++) { const i = (y * W + x) * 4, c = r + Math.floor((x - x0) * 9 / w), a = d[i + 3] / 255; n[c]++; sum[c] += a * Math.sqrt(.2126 * d[i] + .7152 * d[i + 1] + .0722 * d[i + 2]) + (1 - a) * 18; } }
   let out = ""; for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c += 4) { let v = 0; for (let b = 0; b < 4; b++) { const i = r * 9 + c + b; v = v * 2 + (sum[i] / (n[i] || 1) < sum[i + 1] / (n[i + 1] || 1) ? 1 : 0); } out += v.toString(16); }
   return out;
+}
+/* Only the part of a picture that is not see-through, with a little room around it, and where that was. null when next to nothing is left. */
+export function trimmed(canvas) {
+  const W = canvas.width, H = canvas.height, d = ctx2(canvas).getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = -1, y1 = -1, n = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 24) { n++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (n < 400 || x1 < x0 + 8 || y1 < y0 + 8) return null; x0 = Math.max(0, x0 - 2); y0 = Math.max(0, y0 - 2); x1 = Math.min(W - 1, x1 + 2); y1 = Math.min(H - 1, y1 + 2); const c = mk(x1 - x0 + 1, y1 - y0 + 1); c.getContext("2d").drawImage(canvas, -x0, -y0); return { canvas: c, x: x0, y: y0 };
 }
 /* In how many of the 64 bits two fingerprints differ. */
 export const alikePrint = (a, b) => { let n = 0; for (let i = 0; i < 16; i++) { let v = parseInt(a[i], 16) ^ parseInt(b[i], 16); for (; v; v >>= 1) n += v & 1; } return n; };
