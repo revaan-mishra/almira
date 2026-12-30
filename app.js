@@ -1,21 +1,22 @@
-import { makeFix } from "./fix.js?v=45";
-import { alikePrint, loadImage, loadLarge, cutout, measure, printOf, toBlob, readURL } from "./cut.js?v=45";
-import { blank, cleanBin, cleanIds, FACE, keeper, LARGE, lostPhotos, outfit, photosOf, sameOutfit, unsavedOf, withPiece } from "./data.js?v=45";
-import { merge, packBackup, readBackup } from "./backup.js?v=45";
-import { blankMore, DAYPIC, joinMore, moreKeeper, priceOf, rulesOf, sayCut, takeOut } from "./more.js?v=45";
-import { around, bestFirst, habitsOf, ideas, lookbook, pickOutfit, seeded } from "./pick.js?v=45";
-import { boost, eleven, ENOUGH, evidence, leans, learn, mean, sayings, sentence, usualOf } from "./taste.js?v=45";
-import { CUT, CUT_FOR, KINDS, describe, factsOf, groupOf, grown, looksOf, oddOne, ownFirst, pairsOf, railOf, rails, rater, startVibes, wear } from "./style.js?v=45";
-import { DEMO, FIRST18, T0, B0 } from "./samples.js?v=45";
-import { cloth, draw, extent, isOne, room, tuck } from "./figure.js?v=45";
-import { guessLine, lineOf, shapeFrom } from "./layer.js?v=45";
-import { SORTS, crown, extrasAt, layDown, placeOf, sameOn, sketched, swapped } from "./extras.js?v=45";
-import { makeRail } from "./rail.js?v=45";
-import { makeCord } from "./cord.js?v=45";
-import { ORDER, W, clash, cur, look, makeStage, onlyOne } from "./stage.js?v=45";
-import { LETTERS, askPicture, askWords, laidPicture, rivals, sized, whichOf } from "./share.js?v=45";
-import { begin, sheets } from "./sheet.js?v=45";
-import { addDays, COLOURS, colourName, counts, month, ymd } from "./yours.js?v=45";
+import { makeBatch } from "./batch.js?v=46";
+import { makeFix } from "./fix.js?v=46";
+import { alikePrint, loadImage, loadLarge, cutout, measure, printOf, toBlob, readURL } from "./cut.js?v=46";
+import { blank, cleanBin, cleanIds, FACE, keeper, LARGE, lostPhotos, outfit, photosOf, sameOutfit, unsavedOf, withPiece } from "./data.js?v=46";
+import { merge, packBackup, readBackup } from "./backup.js?v=46";
+import { blankMore, DAYPIC, joinMore, moreKeeper, priceOf, rulesOf, sayCut, takeOut } from "./more.js?v=46";
+import { around, bestFirst, habitsOf, ideas, lookbook, pickOutfit, seeded } from "./pick.js?v=46";
+import { boost, eleven, ENOUGH, evidence, leans, learn, mean, sayings, sentence, usualOf } from "./taste.js?v=46";
+import { CUT, CUT_FOR, KINDS, describe, factsOf, groupOf, grown, looksOf, oddOne, ownFirst, pairsOf, railOf, rails, rater, startVibes, wear } from "./style.js?v=46";
+import { DEMO, FIRST18, T0, B0 } from "./samples.js?v=46";
+import { cloth, draw, extent, isOne, room, tuck } from "./figure.js?v=46";
+import { guessLine, lineOf, shapeFrom } from "./layer.js?v=46";
+import { SORTS, crown, extrasAt, layDown, placeOf, sameOn, sketched, swapped } from "./extras.js?v=46";
+import { makeRail } from "./rail.js?v=46";
+import { makeCord } from "./cord.js?v=46";
+import { ORDER, W, clash, cur, look, makeStage, onlyOne } from "./stage.js?v=46";
+import { LETTERS, askPicture, askWords, laidPicture, rivals, sized, whichOf } from "./share.js?v=46";
+import { begin, sheets } from "./sheet.js?v=46";
+import { addDays, COLOURS, colourName, counts, month, ymd } from "./yours.js?v=46";
 
 const DEMO_ID = new Set(DEMO.map(x => x.id)), SAMPLES = DEMO.filter(x => !x.retired);
 
@@ -673,7 +674,7 @@ function picksShow() {
   const all = COLOURS.map(c => [c, up_(c), SWATCH[c]]); for (const [k, other, id] of [["like", "avoid", "pkY"], ["avoid", "like", "pkN"]]) chooseLine(id, M.you[k], all, M.you[k].length && up_(listed(M.you[k])), either(k, other, COLOURS));
 }
 /* The style knowledge is large and only needed now and then, so it comes after everything else. */
-let guide = null, fetched = null; const learnStyle = () => fetched = fetched || import("./expert.js?v=45").then(x => { guide = x; youShow(); return x; }, () => { fetched = null; return null; });
+let guide = null, fetched = null; const learnStyle = () => fetched = fetched || import("./expert.js?v=46").then(x => { guide = x; youShow(); return x; }, () => { fetched = null; return null; });
 /* About you: what Rev wants from clothes, and parts to show or soften. All of it is empty until Rev chooses something, and none of it is ever guessed. */
 function youShow() {
   const { goals, show, soften } = M.you; $("abX").hidden = !(goals.length + show.length + soften.length); if (!guide || !$("you_").open) return;
@@ -823,7 +824,7 @@ function answer(id) {
    on: it is open, over the lower part of the first screen, so the outfit stays in view and changes there. want: the quick choice that is pressed, or a goal from About you, as "goal:taller". key: what the answer is about; once that changes it is asked again.
    a: the answer. list, i: its changes and then what can be done with the clothes that are on, and which one shows. back: the outfit from before the change that was tried. not: changes passed over since it was opened. */
 const AK = { on: false, want: null, key: "", a: null, list: [], i: 0, back: null, not: [] }, held = () => ORDER.filter(k => W[k].hold), askFor = () => vibeNow() || vibes().find(v => v.id === usual[partOf(new Date())]) || vibes().find(v => v.id === suits_()) || vibes()[0];
-let coach = null, coming_ = null, expertOf = { key: "", it: null }; const learnCoach = () => coming_ = coming_ || Promise.all([import("./coach.js?v=45"), learnStyle()]).then(([x]) => { coach = x; return x; }, () => { coming_ = null; return null; });
+let coach = null, coming_ = null, expertOf = { key: "", it: null }; const learnCoach = () => coming_ = coming_ || Promise.all([import("./coach.js?v=46"), learnStyle()]).then(([x]) => { coach = x; return x; }, () => { coming_ = null; return null; });
 const laid = () => ({ ...here(), open: !!cur("lay") && W.open, s: W.sho.items.length ? W.sho.i : null, e: ready_(E).map(x => x.id) }), askKey = (x = laid()) => JSON.stringify([x.t, x.b, x.l, !!x.l && x.open, x.s, x.e, askFor().id, AK.want, held(), known_()]), known_ = () => JSON.stringify([pieces(), M.cuts, vibes(), M.never, M.suits, M.out, M.you, M.felt]);
 /* The closet as the coach sees it. What may be suggested is looked up each time, because locks change. */
 let mayAsk = () => true; function theCoach() {
@@ -936,7 +937,7 @@ async function alikeOne(canvas, kind) {
 }
 const kindOf = () => (document.querySelector('#dlgF input[name=kind]:checked') || {}).value, setKind = k => { document.querySelectorAll('#dlgF input[name=kind]').forEach(r => { r.checked = r.value === k; }); tip(); }, keepOf = () => document.querySelector('#dlgF input[name=cut]:checked').value === "keep";
 const tip = () => setText($("dlgP"), TIP[kindOf() || "top"] + " The background is cut away here in your browser.");
-function nextCode(kind) { const used = new Set([...BY.values()].map(x => x.c)); let n = allMine().filter(x => x.k === kind).length + 1; while (used.has(PRE[kind] + pad(n))) n++; return PRE[kind] + pad(n); }
+function nextCode(kind) { const used = new Set([...BY.values(), ...allMine()].map(x => x.c)); let n = allMine().filter(x => x.k === kind).length + 1; while (used.has(PRE[kind] + pad(n))) n++; return PRE[kind] + pad(n); }
 function dMsg(t, warn) { const m = $("dMsg"); m.textContent = t || ""; m.classList.toggle("warn", !!warn); }
 function clearPhoto(msg) {
   D.src = D.res = D.hand = null; addForm.fresh(); $("drop").classList.add("empty"); $("prev").hidden = true; $("dropT").textContent = touch ? "Choose photos" : "Choose photos, or drop them here";
@@ -948,8 +949,10 @@ let dBack = null;
 const homeFirst = () => !allMine().length && (/iP(hone|ad|od)/.test(navigator.userAgent) || /Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1) && !matchMedia("(display-mode:standalone)").matches && !navigator.standalone;
 const enough = () => S.own.filter(x => x.k === "top").length > 2 && S.own.filter(x => x.k === "bot").length > 1 || M.items.filter(isOne).length > 2, clothes_ = () => S.own.length + M.items.filter(isOne).length;
 function openDlg(kind) { D.run++; D.busy = D.reading = false; $("dlgH").hidden = !homeFirst(); D.had = clothes_(); D.ready = enough(); dBack = document.activeElement; D.queue = []; D.added = 0; D.last = null; D.said = kind || null; D.what = ""; clearPhoto(); setKind(kind || "top"); addForm.set(kindOf()); $("dlg").hidden = false; cover(); $("file").focus({ preventScroll: true }); }
-function closeDlg() { D.run++; $("dlg").hidden = true; D.queue = []; D.src = D.res = null; cover(); (dBack && dBack.isConnected ? dBack : $("add")).focus({ preventScroll: true });
-  if (clothes_() <= D.had) return; if (enough() && !D.ready && hanging().some(x => x.demo)) toast("You can now dress entirely from your own closet.", "Put the samples away", clearSamples); else if (!D.had) toast("Your first piece is on. Shuffle builds around it with samples until you add more.");
+function closeDlg() { D.run++; $("dlg").hidden = true; D.queue = []; D.src = D.res = null; cover(); (dBack && dBack.isConnected ? dBack : $("add")).focus({ preventScroll: true }); settled(); }
+/* Said once the first clothes, or enough of them, are in. */
+function settled() {
+  if (clothes_() <= D.had) return; if (enough() && !D.ready && hanging().some(x => x.demo)) toast("You can now dress entirely from your own closet.", "Put the samples away", clearSamples); else if (!D.had) toast(clothes_() === 1 ? "Your first piece is on. Shuffle builds around it with samples until you add more." : "Your first clothes are in. Shuffle builds around them with samples until you add more."); else return; return true;
 }
 function leaveDlg() { if (D.busy) return; if (D.src) dMsg("Press Close to leave without adding " + (D.queue.length ? many(D.queue.length + 1, "photo") : "this photo") + ".", true); else closeDlg(); }    // a stray click or Escape does not throw photos away
 /* hand: the cut-out as Rev left it, with where it was in the photo. It stays until another photo comes or the background is chosen again. */
@@ -985,7 +988,7 @@ async function nextPhoto() {
   if (D.run !== run) return; D.reading = false; if (!src) { clearPhoto(); dMsg("That file could not be read as a photo. JPG, PNG and WebP work.", true); setTimeout(() => { if (D.run === run && D.queue.length && !D.src && !D.reading) nextPhoto(); }, 900); return; }
   D.src = src; D.file = f; compute(true);
 }
-function takeFiles(list) { const fs = [...list].filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|heic|heif)$/i.test(f.name)); if (!fs.length) { dMsg("Those are not photos.", true); return; } if (D.src && !D.busy) D.queue.unshift(...fs); else D.queue.push(...fs); if (!D.reading && !D.busy) nextPhoto(); }
+function takeFiles(list) { const fs = [...list].filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|heic|heif)$/i.test(f.name)); if (!fs.length) { dMsg("Those are not photos.", true); return; } if (fs.length > 1 && !D.src && !D.busy && !D.reading && !D.queue.length) { D.run++; $("dlg").hidden = true; batch.start(fs); return; } if (D.src && !D.busy) D.queue.unshift(...fs); else D.queue.push(...fs); if (!D.reading && !D.busy) nextPhoto(); }
 $("file").addEventListener("change", e => { takeFiles(e.target.files); e.target.value = ""; });
 const drop = $("drop");
 drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); }); drop.addEventListener("dragleave", () => drop.classList.remove("over"));
@@ -1004,6 +1007,16 @@ $("dlgF").addEventListener("submit", async e => {
   } catch (err) { no("That piece could not be saved. Try a smaller photo."); return; }
   if (here_()) try { await nextPhoto(); } finally { if (here_()) { D.told = ""; D.busy = false; } }
 });
+/* Several photos at once have a screen of their own (batch.js). What is not in the closet yet waits, and the closet says so. */
+const batch = makeBatch($("bt"), {
+  put: store, get: async k => blobs.get(k) || ((await idb.get(k)) || {}).blob || null, del: keys => { for (const k of keys) idb.del(k).catch(() => { }); }, box, fix, twin: alikeOne, colour: colourName, toast, full: () => toast(NO_ROOM), bin: toBin, unbin: id => { clearTimeout(bin.get(id)); bin.delete(id); binned(id); },
+  changed() { waitLine(); cover(); },
+  add(l) { hold(); for (const x of l) have(x.id, x.blob); edit(() => { for (const { id, k, kind, n, m } of l) { (IN_MORE.includes(k) ? M.items : S.own).push({ id, k, c: nextCode(k), n, ...m }); const { n: _, ...usual } = KINDS[k][kind]; S.facts[id] = k === "ext" ? { kind } : { kind, pat: 0, ...usual }; M.since[id] = ymd(new Date()); } }); weighed = ""; weigh(); },
+  left(n, added) { (dBack && dBack.isConnected ? dBack : $("add")).focus({ preventScroll: true }); if (n) toast(many(n, "photo") + (n === 1 ? " waits" : " wait") + " in Closet until " + (n === 1 ? "it has" : "they have") + " a name.", "Go on", () => batch.open()); else if (!settled() && added) toast(many(added, "piece") + " added"); }
+}); BOXES.bt = batch.close;
+/* Photos that were chosen and have no name yet, also from another time. */
+function waitLine() { const n = batch.waiting(); $("waits").hidden = !n; $("waits").textContent = ""; if (n) $("waits").append(many(n, "photo") + (n === 1 ? " waits" : " wait") + " for a name. ", btn("lnk", "Go on", () => { D.had = clothes_(); D.ready = enough(); dBack = $("cMany"); batch.open(); })); }
+waitLine();
 /* The larger copy is an extra: a piece does without it. Said once. */
 let small_ = false; function large(ok) { weighed = ""; weigh(); if (ok || small_) return; small_ = true; toast("There was no room for the larger copy of the photo. The piece itself is kept."); }
 $("dSkip").onclick = () => { if (!D.busy) nextPhoto(); }; $("dClose").onclick = closeDlg;

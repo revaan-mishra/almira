@@ -5,9 +5,9 @@
      more/<name>/<key>      every list in more.js. more/shots/<day> also has the fingerprint of its photo, as ph
      set/<name>             every single thing in more.js, and three of the older ones. Only when it is not as it always was
    Three such lists tell what happened: what both had last time (base), what is here (mine) and what is there (theirs). What only one side changed comes from that side. */
-import { blank, fill, LARGE, photosOf, stored } from "./data.js?v=45";
-import { ABOUT, blankMore, cleanMore, DAYPIC, MAPS, SINGLES, WORN } from "./more.js?v=45";
-import { startVibes } from "./style.js?v=45";
+import { blank, fill, LARGE, photosOf, stored } from "./data.js?v=46";
+import { ABOUT, blankMore, cleanMore, DAYPIC, MAPS, SINGLES, WORN } from "./more.js?v=46";
+import { startVibes } from "./style.js?v=46";
 
 const NONE = blankMore(), LATER = ["lay", "sho"], IN_MORE = ["ext", "one"], thing = x => !!x && typeof x === "object" && !Array.isArray(x);
 /* The same, whatever order it was written in. */
