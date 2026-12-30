@@ -143,6 +143,8 @@ const bulk = (t, l) => l && (l.fit < t.fit || l.weight + t.weight > 4) ? BULK : 
 const THICK = ["knit", "sweat", "hoodie", "cardigan"], SOFT = ["joggers", "leggings"], has = (l, x) => l.includes(x.kind);
 const ODDPAIRS = [["l", "t", (l, t) => has(THICK, l) && has(THICK, t) && l.weight > 1 && t.weight > 1], ["s", "b", (s, b) => has(["formal", "heels"], s) && has([...SOFT, "shorts"], b) || s.kind === "loafers" && has(SOFT, b)],
   ["l", "b", (l, b) => l.kind === "coat" && b.kind === "shorts" || l.kind === "blazer" && has(SOFT, b)], ["l", "t", (l, t) => l.kind === "blazer" && t.kind === "hoodie"]];
+/* The same for two pieces by themselves. x, y: the place each is worn on, as above. */
+export const oddPair = (x, a, y, b) => ODDPAIRS.some(([p, q, odd]) => p === x && q === y && odd(a, b) || p === y && q === x && odd(b, a));
 const WHEEL = { t: "top", b: "bot", l: "lay", s: "sho" };
 /* What each such pair leaves of the chance, worked out once for all pieces on two wheels, so a Shuffle over twenty thousand outfits stays quick. An outfit -> 1, or less. */
 function seldom(P, mine) {

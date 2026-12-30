@@ -21,7 +21,7 @@ const MANY = 20000, CARDS = 12000;                                         // pa
 
 /* Every outfit these wheels could land on, each piece as its place on its wheel. t, b, l, s: the places allowed. fits: whether a top and a layer can go together.
    ones: which places on the top wheel are a whole outfit by themselves, such as a dress. Those have no bottom (b: null), so each is one outfit and not one for every bottom. */
-function outfits({ t, b, l, s }, fits, rnd, most = MANY, ones) {
+export function outfits({ t, b, l, s }, fits, rnd, most = MANY, ones) {
   const whole = ones ? t.filter(i => ones[i]) : [], two = whole.length ? t.filter(i => !ones[i]) : t, pairs = two.length * b.length + whole.length, none = [null];
   const out = [], add = (t, b, l, s) => { if (fits(t, b, l.at, s)) out.push({ t, b, l: l.at, open: l.open, s }); }, all = pairs * l.length * s.length, any = a => a[Math.min(a.length - 1, Math.floor(rnd() * a.length))];
   if (all <= most) { for (const x of t) for (const y of ones && ones[x] ? none : b) for (const z of l) for (const w of s) add(x, y, z, w); }
@@ -33,12 +33,12 @@ const alone = (top, i) => !!(top.ones && top.ones[i]), dressable = (top, bot) =>
 const under = (top, bot, ts) => bot.hold && !top.hold && top.ones ? ts.filter(i => !top.ones[i]) : ts;
 
 /* The layers a spin may land on: a piece that opens at the front counts once open and once closed. */
-const layers = lay => !lay ? [{ at: null, open: false }] : lay.hold ? [{ at: lay.cur, open: !!lay.open }]
+export const layers = lay => !lay ? [{ at: null, open: false }] : lay.hold ? [{ at: lay.cur, open: !!lay.open }]
   : lay.ids.flatMap((id, i) => id === null ? [{ at: i, open: false }] : lay.opens && lay.opens[i] ? [{ at: i, open: true }, { at: i, open: false }] : [{ at: i, open: false }]);
 /* Whether these four go together: a piece is never its own layer, and may, when given, has nothing against them. may: ids -> false for an outfit that breaks a rule of Rev's (see rulesOf in more.js); with true as well, the ids are only a part of one. */
-const allowed = ({ top, bot, lay, sho }, may) => (t, b, l, s) => { const x = l === null ? null : lay.ids[l]; return (x === null || x !== top.ids[t]) && (!may || may([top.ids[t], bot.ids[b], x, s === null ? null : sho.ids[s]].filter(Boolean))); };
+export const allowed = ({ top, bot, lay, sho }, may) => (t, b, l, s) => { const x = l === null ? null : lay.ids[l]; return (x === null || x !== top.ids[t]) && (!may || may([top.ids[t], bot.ids[b], x, s === null ? null : sho.ids[s]].filter(Boolean))); };
 /* The places that can be part of any outfit at all: what a rule keeps out by itself, or next to something that has only one place, is left out before anything is drawn, so a very large closet does not have to be lucky. */
-function possible(at, c, may) {
+export function possible(at, c, may) {
   if (!may) return at; const ids = { t: i => c.top.ids[i], b: i => c.bot.ids[i], l: x => x.at === null ? null : c.lay.ids[x.at], s: i => i === null ? null : c.sho.ids[i] }, sure = Object.keys(at).filter(q => at[q].length === 1 && !(q === "b" && at.t.some(i => alone(c.top, i)))).map(q => ids[q](at[q][0])).filter(Boolean);
   return Object.fromEntries(Object.entries(at).map(([q, l]) => [q, l.filter(x => { const id = ids[q](x); return !id || may([...new Set([...sure, id])], true); })]));
 }

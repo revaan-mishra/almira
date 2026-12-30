@@ -130,6 +130,8 @@ The file is not locked: anyone who has it can see your photos and log.
 - `outline.js`: finds where a piece ends, loaded with the first photo
 - `fix.js`: putting a cut-out right by hand, and cropping
 - `batch.js`: adding many photos at once
+- `think.js`: what a piece would do in the closet before it is bought (its screen comes later)
+- `pack.js`: few clothes for a trip, with an outfit for every day (its screen comes later)
 - `samples.js`: the sample clothes
 - `share.js`: the pictures you send to a friend
 - `sheet.js`: windows, which on a phone can be pulled down to close
