@@ -1,20 +1,20 @@
-import { alikePrint, loadImage, loadLarge, cutout, measure, printOf, toBlob, readURL } from "./cut.js?v=43";
-import { blank, cleanBin, cleanIds, FACE, keeper, LARGE, lostPhotos, outfit, photosOf, sameOutfit, unsavedOf, withPiece } from "./data.js?v=43";
-import { merge, packBackup, readBackup } from "./backup.js?v=43";
-import { blankMore, DAYPIC, joinMore, moreKeeper, priceOf, rulesOf, sayCut, takeOut } from "./more.js?v=43";
-import { around, bestFirst, habitsOf, ideas, lookbook, pickOutfit, seeded } from "./pick.js?v=43";
-import { boost, eleven, ENOUGH, evidence, leans, learn, mean, sayings, sentence, usualOf } from "./taste.js?v=43";
-import { CUT, CUT_FOR, KINDS, describe, factsOf, groupOf, grown, looksOf, oddOne, ownFirst, pairsOf, railOf, rails, rater, startVibes, wear } from "./style.js?v=43";
-import { DEMO, FIRST18, T0, B0 } from "./samples.js?v=43";
-import { cloth, draw, extent, isOne, room, tuck } from "./figure.js?v=43";
-import { guessLine, lineOf, shapeFrom } from "./layer.js?v=43";
-import { SORTS, crown, extrasAt, layDown, placeOf, sameOn, sketched, swapped } from "./extras.js?v=43";
-import { makeRail } from "./rail.js?v=43";
-import { makeCord } from "./cord.js?v=43";
-import { ORDER, W, clash, cur, look, makeStage, onlyOne } from "./stage.js?v=43";
-import { LETTERS, askPicture, askWords, laidPicture, rivals, sized, whichOf } from "./share.js?v=43";
-import { begin, sheets } from "./sheet.js?v=43";
-import { addDays, COLOURS, colourName, counts, month, ymd } from "./yours.js?v=43";
+import { alikePrint, loadImage, loadLarge, cutout, measure, printOf, toBlob, readURL } from "./cut.js?v=44";
+import { blank, cleanBin, cleanIds, FACE, keeper, LARGE, lostPhotos, outfit, photosOf, sameOutfit, unsavedOf, withPiece } from "./data.js?v=44";
+import { merge, packBackup, readBackup } from "./backup.js?v=44";
+import { blankMore, DAYPIC, joinMore, moreKeeper, priceOf, rulesOf, sayCut, takeOut } from "./more.js?v=44";
+import { around, bestFirst, habitsOf, ideas, lookbook, pickOutfit, seeded } from "./pick.js?v=44";
+import { boost, eleven, ENOUGH, evidence, leans, learn, mean, sayings, sentence, usualOf } from "./taste.js?v=44";
+import { CUT, CUT_FOR, KINDS, describe, factsOf, groupOf, grown, looksOf, oddOne, ownFirst, pairsOf, railOf, rails, rater, startVibes, wear } from "./style.js?v=44";
+import { DEMO, FIRST18, T0, B0 } from "./samples.js?v=44";
+import { cloth, draw, extent, isOne, room, tuck } from "./figure.js?v=44";
+import { guessLine, lineOf, shapeFrom } from "./layer.js?v=44";
+import { SORTS, crown, extrasAt, layDown, placeOf, sameOn, sketched, swapped } from "./extras.js?v=44";
+import { makeRail } from "./rail.js?v=44";
+import { makeCord } from "./cord.js?v=44";
+import { ORDER, W, clash, cur, look, makeStage, onlyOne } from "./stage.js?v=44";
+import { LETTERS, askPicture, askWords, laidPicture, rivals, sized, whichOf } from "./share.js?v=44";
+import { begin, sheets } from "./sheet.js?v=44";
+import { addDays, COLOURS, colourName, counts, month, ymd } from "./yours.js?v=44";
 
 const DEMO_ID = new Set(DEMO.map(x => x.id)), SAMPLES = DEMO.filter(x => !x.retired);
 
@@ -359,10 +359,10 @@ st.drag({ tap: tray, put: puton, nudge: step, rail: {
 /* Leaves whatever is on top: a window, then a screen, then the tray. Escape does this, and so does Back on an Android phone while something is open over the outfit. */
 const BOXES = { dlg: leaveDlg, ed: leaveEdit, vb: closeVb, sh: closeShare, one: closeOne, lk: closeLook };      // every window, and how it closes
 sheets(BOXES);                                              // on a phone each one can also be pulled down, and a press beside it closes it (see sheet.js)
-function leave() { const b = Object.keys(BOXES).find(id => !$(id).hidden); if (b) BOXES[b](); else if (!onOutfit()) view(at_ === "yours" ? "closet" : "outfit"); else if (AK.on) closeAsk(true); else if (N.at) tray(null); }
+function leave() { const b = Object.keys(BOXES).find(id => !$(id).hidden); if (b) BOXES[b](); else if (MANY.on) manyEnd(true); else if (!onOutfit()) view(at_ === "yours" ? "closet" : "outfit"); else if (AK.on) closeAsk(true); else if (N.at) tray(null); }
 let watcher = null; const touch = matchMedia("(pointer:coarse)").matches;
 function watch() {
-  if (!touch || !window.CloseWatcher) return; const open = boxed() || !!N.at || AK.on;
+  if (!touch || !window.CloseWatcher) return; const open = boxed() || !!N.at || AK.on || MANY.on;
   if (open && !watcher) { watcher = new CloseWatcher(); watcher.onclose = () => { watcher = null; leave(); watch(); }; } else if (!open && watcher) { watcher.onclose = null; watcher.destroy(); watcher = null; }
 }
 addEventListener("keydown", e => {
@@ -399,16 +399,47 @@ function buildParts() {
   }
   const hidden_ = allMine().filter(x => M.away[x.id]).map(x => BY.get(x.id)).filter(x => x && x.src), shown_ = all.filter(finds), away = hidden_.filter(finds); finder();
   for (const [name, items] of [...rails(shown_, x => facts(x).kind), ...(away.length ? [["Put away", away]] : [])]) {
-    const s = el("section", "rl" + (items[0].k === "sho" || items[0].k === "ext" && !/^(scarf|tie)$/.test(items[0].kind) ? " shelf" : "")), h = el("h3", null, name), ul = el("ul"); h.append(el("span", null, items.length)); s.append(h, ul);
-    for (const it of items) { const li = el("li"), b = btn(it.k === "ext" ? "pr xs" : "pr", null, () => openOne(it.id)), { w: true_, h } = sized(it), k = it.k === "ext" ? Math.max(1, .24 / Math.max(true_, h)) : 1, w = true_ * k, tall = h * k; b.dataset.id = it.id; b.setAttribute("aria-label", title(it)); b.style.setProperty("--w", w.toFixed(3)); b.style.setProperty("--r", (w / tall).toFixed(3)); b.append(pic(it, true)); if ((M.info[it.id] || {}).fav) { b.classList.add("fav"); b.insertAdjacentHTML("beforeend", HEART); b.setAttribute("aria-label", title(it) + ", a favourite"); } li.append(b); ul.append(li); } partsEl.append(s); edges(ul);
+    const s = el("section", "rl" + (items[0].k === "sho" || items[0].k === "ext" && !/^(scarf|tie)$/.test(items[0].kind) ? " shelf" : "")), h = el("h3", null, name), ul = el("ul"); h.append(el("span", null, items.length)); s.append(h, allOf_(name, items), ul);
+    for (const it of items) { const li = el("li"), b = btn(it.k === "ext" ? "pr xs" : "pr", null, () => { if (HOLD.done) HOLD.done = false; else if (MANY.on) pickOne(it.id); else openOne(it.id); }), { w: true_, h } = sized(it), k = it.k === "ext" ? Math.max(1, .24 / Math.max(true_, h)) : 1, w = true_ * k, tall = h * k; b.dataset.id = it.id; b.setAttribute("aria-label", title(it)); b.style.setProperty("--w", w.toFixed(3)); b.style.setProperty("--r", (w / tall).toFixed(3)); b.append(pic(it, true)); if ((M.info[it.id] || {}).fav) { b.classList.add("fav"); b.insertAdjacentHTML("beforeend", HEART); b.setAttribute("aria-label", title(it) + ", a favourite"); } li.append(b); ul.append(li); } partsEl.append(s); edges(ul);
   }
   if (!shown_.length && !away.length && filtering()) partsEl.append(el("p", "note", "Nothing here matches."), btn("lnk", "Show everything", () => { F.q = $("findQ").value = ""; F.fav = false; buildParts(); }));
   if (!filtering() && !TOPS().some(isOne)) for (const [k, list] of [["top", TOPS()], ["bot", BOTS()]]) if (!list.length) partsEl.append(btn("lnk", "Add a " + ONE[k], () => openDlg(k)));
   const sm = $("samples"), shown = all.filter(x => x.demo).length, link = (t, fn) => btn("lnk", t, fn); sm.textContent = "";
   if (shown) sm.append((allMine().length ? shown + " of these are samples that came with the app. You can " : "These are samples that came with the app. Add your own, or "), link("put all " + shown + " samples away", clearSamples), ".");
   if (shown < SAMPLES.length) { if (shown) sm.append(" "); sm.append(link("Bring back " + (shown ? "the other " : "the ") + (SAMPLES.length - shown) + " samples", () => edit(() => { S.hidden = []; })), "."); }
-  storeNote(); weigh();
+  storeNote(); weigh(); if (MANY.on) manyShow();
 }
+
+/* ───────────── Closet: several pieces at once ─────────────
+   on: a press on a piece chooses it instead of opening it. ids: the chosen ones. */
+const MANY = { on: false, ids: new Set() }, HOLD = { t: 0, at: null, done: false }, OKAY = '<svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M7 12.500l3.500 3.500L17 9"/></svg>';
+const chosen = () => [...MANY.ids].map(id => BY.get(id)).filter(Boolean), isAway = x => x.demo ? S.hidden.includes(x.id) : !!M.away[x.id], isFav = x => !!(M.info[x.id] || {}).fav, every_ = (l, f) => l.length > 0 && l.every(f);
+/* The button on a rail that takes all of it, or lets all of it go. */
+function allOf_(name, items) { const b = btn("t all", "All", () => { const ids = items.map(x => x.id), full = ids.every(id => MANY.ids.has(id)); for (const id of ids) if (full) MANY.ids.delete(id); else MANY.ids.add(id); manyShow(); }); b.setAttribute("aria-label", "All " + items.length + ": " + name); return b; }
+function manyShow() {
+  for (const id of [...MANY.ids]) if (!partsEl.querySelector('.pr[data-id="' + id + '"]')) MANY.ids.delete(id);
+  const l = chosen(), [away, fav, out] = $("many").querySelectorAll(".ma button"); partsEl.classList.add("many"); $("many").hidden = false; $("cMany").hidden = true;
+  for (const b of partsEl.querySelectorAll(".pr")) { b.setAttribute("aria-pressed", MANY.ids.has(b.dataset.id)); if (!b.querySelector(".ok")) b.insertAdjacentHTML("beforeend", OKAY); }
+  setText($("manyN"), l.length ? l.length + " chosen" : "Choose pieces"); setText(away, every_(l, isAway) ? "Bring back" : "Put away"); setText(fav, every_(l, isFav) ? "Not a favourite" : "Favourite"); setText(out, every_(l, x => M.out[x.id]) ? "Suggest again" : "Don't suggest"); for (const b of $("many").querySelectorAll(".ma button")) b.disabled = !l.length;
+}
+const pickOne = id => { if (MANY.ids.has(id)) MANY.ids.delete(id); else MANY.ids.add(id); manyShow(); };
+function manyStart(id) { MANY.on = true; MANY.ids.clear(); if (id) MANY.ids.add(id); manyShow(); if (!id) $("manyX").focus({ preventScroll: true }); watch(); }
+function manyEnd(back) { if (!MANY.on) return; MANY.on = false; MANY.ids.clear(); partsEl.classList.remove("many"); for (const b of partsEl.querySelectorAll(".pr")) { b.removeAttribute("aria-pressed"); const o = b.querySelector(".ok"); if (o) o.remove(); } $("many").hidden = true; $("cMany").hidden = false; watch(); if (back) $("cMany").focus({ preventScroll: true }); }
+/* What can be done with all of them, each with one Undo that gives every piece back what it had and touches nothing else. */
+function manyDo(what) {
+  const l = chosen(), ids = l.map(x => x.id), n = l.length, all = many(n, "piece"), are = n === 1 ? " is " : " are "; if (!n) return; if (what === "gone") { manyEnd(true); removePieces(ids); return; }
+  const on = !every_(l, what === "away" ? isAway : what === "fav" ? isFav : x => M.out[x.id]), was = l.map(x => [x, what === "away" ? isAway(x) : what === "fav" ? isFav(x) : !!M.out[x.id]]), wasOn = E;
+  const set = (x, yes) => { if (what === "fav") { const i = { ...M.info[x.id] }; if (yes) i.fav = true; else delete i.fav; if (Object.keys(i).length) M.info[x.id] = i; else delete M.info[x.id]; } else if (what === "away" && x.demo) S.hidden = yes ? cleanIds([...S.hidden, x.id]) : S.hidden.filter(y => y !== x.id); else if (yes) M[what][x.id] = true; else delete M[what][x.id]; };
+  manyEnd(true); edit(() => { for (const x of l) set(x, on); }); buildParts();
+  toast(all + are + (what === "away" ? on ? "put away" : "back in the closet" : what === "fav" ? (on ? "now " : "no longer ") + (n === 1 ? "a favourite" : "favourites") : on ? "not suggested any more" : "suggested again"), "Undo", () => { edit(() => { for (const [x, y] of was) set(x, y); }); buildParts(); if (wasOn.some(id => !E.includes(id))) { st.swap(() => { E = wasOn; }); words(); } });
+}
+$("cMany").onclick = () => manyStart(); $("manyX").onclick = () => manyEnd(true); for (const b of $("many").querySelectorAll(".ma button")) b.onclick = () => manyDo(b.dataset.do);
+/* Holding a piece begins with that one. A finger that moves is scrolling. */
+const letGo = () => { clearTimeout(HOLD.t); HOLD.at = null; };
+partsEl.addEventListener("pointerdown", e => { const b = e.target.closest(".pr"); HOLD.done = false; if (!b || MANY.on || e.button) return; HOLD.at = [e.clientX, e.clientY]; clearTimeout(HOLD.t); HOLD.t = setTimeout(() => { if (!HOLD.at) return; HOLD.at = null; HOLD.done = true; tick("lay", true); manyStart(b.dataset.id); }, 480); });
+partsEl.addEventListener("pointermove", e => { if (HOLD.at && Math.hypot(e.clientX - HOLD.at[0], e.clientY - HOLD.at[1]) > 9) letGo(); }); for (const t of ["pointerup", "pointercancel", "pointerleave"]) partsEl.addEventListener(t, letGo); $("vCloset").addEventListener("scroll", letGo, { passive: true });
+partsEl.addEventListener("contextmenu", e => { if (e.target.closest(".pr") && (HOLD.done || touch)) e.preventDefault(); });
+partsEl.addEventListener("dragstart", e => { if (e.target.closest(".pr")) e.preventDefault(); });
 
 /* A piece whose photo is gone keeps its name, its log and its details. Only the photo has to come back. */
 const HANGER = '<svg viewBox="0 0 64 40" aria-hidden="true"><path d="M27 9a5 5 0 1 1 6.500 4.800Q32 14.500 32 17v1.500L58 33q2 3-1.500 3h-49Q4 36 6 33l26-14.500"/></svg>';
@@ -515,13 +546,14 @@ sweep();
 /* The photos of a piece, copied into memory, so Undo has them whatever happens to the stored ones. */
 const inHand = id => Promise.all(allOf(id).map(async k => { try { const b = blobs.get(k) || ((await idb.get(k)) || {}).blob; return b && [k, new Blob([await b.arrayBuffer()], { type: b.type })]; } catch (e) { return null; } })).then(l => l.filter(Boolean));
 const toBin = id => { bin.set(id, setTimeout(empty, 8000, id)); binned(id, true); };
-function removePiece(id) {
-  const it = BY.get(id), [of, list] = M.items.some(x => x.id === id) ? [M, "items"] : [S, "own"], at = of[list].findIndex(x => x.id === id), was = of[list][at], said = S.facts[id], on = E.includes(id); let back = null; if (!it) return; const held = it.demo ? [] : inHand(id);
-  edit(() => { if (it.demo) S.hidden = cleanIds([...S.hidden, id]); else { of[list] = of[list].filter(x => x.id !== id); delete S.facts[id]; back = takeOut(M, id); } }); if (!it.demo) toBin(id);
-  toast(title(it) + " removed", "Undo", async () => {
-    clearTimeout(bin.get(id)); bin.delete(id); binned(id); let fine = true;      // the photo first, so the piece never comes back without it
-    for (const [k, b] of await held) { const ok = await store(k, b); if (k !== id + LARGE) { have(k, b); fine = fine && ok; } }
-    edit(() => { if (it.demo) S.hidden = S.hidden.filter(x => x !== id); else if (was && !of[list].some(x => x.id === id)) { of[list].splice(at, 0, was); if (said) S.facts[id] = said; back(); } }, on ? id : undefined); if (!fine) toast(NO_ROOM);
+const removePiece = id => removePieces([id]);
+function removePieces(ids) {
+  const wasOn = E, l = ids.map(id => BY.get(id)).filter(Boolean).map(it => { const [of, list] = M.items.some(x => x.id === it.id) ? [M, "items"] : [S, "own"], at = of[list].findIndex(x => x.id === it.id); return { it, id: it.id, of, list, at, was: of[list][at], said: S.facts[it.id], back: null, held: it.demo ? [] : inHand(it.id) }; }); if (!l.length) return;
+  edit(() => { for (const x of l) if (x.it.demo) S.hidden = cleanIds([...S.hidden, x.id]); else { x.of[x.list] = x.of[x.list].filter(y => y.id !== x.id); delete S.facts[x.id]; x.back = takeOut(M, x.id); } }); for (const x of l) if (!x.it.demo) toBin(x.id);
+  toast((l.length === 1 ? title(l[0].it) : many(l.length, "piece")) + " removed", "Undo", async () => {
+    for (const { id } of l) { clearTimeout(bin.get(id)); bin.delete(id); binned(id); } let fine = true;      // the photos first, so no piece ever comes back without its own
+    for (const { id, held } of l) for (const [k, b] of await held) { const ok = await store(k, b); if (k !== id + LARGE) { have(k, b); fine = fine && ok; } }
+    edit(() => { for (const { it, id, of, list, at, was, said, back } of [...l].sort((a, b) => a.at - b.at)) if (it.demo) S.hidden = S.hidden.filter(x => x !== id); else if (was && !of[list].some(x => x.id === id)) { of[list].splice(at, 0, was); if (said) S.facts[id] = said; back(); } }, wasOn.find(id => ids.includes(id))); if (wasOn.some(id => !E.includes(id) && ids.includes(id))) { st.swap(() => { E = wasOn; }); words(); } if (!fine) toast(NO_ROOM);
   });
 }
 /* What a day is called: by its weekday when it is close, by its date when it is not. */
@@ -552,7 +584,7 @@ $("snd").onclick = () => { const on = !S.sound; edit(() => { S.sound = on; }); i
 sndShow();
 const VIEWS = { ideas: "vIdeas", closet: "vCloset", yours: "vYours" };
 function view(name) {
-  document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === (name === "yours" ? "closet" : name))); const was = at_; for (const v in VIEWS) $(VIEWS[v]).hidden = v !== name; $("toast").classList.remove("on"); if (name !== "outfit") closeAsk(); cover(); trail(name);
+  document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === (name === "yours" ? "closet" : name))); const was = at_; for (const v in VIEWS) $(VIEWS[v]).hidden = v !== name; $("toast").classList.remove("on"); if (name !== "closet") manyEnd(); if (name !== "outfit") closeAsk(); cover(); trail(name);
   if (name === "ideas") { if (was !== name) { I.edit = false; I.run = Math.floor(Math.random() * 2 ** 31); $("vIdeas").scrollTop = 0; } book(); } if (name === "closet") { days(); tasteShow(); picksShow(); youShow(); } if (name === "yours") { if (was !== name) { const d = new Date(); Y.at = [d.getFullYear(), d.getMonth() + 1]; $("vYours").scrollTop = 0; } yours(); }
 }
 /* What lies behind an open screen or window cannot be pressed or reached with the keyboard. */
@@ -639,7 +671,7 @@ function picksShow() {
   const all = COLOURS.map(c => [c, up_(c), SWATCH[c]]); for (const [k, other, id] of [["like", "avoid", "pkY"], ["avoid", "like", "pkN"]]) chooseLine(id, M.you[k], all, M.you[k].length && up_(listed(M.you[k])), either(k, other, COLOURS));
 }
 /* The style knowledge is large and only needed now and then, so it comes after everything else. */
-let guide = null, fetched = null; const learnStyle = () => fetched = fetched || import("./expert.js?v=43").then(x => { guide = x; youShow(); return x; }, () => { fetched = null; return null; });
+let guide = null, fetched = null; const learnStyle = () => fetched = fetched || import("./expert.js?v=44").then(x => { guide = x; youShow(); return x; }, () => { fetched = null; return null; });
 /* About you: what Rev wants from clothes, and parts to show or soften. All of it is empty until Rev chooses something, and none of it is ever guessed. */
 function youShow() {
   const { goals, show, soften } = M.you; $("abX").hidden = !(goals.length + show.length + soften.length); if (!guide || !$("you_").open) return;
@@ -789,7 +821,7 @@ function answer(id) {
    on: it is open, over the lower part of the first screen, so the outfit stays in view and changes there. want: the quick choice that is pressed, or a goal from About you, as "goal:taller". key: what the answer is about; once that changes it is asked again.
    a: the answer. list, i: its changes and then what can be done with the clothes that are on, and which one shows. back: the outfit from before the change that was tried. not: changes passed over since it was opened. */
 const AK = { on: false, want: null, key: "", a: null, list: [], i: 0, back: null, not: [] }, held = () => ORDER.filter(k => W[k].hold), askFor = () => vibeNow() || vibes().find(v => v.id === usual[partOf(new Date())]) || vibes().find(v => v.id === suits_()) || vibes()[0];
-let coach = null, coming_ = null, expertOf = { key: "", it: null }; const learnCoach = () => coming_ = coming_ || Promise.all([import("./coach.js?v=43"), learnStyle()]).then(([x]) => { coach = x; return x; }, () => { coming_ = null; return null; });
+let coach = null, coming_ = null, expertOf = { key: "", it: null }; const learnCoach = () => coming_ = coming_ || Promise.all([import("./coach.js?v=44"), learnStyle()]).then(([x]) => { coach = x; return x; }, () => { coming_ = null; return null; });
 const laid = () => ({ ...here(), open: !!cur("lay") && W.open, s: W.sho.items.length ? W.sho.i : null, e: ready_(E).map(x => x.id) }), askKey = (x = laid()) => JSON.stringify([x.t, x.b, x.l, !!x.l && x.open, x.s, x.e, askFor().id, AK.want, held(), known_()]), known_ = () => JSON.stringify([pieces(), M.cuts, vibes(), M.never, M.suits, M.out, M.you, M.felt]);
 /* The closet as the coach sees it. What may be suggested is looked up each time, because locks change. */
 let mayAsk = () => true; function theCoach() {

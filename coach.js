@@ -1,11 +1,11 @@
 /* What is going on in an outfit and in what Rev wears, and which change from the closet would help. All of it is worked out from the clothes: nothing here guesses, and no AI is needed.
    No page or storage in here, so it can be tested on its own (see tests/). */
-import { lab } from "./cut.js?v=43";
-import { outfit } from "./data.js?v=43";
-import { entry, freeMoves, leader, LEAST, levers, spreadOf, towards, trade } from "./expert.js?v=43";
-import { seeded } from "./pick.js?v=43";
-import { describe, groupOf, KINDS, looksOf, START, startVibes } from "./style.js?v=43";
-import { colourName } from "./yours.js?v=43";
+import { lab } from "./cut.js?v=44";
+import { outfit } from "./data.js?v=44";
+import { entry, freeMoves, leader, LEAST, levers, spreadOf, towards, trade } from "./expert.js?v=44";
+import { seeded } from "./pick.js?v=44";
+import { describe, groupOf, KINDS, looksOf, START, startVibes } from "./style.js?v=44";
+import { colourName } from "./yours.js?v=44";
 
 const cap = t => t[0].toUpperCase() + t.slice(1), low = t => t[0].toLowerCase() + t.slice(1), list = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1], mean = l => l.reduce((a, b) => a + b, 0) / l.length;
 

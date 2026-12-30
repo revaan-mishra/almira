@@ -7,7 +7,7 @@
 <link rel="icon" href="favicon.ico" sizes="32x32"><link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f8f5f0"><meta name="color-scheme" content="only light"><meta name="apple-mobile-web-app-title" content="Almira">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Almira"><meta property="og:title" content="Can't decide what to wear?"><meta property="og:description" content="Almira makes outfits from the clothes you own. Free and private: your photos stay in your browser."><meta property="og:url" content="https://revaan-mishra.github.io/almira/"><meta property="og:image" content="https://revaan-mishra.github.io/almira/icons/card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Almira. Three outfits made from one closet."><meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="modulepreload" href="app.js?v=43"><link rel="modulepreload" href="cut.js?v=43"><link rel="modulepreload" href="data.js?v=43"><link rel="modulepreload" href="more.js?v=43"><link rel="modulepreload" href="backup.js?v=43"><link rel="modulepreload" href="pick.js?v=43"><link rel="modulepreload" href="style.js?v=43"><link rel="modulepreload" href="taste.js?v=43"><link rel="modulepreload" href="yours.js?v=43"><link rel="modulepreload" href="samples.js?v=43"><link rel="modulepreload" href="figure.js?v=43"><link rel="modulepreload" href="layer.js?v=43"><link rel="modulepreload" href="stage.js?v=43"><link rel="modulepreload" href="rail.js?v=43"><link rel="modulepreload" href="cord.js?v=43"><link rel="modulepreload" href="extras.js?v=43"><link rel="modulepreload" href="drag.js?v=43"><link rel="modulepreload" href="share.js?v=43"><link rel="modulepreload" href="sheet.js?v=43"><style>
+<link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="modulepreload" href="app.js?v=44"><link rel="modulepreload" href="cut.js?v=44"><link rel="modulepreload" href="data.js?v=44"><link rel="modulepreload" href="more.js?v=44"><link rel="modulepreload" href="backup.js?v=44"><link rel="modulepreload" href="pick.js?v=44"><link rel="modulepreload" href="style.js?v=44"><link rel="modulepreload" href="taste.js?v=44"><link rel="modulepreload" href="yours.js?v=44"><link rel="modulepreload" href="samples.js?v=44"><link rel="modulepreload" href="figure.js?v=44"><link rel="modulepreload" href="layer.js?v=44"><link rel="modulepreload" href="stage.js?v=44"><link rel="modulepreload" href="rail.js?v=44"><link rel="modulepreload" href="cord.js?v=44"><link rel="modulepreload" href="extras.js?v=44"><link rel="modulepreload" href="drag.js?v=44"><link rel="modulepreload" href="share.js?v=44"><link rel="modulepreload" href="sheet.js?v=44"><style>
 /* ── What everything shares ── */
 @font-face{font-family:Mona;src:url(fonts/mona-sans.woff2) format("woff2");font-weight:200 900;font-stretch:75% 125%;font-display:swap}
 :root{color-scheme:only light;--ink3:#879094;--wash:#93392a;--ease:cubic-bezier(.2,.7,.2,1);--nav:0px;--photo:none;--side:clamp(24px,5vw,90px);--paper:#f8f5f0;--slab:#efebe4;--ink:#28201e;--ink2:#665b55;--line:#49383229;--signal:#562d39;--pine:#562d39;--brushed:#9e7a57;--walnut:url("img/studio-walnut.webp");--serif:Baskerville, "Times New Roman", serif;--head:68px}
@@ -419,6 +419,23 @@ details.row .chips input:checked+span{background:var(--ink)}
 .heart{width:15px;height:14px;fill:var(--signal)}
 .onep .heart{position:absolute;left:0;top:0}
 .pr.fav{position:relative}
+#cMany{margin-left:auto}
+#parts .all{display:none;position:absolute;right:0;top:-11px;padding:12px 0 12px 16px}
+#parts.many .rl{position:relative}
+#parts.many .rl h3{padding-right:44px}
+#parts.many .all{display:block}
+#parts.many .pr{position:relative}
+.pr .ok{position:absolute;left:0;top:0;width:24px;height:24px;overflow:visible}
+.pr .ok circle{fill:var(--paper);stroke:var(--ink3);stroke-width:1.5}
+.pr .ok path{fill:none;stroke:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pr[aria-pressed=true] .ok circle{fill:var(--signal);stroke:var(--signal)}
+.pr[aria-pressed=true] .ok path{stroke:#fff}
+.pr,.pr img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#many{position:fixed;z-index:70;left:50%;bottom:22px;transform:translateX(-50%);width:min(520px,calc(100% - 40px));padding:8px 22px 6px;background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(40,32,30,.16)}
+#many .mh,#many .ma{display:flex;justify-content:space-between;align-items:center;gap:14px}
+#many .mh{border-bottom:1px solid var(--line)}
+#many .ma button:disabled{color:var(--ink3);cursor:default}
+#parts.many{padding-bottom:110px}
 .pr .heart{position:absolute;right:2px;top:0;width:13px;height:12px}
 .of{margin-top:22px}
 .of h3{font-weight:600;margin-bottom:8px}
@@ -764,6 +781,7 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
  .looks{grid-template-columns:1fr 1fr;gap:30px 10px}
  .looks canvas{height:244px}
  #parts{--u:150px;gap:28px 22px}
+ #many{left:0;right:0;bottom:0;width:auto;transform:none;border-width:1px 0 0;border-radius:0;box-shadow:none;padding:4px 20px env(safe-area-inset-bottom,0px)}
  .rl{max-width:calc(100% + 20px)}
  #days canvas{height:92px}
  #days{gap:2px}
@@ -933,7 +951,7 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
 <div id="akC" hidden><div id="akP"></div><div id="akB"><b id="akT"></b><b id="akF"></b><p id="akE"></p><p id="akM"></p></div><div id="akG"><button type="button" id="akY">Try it</button><button type="button" id="akN">Another</button></div></div></section></div>
 <section id="vIdeas" class="view" hidden aria-labelledby="bookT"><div class="vhead"><h2 id="bookT"></h2><p id="bookP"></p></div>
 <div class="sub2" id="bookK" role="tablist" aria-label="Which ideas"><button type="button" role="tab" data-g="for">Occasions</button><button type="button" role="tab" data-g="in">Styles</button><button type="button" role="tab" data-g="saved">Saved</button><button class="t" id="mix" type="button">Others</button><button class="t" id="bkEdit" type="button">Edit</button></div><ul class="looks" id="looks"></ul><div id="bookN"></div></section>
-<section id="vCloset" class="view" hidden><div class="vhead"><h2>Closet</h2><p id="cStat"></p></div><p class="note" id="alone" hidden></p><div id="how" hidden></div><div id="wore" hidden><div class="wh"><h3>What you wore</h3><button class="t" id="yoGo" type="button">See the month</button></div><ul id="days"></ul></div><div id="find" hidden><input id="findQ" type="search" placeholder="Name, kind or colour" aria-label="Find a piece by name, kind or colour" autocomplete="off" hidden><button class="t" id="findF" type="button" aria-pressed="false" hidden>Favourites</button></div><div id="parts"></div><div class="ends"><section id="taste"><h3>Your taste</h3><p class="note" id="tasteP"></p><ul id="tasteL"></ul></section>
+<section id="vCloset" class="view" hidden><div class="vhead"><h2>Closet</h2><p id="cStat"></p><button class="t" id="cMany" type="button">Choose several</button></div><p class="note" id="alone" hidden></p><div id="how" hidden></div><div id="wore" hidden><div class="wh"><h3>What you wore</h3><button class="t" id="yoGo" type="button">See the month</button></div><ul id="days"></ul></div><div id="find" hidden><input id="findQ" type="search" placeholder="Name, kind or colour" aria-label="Find a piece by name, kind or colour" autocomplete="off" hidden><button class="t" id="findF" type="button" aria-pressed="false" hidden>Favourites</button></div><div id="parts"></div><div class="ends"><section id="taste"><h3>Your taste</h3><p class="note" id="tasteP"></p><ul id="tasteL"></ul></section>
 <section id="setup"><h3>Settings</h3>
   <div class="row"><b id="sndT">Sound</b><button class="tog" id="snd" type="button" role="switch" aria-labelledby="sndT"></button></div>
   <div class="row"><div><b id="learnT">Learn my taste</b><p class="note">From what you wear and save. It stays on this device.</p><button class="t" id="startOver" type="button">Start over</button></div><button class="tog" id="learn" type="button" role="switch" aria-labelledby="learnT"></button></div>
@@ -957,6 +975,7 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
 <section id="vYours" class="view" hidden aria-labelledby="yoT"><div class="vhead"><button class="t back" id="yoX" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Closet</button><h2 id="yoT">Your clothes</h2></div>
 <div class="yo"><section><div class="wh"><h3 id="yoMt" aria-live="polite"></h3><div class="arr"><button id="yoP" type="button" aria-label="The month before"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="yoN" type="button" aria-label="The month after"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div><div id="yoD" aria-hidden="true"></div><ul id="yoM"></ul></section>
 <div class="yb"><section id="yoMost"><h3>Most worn</h3><ul></ul></section><section id="yoWait"><h3>Not worn lately</h3><ul></ul></section><section id="yoCol"><h3>Colours</h3><div id="tones" aria-hidden="true"></div><ul></ul></section><p class="note" id="yoNote">Only your own clothes are counted. Add some, and what you wear most and your colours show up here.</p></div></div></section>
+<div id="many" role="group" aria-label="Several pieces" hidden><div class="mh"><b id="manyN" role="status"></b><button class="t" id="manyX" type="button">Done</button></div><div class="ma"><button class="t" type="button" data-do="away"></button><button class="t" type="button" data-do="fav"></button><button class="t" type="button" data-do="out"></button><button class="t" type="button" data-do="gone">Remove</button></div></div>
 <div id="toast" role="status"></div>
 <div class="box" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgT">
   <form class="dbox" id="dlgF" novalidate>
@@ -1078,4 +1097,4 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
     </div>
   </form>
 </div>
-</main><dialog id="picker" aria-labelledby="pickerName"><div class="pop"><div class="popHead"><h2 id="pickerName">Dress for</h2><button id="dismiss" aria-label="Close">×</button></div><div id="options"></div></div></dialog><script type="module" src="app.js?v=43"></script></body></html>
+</main><dialog id="picker" aria-labelledby="pickerName"><div class="pop"><div class="popHead"><h2 id="pickerName">Dress for</h2><button id="dismiss" aria-label="Close">×</button></div><div id="options"></div></div></dialog><script type="module" src="app.js?v=44"></script></body></html>
