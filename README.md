@@ -53,9 +53,9 @@ You add one photo of a jacket, zipped up and laid flat. Almira opens it for you 
   <img src=".github/readme/app.webp" width="100%" alt="The Today screen: an outfit on a round brass rail in a wardrobe, the next ones hanging to its left and right, its pieces with a lock each, and a burgundy Shuffle button.">
 </picture>
 
-Shuffle when you want ideas, or change any piece by hand. **Extras** adds your own hat, belt, bag or watch. **Save** keeps an outfit for later. **Wear it today** remembers what you wore, and later outfits lean towards clothes you haven't worn in a while.
+Shuffle when you want ideas, or change any piece by hand: what goes best with the rest comes first. **Extras** adds your own hat, belt, bag or watch. **Save** keeps an outfit for later. **Wear it today** remembers what you wore, and later outfits lean towards clothes you haven't worn in a while.
 
-**Closet** hangs everything on its own rail: jackets, sweaters, shirts, dresses, jeans, shoes. Press a piece to see how often you've worn it and what with. **Your clothes** shows the month: what you wore, what you planned, and what has been waiting.
+**Closet** hangs everything on its own rail: jackets, sweaters, shirts, dresses, jeans, shoes. Press a piece to see how often you've worn it and what with. **Choose several** puts the summer clothes away in one go. **Your clothes** shows the month: what you wore, what you planned, and what has been waiting.
 
 ## Ask, and it answers
 
@@ -65,7 +65,9 @@ Almira also learns from what you wear and save, and leans that way a little. **C
 
 ## Hang your own clothes
 
-Lay a piece flat, take a photo and add it. Almira cuts out the background, reads the colour and hangs it with the rest. Dresses, jumpsuits and suits have a place too.
+Lay a piece flat, take a photo and add it. Almira cuts out the background, reads the colour and hangs it with the rest. If some of the floor stays behind, rub it out with a finger. Dresses, jumpsuits and suits have a place too.
+
+A whole pile goes quicker: choose up to fifty photos at once, press all the T-shirts and say T-shirt, then the jeans. The names fill in by themselves, and what you don't finish today waits for you.
 
 Add Almira to your Home Screen and it opens like any other app, even without a connection. A Home Screen app can have its own separate closet, so bring your clothes across with a backup.
 
@@ -125,6 +127,8 @@ The file is not locked: anyone who has it can see your photos and log.
 - `more.js`: checking and saving everything that came later
 - `backup.js`: making and restoring a backup
 - `cut.js`: background removal
+- `fix.js`: putting a cut-out right by hand, and cropping
+- `batch.js`: adding many photos at once
 - `samples.js`: the sample clothes
 - `share.js`: the pictures you send to a friend
 - `sheet.js`: windows, which on a phone can be pulled down to close

@@ -1,22 +1,22 @@
-import { makeBatch } from "./batch.js?v=46";
-import { makeFix } from "./fix.js?v=46";
-import { alikePrint, loadImage, loadLarge, cutout, measure, printOf, toBlob, readURL } from "./cut.js?v=46";
-import { blank, cleanBin, cleanIds, FACE, keeper, LARGE, lostPhotos, outfit, photosOf, sameOutfit, unsavedOf, withPiece } from "./data.js?v=46";
-import { merge, packBackup, readBackup } from "./backup.js?v=46";
-import { blankMore, DAYPIC, joinMore, moreKeeper, priceOf, rulesOf, sayCut, takeOut } from "./more.js?v=46";
-import { around, bestFirst, habitsOf, ideas, lookbook, pickOutfit, seeded } from "./pick.js?v=46";
-import { boost, eleven, ENOUGH, evidence, leans, learn, mean, sayings, sentence, usualOf } from "./taste.js?v=46";
-import { CUT, CUT_FOR, KINDS, describe, factsOf, groupOf, grown, looksOf, oddOne, ownFirst, pairsOf, railOf, rails, rater, startVibes, wear } from "./style.js?v=46";
-import { DEMO, FIRST18, T0, B0 } from "./samples.js?v=46";
-import { cloth, draw, extent, isOne, room, tuck } from "./figure.js?v=46";
-import { guessLine, lineOf, shapeFrom } from "./layer.js?v=46";
-import { SORTS, crown, extrasAt, layDown, placeOf, sameOn, sketched, swapped } from "./extras.js?v=46";
-import { makeRail } from "./rail.js?v=46";
-import { makeCord } from "./cord.js?v=46";
-import { ORDER, W, clash, cur, look, makeStage, onlyOne } from "./stage.js?v=46";
-import { LETTERS, askPicture, askWords, laidPicture, rivals, sized, whichOf } from "./share.js?v=46";
-import { begin, sheets } from "./sheet.js?v=46";
-import { addDays, COLOURS, colourName, counts, month, ymd } from "./yours.js?v=46";
+import { makeBatch } from "./batch.js?v=47";
+import { makeFix } from "./fix.js?v=47";
+import { alikePrint, loadImage, loadLarge, cutout, measure, printOf, toBlob, readURL } from "./cut.js?v=47";
+import { blank, cleanBin, cleanIds, FACE, keeper, LARGE, lostPhotos, outfit, photosOf, sameOutfit, unsavedOf, withPiece } from "./data.js?v=47";
+import { merge, packBackup, readBackup } from "./backup.js?v=47";
+import { blankMore, DAYPIC, joinMore, moreKeeper, priceOf, rulesOf, sayCut, takeOut } from "./more.js?v=47";
+import { around, bestFirst, habitsOf, ideas, lookbook, pickOutfit, seeded } from "./pick.js?v=47";
+import { boost, eleven, ENOUGH, evidence, leans, learn, mean, sayings, sentence, usualOf } from "./taste.js?v=47";
+import { CUT, CUT_FOR, KINDS, describe, factsOf, groupOf, grown, looksOf, oddOne, ownFirst, pairsOf, railOf, rails, rater, startVibes, wear } from "./style.js?v=47";
+import { DEMO, FIRST18, T0, B0 } from "./samples.js?v=47";
+import { cloth, draw, extent, isOne, room, tuck } from "./figure.js?v=47";
+import { guessLine, lineOf, shapeFrom } from "./layer.js?v=47";
+import { SORTS, crown, extrasAt, layDown, placeOf, sameOn, sketched, swapped } from "./extras.js?v=47";
+import { makeRail } from "./rail.js?v=47";
+import { makeCord } from "./cord.js?v=47";
+import { ORDER, W, clash, cur, look, makeStage, onlyOne } from "./stage.js?v=47";
+import { LETTERS, askPicture, askWords, laidPicture, rivals, sized, whichOf } from "./share.js?v=47";
+import { begin, sheets } from "./sheet.js?v=47";
+import { addDays, COLOURS, colourName, counts, month, ymd } from "./yours.js?v=47";
 
 const DEMO_ID = new Set(DEMO.map(x => x.id)), SAMPLES = DEMO.filter(x => !x.retired);
 
@@ -421,13 +421,13 @@ const chosen = () => [...MANY.ids].map(id => BY.get(id)).filter(Boolean), isAway
 function allOf_(name, items) { const b = btn("t all", "All", () => { const ids = items.map(x => x.id), full = ids.every(id => MANY.ids.has(id)); for (const id of ids) if (full) MANY.ids.delete(id); else MANY.ids.add(id); manyShow(); }); b.setAttribute("aria-label", "All " + items.length + ": " + name); return b; }
 function manyShow() {
   for (const id of [...MANY.ids]) if (!partsEl.querySelector('.pr[data-id="' + id + '"]')) MANY.ids.delete(id);
-  const l = chosen(), [away, fav, out] = $("many").querySelectorAll(".ma button"); partsEl.classList.add("many"); $("many").hidden = false; $("cMany").hidden = true;
+  const l = chosen(), [away, fav, out] = $("many").querySelectorAll(".ma button"); partsEl.classList.add("many"); document.body.classList.add("picking"); $("many").hidden = false; $("cMany").hidden = true;
   for (const b of partsEl.querySelectorAll(".pr")) { b.setAttribute("aria-pressed", MANY.ids.has(b.dataset.id)); if (!b.querySelector(".ok")) b.insertAdjacentHTML("beforeend", OKAY); }
   setText($("manyN"), l.length ? l.length + " chosen" : "Choose pieces"); setText(away, every_(l, isAway) ? "Bring back" : "Put away"); setText(fav, every_(l, isFav) ? "Not a favourite" : "Favourite"); setText(out, every_(l, x => M.out[x.id]) ? "Suggest again" : "Don't suggest"); for (const b of $("many").querySelectorAll(".ma button")) b.disabled = !l.length;
 }
 const pickOne = id => { if (MANY.ids.has(id)) MANY.ids.delete(id); else MANY.ids.add(id); manyShow(); };
 function manyStart(id) { MANY.on = true; MANY.ids.clear(); if (id) MANY.ids.add(id); manyShow(); if (!id) $("manyX").focus({ preventScroll: true }); watch(); }
-function manyEnd(back) { if (!MANY.on) return; MANY.on = false; MANY.ids.clear(); partsEl.classList.remove("many"); for (const b of partsEl.querySelectorAll(".pr")) { b.removeAttribute("aria-pressed"); const o = b.querySelector(".ok"); if (o) o.remove(); } $("many").hidden = true; $("cMany").hidden = false; watch(); if (back) $("cMany").focus({ preventScroll: true }); }
+function manyEnd(back) { if (!MANY.on) return; MANY.on = false; MANY.ids.clear(); partsEl.classList.remove("many"); document.body.classList.remove("picking"); for (const b of partsEl.querySelectorAll(".pr")) { b.removeAttribute("aria-pressed"); const o = b.querySelector(".ok"); if (o) o.remove(); } $("many").hidden = true; $("cMany").hidden = false; watch(); if (back) $("cMany").focus({ preventScroll: true }); }
 /* What can be done with all of them, each with one Undo that gives every piece back what it had and touches nothing else. */
 function manyDo(what) {
   const l = chosen(), ids = l.map(x => x.id), n = l.length, all = many(n, "piece"), are = n === 1 ? " is " : " are "; if (!n) return; if (what === "gone") { manyEnd(true); removePieces(ids); return; }
@@ -674,7 +674,7 @@ function picksShow() {
   const all = COLOURS.map(c => [c, up_(c), SWATCH[c]]); for (const [k, other, id] of [["like", "avoid", "pkY"], ["avoid", "like", "pkN"]]) chooseLine(id, M.you[k], all, M.you[k].length && up_(listed(M.you[k])), either(k, other, COLOURS));
 }
 /* The style knowledge is large and only needed now and then, so it comes after everything else. */
-let guide = null, fetched = null; const learnStyle = () => fetched = fetched || import("./expert.js?v=46").then(x => { guide = x; youShow(); return x; }, () => { fetched = null; return null; });
+let guide = null, fetched = null; const learnStyle = () => fetched = fetched || import("./expert.js?v=47").then(x => { guide = x; youShow(); return x; }, () => { fetched = null; return null; });
 /* About you: what Rev wants from clothes, and parts to show or soften. All of it is empty until Rev chooses something, and none of it is ever guessed. */
 function youShow() {
   const { goals, show, soften } = M.you; $("abX").hidden = !(goals.length + show.length + soften.length); if (!guide || !$("you_").open) return;
@@ -824,7 +824,7 @@ function answer(id) {
    on: it is open, over the lower part of the first screen, so the outfit stays in view and changes there. want: the quick choice that is pressed, or a goal from About you, as "goal:taller". key: what the answer is about; once that changes it is asked again.
    a: the answer. list, i: its changes and then what can be done with the clothes that are on, and which one shows. back: the outfit from before the change that was tried. not: changes passed over since it was opened. */
 const AK = { on: false, want: null, key: "", a: null, list: [], i: 0, back: null, not: [] }, held = () => ORDER.filter(k => W[k].hold), askFor = () => vibeNow() || vibes().find(v => v.id === usual[partOf(new Date())]) || vibes().find(v => v.id === suits_()) || vibes()[0];
-let coach = null, coming_ = null, expertOf = { key: "", it: null }; const learnCoach = () => coming_ = coming_ || Promise.all([import("./coach.js?v=46"), learnStyle()]).then(([x]) => { coach = x; return x; }, () => { coming_ = null; return null; });
+let coach = null, coming_ = null, expertOf = { key: "", it: null }; const learnCoach = () => coming_ = coming_ || Promise.all([import("./coach.js?v=47"), learnStyle()]).then(([x]) => { coach = x; return x; }, () => { coming_ = null; return null; });
 const laid = () => ({ ...here(), open: !!cur("lay") && W.open, s: W.sho.items.length ? W.sho.i : null, e: ready_(E).map(x => x.id) }), askKey = (x = laid()) => JSON.stringify([x.t, x.b, x.l, !!x.l && x.open, x.s, x.e, askFor().id, AK.want, held(), known_()]), known_ = () => JSON.stringify([pieces(), M.cuts, vibes(), M.never, M.suits, M.out, M.you, M.felt]);
 /* The closet as the coach sees it. What may be suggested is looked up each time, because locks change. */
 let mayAsk = () => true; function theCoach() {
@@ -946,9 +946,9 @@ function clearPhoto(msg) {
 }
 let dBack = null;
 /* An iPhone gives Safari and the Home Screen app a closet each, so clothes had better go straight into the one that stays. */
-const homeFirst = () => !allMine().length && (/iP(hone|ad|od)/.test(navigator.userAgent) || /Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1) && !matchMedia("(display-mode:standalone)").matches && !navigator.standalone;
+const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || /Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1, homeFirst = () => !allMine().length && iOS && !matchMedia("(display-mode:standalone)").matches && !navigator.standalone;
 const enough = () => S.own.filter(x => x.k === "top").length > 2 && S.own.filter(x => x.k === "bot").length > 1 || M.items.filter(isOne).length > 2, clothes_ = () => S.own.length + M.items.filter(isOne).length;
-function openDlg(kind) { D.run++; D.busy = D.reading = false; $("dlgH").hidden = !homeFirst(); D.had = clothes_(); D.ready = enough(); dBack = document.activeElement; D.queue = []; D.added = 0; D.last = null; D.said = kind || null; D.what = ""; clearPhoto(); setKind(kind || "top"); addForm.set(kindOf()); $("dlg").hidden = false; cover(); $("file").focus({ preventScroll: true }); }
+function openDlg(kind) { D.run++; D.busy = D.reading = false; $("dlgH").hidden = !homeFirst(); $("dPaH").hidden = !iOS || !$("dlgH").hidden; D.had = clothes_(); D.ready = enough(); dBack = document.activeElement; D.queue = []; D.added = 0; D.last = null; D.said = kind || null; D.what = ""; clearPhoto(); setKind(kind || "top"); addForm.set(kindOf()); $("dlg").hidden = false; cover(); $("file").focus({ preventScroll: true }); }
 function closeDlg() { D.run++; $("dlg").hidden = true; D.queue = []; D.src = D.res = null; cover(); (dBack && dBack.isConnected ? dBack : $("add")).focus({ preventScroll: true }); settled(); }
 /* Said once the first clothes, or enough of them, are in. */
 function settled() {
@@ -962,7 +962,7 @@ $("dHand").onclick = () => {
   fix.open({ photo: D.src, cut: D.res.canvas, x: D.res.x, y: D.res.y, hand: !!D.hand, left: back, again: c => cutout(c, { tol: +$("tol").value, keep: keepOf(), pair: paired() }), done: r => { if (D.run !== run) return; D.src = r.photo; D.hand = r.hand ? r : null; if (r.hand) document.querySelector('#dlgF input[name=cut][value=cut]').checked = true; addForm.fresh(); compute(false); back(); } });
 };
 /* A picture that was copied somewhere else. On an iPhone, Copy in Photos gives the piece already cut out. */
-$("dPa").hidden = !(navigator.clipboard && navigator.clipboard.read); $("dPaH").hidden = !/iP(hone|ad|od)/.test(navigator.userAgent) && !(/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+$("dPa").hidden = !(navigator.clipboard && navigator.clipboard.read); 
 $("dPaste").onclick = async () => {
   const run = D.run, none = "There is no picture to paste. Copy one first."; try { const got = []; for (const it of await navigator.clipboard.read()) { const t = it.types.find(x => x.startsWith("image/")); if (t) got.push(new File([await it.getType(t)], "pasted", { type: t })); } if (D.run !== run) return; if (got.length) takeFiles(got); else dMsg(none, true); }
   catch (e) { if (D.run === run) dMsg(e && e.name === "NotAllowedError" ? "Almira may not read what you copied. Allow it when the browser asks, or choose the photo instead." : none, true); }
@@ -988,7 +988,7 @@ async function nextPhoto() {
   if (D.run !== run) return; D.reading = false; if (!src) { clearPhoto(); dMsg("That file could not be read as a photo. JPG, PNG and WebP work.", true); setTimeout(() => { if (D.run === run && D.queue.length && !D.src && !D.reading) nextPhoto(); }, 900); return; }
   D.src = src; D.file = f; compute(true);
 }
-function takeFiles(list) { const fs = [...list].filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|heic|heif)$/i.test(f.name)); if (!fs.length) { dMsg("Those are not photos.", true); return; } if (fs.length > 1 && !D.src && !D.busy && !D.reading && !D.queue.length) { D.run++; $("dlg").hidden = true; batch.start(fs); return; } if (D.src && !D.busy) D.queue.unshift(...fs); else D.queue.push(...fs); if (!D.reading && !D.busy) nextPhoto(); }
+function takeFiles(list) { const fs = [...list].filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|heic|heif)$/i.test(f.name)); if (!fs.length) { dMsg("Those are not photos.", true); return; } if (fs.length > 1 && !D.busy && !D.reading && !D.queue.length) { D.run++; $("dlg").hidden = true; batch.start(fs); return; } if (D.src && !D.busy) D.queue.unshift(...fs); else D.queue.push(...fs); if (!D.reading && !D.busy) nextPhoto(); }
 $("file").addEventListener("change", e => { takeFiles(e.target.files); e.target.value = ""; });
 const drop = $("drop");
 drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); }); drop.addEventListener("dragleave", () => drop.classList.remove("over"));
@@ -1011,7 +1011,7 @@ $("dlgF").addEventListener("submit", async e => {
 const batch = makeBatch($("bt"), {
   put: store, get: async k => blobs.get(k) || ((await idb.get(k)) || {}).blob || null, del: keys => { for (const k of keys) idb.del(k).catch(() => { }); }, box, fix, twin: alikeOne, colour: colourName, toast, full: () => toast(NO_ROOM), bin: toBin, unbin: id => { clearTimeout(bin.get(id)); bin.delete(id); binned(id); },
   changed() { waitLine(); cover(); },
-  add(l) { hold(); for (const x of l) have(x.id, x.blob); edit(() => { for (const { id, k, kind, n, m } of l) { (IN_MORE.includes(k) ? M.items : S.own).push({ id, k, c: nextCode(k), n, ...m }); const { n: _, ...usual } = KINDS[k][kind]; S.facts[id] = k === "ext" ? { kind } : { kind, pat: 0, ...usual }; M.since[id] = ymd(new Date()); } }); weighed = ""; weigh(); },
+  add(l) { const first = !clothes_() && l.find(x => x.k === "top" || x.k === "bot" || x.k === "one"); hold(); for (const x of l) have(x.id, x.blob); edit(() => { for (const { id, k, kind, n, m } of l) { (IN_MORE.includes(k) ? M.items : S.own).push({ id, k, c: nextCode(k), n, ...m }); const { n: _, ...usual } = KINDS[k][kind]; S.facts[id] = k === "ext" ? { kind } : { kind, pat: 0, ...usual }; M.since[id] = ymd(new Date()); } }, first ? first.id : undefined); weighed = ""; weigh(); },
   left(n, added) { (dBack && dBack.isConnected ? dBack : $("add")).focus({ preventScroll: true }); if (n) toast(many(n, "photo") + (n === 1 ? " waits" : " wait") + " in Closet until " + (n === 1 ? "it has" : "they have") + " a name.", "Go on", () => batch.open()); else if (!settled() && added) toast(many(added, "piece") + " added"); }
 }); BOXES.bt = batch.close;
 /* Photos that were chosen and have no name yet, also from another time. */

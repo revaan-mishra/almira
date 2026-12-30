@@ -1,6 +1,6 @@
 /* Which outfits suit a vibe. An outfit is described by neutral traits, and a vibe leans towards some of them. No outfit is ever marked as wrong.
    No page or storage in here, so it can be tested on its own (see tests/). */
-import { lab } from "./cut.js?v=46";
+import { lab } from "./cut.js?v=47";
 
 /* What each kind of piece usually is, until Rev says otherwise. fit 1 slim, 3 loose. dress 1 casual, 3 smart. weight 1 light, 3 heavy. pat 0 plain, 1 fine, 2 bold.
    open: it opens at the front, so as a layer it can be worn open. */
@@ -143,18 +143,22 @@ const bulk = (t, l) => l && (l.fit < t.fit || l.weight + t.weight > 4) ? BULK : 
 const THICK = ["knit", "sweat", "hoodie", "cardigan"], SOFT = ["joggers", "leggings"], has = (l, x) => l.includes(x.kind);
 const ODDPAIRS = [["l", "t", (l, t) => has(THICK, l) && has(THICK, t) && l.weight > 1 && t.weight > 1], ["s", "b", (s, b) => has(["formal", "heels"], s) && has([...SOFT, "shorts"], b) || s.kind === "loafers" && has(SOFT, b)],
   ["l", "b", (l, b) => l.kind === "coat" && b.kind === "shorts" || l.kind === "blazer" && has(SOFT, b)], ["l", "t", (l, t) => l.kind === "blazer" && t.kind === "hoodie"]];
-const seldom = (P, o, mine) => { let r = 1; for (const [x, y, odd] of ODDPAIRS) { const a = onIt(P, o, x), b = onIt(P, o, y); if (a && b && odd(a, b) && !mine(a.id, b.id)) r *= SELDOM; } return r; };
-const WHEEL = { t: "top", b: "bot", l: "lay", s: "sho" }, onIt = (P, o, x) => o[x] === null || o[x] === undefined || !P[WHEEL[x]] ? null : P[WHEEL[x]][o[x]];
+const WHEEL = { t: "top", b: "bot", l: "lay", s: "sho" };
+/* What each such pair leaves of the chance, worked out once for all pieces on two wheels, so a Shuffle over twenty thousand outfits stays quick. An outfit -> 1, or less. */
+function seldom(P, mine) {
+  const T = {}; for (const [x, y, odd] of ODDPAIRS) { const A = P[WHEEL[x]] || [], B = P[WHEEL[y]] || [], n = B.length, t = T[x + y] ||= { x, y, n, v: new Float64Array(A.length * n).fill(1), any: false }; A.forEach((a, i) => B.forEach((b, j) => { if (a && b && odd(a, b) && !mine(a.id, b.id)) { t.v[i * n + j] *= SELDOM; t.any = true; } })); }
+  const L = Object.values(T).filter(t => t.any); return o => { let r = 1; for (const { x, y, n, v } of L) { const a = o[x], b = o[y]; if (a !== null && b !== null && a !== undefined && b !== undefined) r *= v[a * n + b]; } return r; };
+}
 /* Whether an outfit holds such a pair. P and mine: as for the rater. */
-export const oddOne = (P, mine = () => false) => o => seldom(P, o, mine) < 1;
+export const oddOne = (P, mine = () => false) => { const rare = seldom(P, mine); return o => rare(o) < 1; };
 /* outfits: [top, bottom, [[layer, open], ...], shoes], as they are saved. Whether two pieces were ever in one of them. */
 export function pairsOf(outfits) { const all = new Set(), key = (a, b) => a < b ? a + "|" + b : b + "|" + a; for (const [t, b, l = [], s] of outfits) { const ids = [t, b, ...l.map(x => x[0]), s].filter(Boolean); ids.forEach((x, i) => { for (let j = 0; j < i; j++) all.add(key(x, ids[j])); }); } return (a, b) => all.has(key(a, b)); }
 /* shared: whether a piece that suits very well gives way to others, which keeps Shuffle lively. The coach asks without it.
    mine: two ids -> whether Rev wore or saved them together, so an odd pair is no longer odd.
    all: every vibe of the same group. An outfit counts for a vibe by how well it suits it and by how much more it suits it than the others, which keeps vibes apart in any closet. */
-export const rater = (vibe, P, all = [], shared = true, mine = () => false) => (list, ds = vibe ? looksOf(list, P) : list) => {
+export const rater = (vibe, P, all = [], shared = true, mine = () => false, rare = seldom(P, mine)) => (list, ds = vibe ? looksOf(list, P) : list) => {
   const c = chances(vibe, ds), rest = vibe ? all.filter(v => v.id !== vibe.id).map(v => chances(v, ds)) : [];
-  let odds = c.map((v, i) => v * Math.pow(v / rest.reduce((sum, r) => sum + r[i], v), OWNS) * (list[i].l === null || !P.lay ? 1 : bulk(P.top[list[i].t], P.lay[list[i].l])) * seldom(P, list[i], mine));
+  let odds = c.map((v, i) => v * Math.pow(v / rest.reduce((sum, r) => sum + r[i], v), OWNS) * (list[i].l === null || !P.lay ? 1 : bulk(P.top[list[i].t], P.lay[list[i].l])) * rare(list[i]));
   if (vibe && shared) for (const of of [o => o.l !== null && P.lay && P.lay[o.l] ? P.lay[o.l].id : P.top[o.t].id, o => (o.b === null ? P.top[o.t] : P.bot[o.b]).id]) odds = even(odds, list.map(of));
   const not = ((vibe && NOT[vibe.id]) || []).filter(k => !(vibe.like || []).some(x => x.d && (x.d.kinds || []).includes(k))); if (not.length) odds = odds.map((v, i) => v * ODD ** ds[i].kinds.filter(k => not.includes(k)).length);
   return odds;

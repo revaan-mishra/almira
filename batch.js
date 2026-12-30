@@ -1,7 +1,7 @@
 /* Many photos at once: all of them on one screen, cut out. Rev presses the T-shirts and says T-shirt, and so on; names fill in by themselves.
    A photo that was chosen is written down at once and waits until it is in the closet or taken out, so nothing is lost when the app closes halfway. */
-import { cutout, loadImage, loadLarge, measure, toBlob } from "./cut.js?v=46";
-import { KINDS } from "./style.js?v=46";
+import { cutout, loadImage, loadLarge, measure, toBlob } from "./cut.js?v=47";
+import { KINDS } from "./style.js?v=47";
 
 export const MOST = 50, WAIT = "almira-wait"; const RAW = "~w", BIG = "~o", PLACES = [["top", "Top"], ["bot", "Bottom"], ["one", "One-piece"], ["lay", "Layer"], ["sho", "Shoes"], ["ext", "Extra"]], TWO = ["socks", "tights", "jewel"];
 const low = t => /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t, up = t => t ? t[0].toUpperCase() + t.slice(1) : t;
@@ -42,13 +42,15 @@ export function makeBatch(box, app) {
   function press(id) { if (chosen.has(id)) chosen.delete(id); else chosen.add(id); if (!chosen.size) mine = false; else if (chosen.size === 1 && !mine) { const x = picked()[0]; tab = x.k || placeFor(x.w, x.h); } show(); }
   const draw = async (id, max) => { const b = await app.get(id); return b ? loadImage(b, max) : null; };
   /* What a cut-out is, once it is made: kept under its own name, with its size and colour. */
-  async function keep(x, r, mode) { const blob = await toBlob(r.canvas), m = measure(r.canvas, "top", mode); if (!(await app.put(x.id, blob))) { app.full(); return false; } drop(x.id); Object.assign(x, { mode, w: m.w, h: m.h, tone: m.tone, v: (x.v || 0) + 1 }); if (r.x === undefined) delete x.at; else x.at = [r.x, r.y]; return true; }
+  async function keep(x, r, mode) { const blob = await toBlob(r.canvas), m = measure(r.canvas, "top", mode); if (!(await app.put(x.id, blob))) { if (!x.raw) app.full(); return false; } drop(x.id); Object.assign(x, { mode, w: m.w, h: m.h, tone: m.tone, v: (x.v || 0) + 1 }); if (r.x === undefined) delete x.at; else x.at = [r.x, r.y]; return true; }
+  /* No room for more: what was read stays, and the rest is left out instead of waiting for ever. Those photos are still where they were chosen. */
+  function noRoom() { const l = all.filter(x => x.raw); all = all.filter(x => !x.raw); for (const x of l) { drop(x.id); app.del([x.id, x.id + RAW, x.id + BIG]); } save(); note = "This browser has no room for more photos. The other " + l.length + (l.length === 1 ? " was" : " were") + " left out."; if (on) show(); }
   /* One photo after the other, so the screen stays quick. The larger copy is made last, and only then does the photo itself go. */
   async function work() {
     const me = ++turn; let bad = 0; for (let x; me === turn && (x = all.find(y => y.raw)); ) {
       let src = null; const f = files.get(x.id) || await app.get(x.id + RAW).catch(() => null); try { src = await loadImage(f); } catch (e) { } if (me !== turn) return; if (!all.includes(x)) continue;
       if (!src) { all = all.filter(y => y !== x); bad++; app.del([x.id, x.id + RAW]); save(); note = (bad === 1 ? "One file" : bad + " files") + " could not be read as a photo. JPG, PNG and WebP work."; if (on) show(); continue; }
-      const r = cutout(src); if (!(await keep(x, r, r.mode))) return; delete x.raw; if (r.note || r.edge || r.mode === "photo") x.look = true; await app.put(x.id + BIG, await loadLarge(f).catch(() => null)); files.delete(x.id); app.del([x.id + RAW]); save(); if (on) show(); await new Promise(r => setTimeout(r));
+      const r = cutout(src); if (!(await keep(x, r, r.mode))) { noRoom(); return; } delete x.raw; if (r.note || r.edge || r.mode === "photo") x.look = true; await app.put(x.id + BIG, await loadLarge(f).catch(() => null)); files.delete(x.id); app.del([x.id + RAW]); save(); if (on) show(); await new Promise(r => setTimeout(r));
     }
   }
   /* Two shoes are two shapes, so a pair is cut out again as one. */

@@ -1,6 +1,6 @@
 /* Fix by hand: a finger rubs out what is left of the background, brings back what the cut-out took away, or crops the photo first.
    Only what is in the photo is ever used; nothing is drawn. */
-import { trimmed } from "./cut.js?v=46";
+import { trimmed } from "./cut.js?v=47";
 
 /* Where a photo of w by h lies in a space: its size and its corner. */
 export function fitted(w, h, W, H) { const s = Math.min(W / w, H / h); return { s, x: (W - w * s) / 2, y: (H - h * s) / 2 }; }
@@ -9,7 +9,7 @@ export const spot = (v, x, y) => [(x - v.x) / v.s, (y - v.y) / v.s];
 /* Closer or further away, around the place x, y. base: the whole photo, which is as far as it goes. */
 export function closer(v, by, x, y, base) { const s = Math.min(base.s * 8, Math.max(base.s, v.s * by)); if (s === base.s) return { ...base }; const [px, py] = spot(v, x, y); return { s, x: x - px * s, y: y - py * s }; }
 /* The crop after its corner (nw, ne, sw or se) was brought to x, y. It stays on the photo and keeps at least LEAST on each side. */
-const LEAST = 60;
+const LEAST = 60, ROOM = 20;                                // ROOM: around the photo, so a finger can take the corners of the crop
 export function cropTo(r, corner, x, y, W, H) {
   let l = r.x, t = r.y, R = r.x + r.w, B = r.y + r.h; if (corner[1] === "w") l = Math.max(0, Math.min(R - LEAST, x)); else R = Math.min(W, Math.max(l + LEAST, x)); if (corner[0] === "n") t = Math.max(0, Math.min(B - LEAST, y)); else B = Math.min(H, Math.max(t + LEAST, y)); return { x: l, y: t, w: R - l, h: B - t };
 }
@@ -20,7 +20,7 @@ const mk = (w, h) => { const c = document.createElement("canvas"); c.width = w; 
 export function makeFix(box, changed = () => { }) {
   const $ = q => box.querySelector(q), view = $("canvas"), pad = $(".pad"), g = view.getContext("2d"), corners = [...box.querySelectorAll(".dot")], size = $("input[type=range]"), msg = $("[aria-live]"); let F = null, raf = 0; const down = new Map();
   const paint = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); }, whole = () => ({ x: 0, y: 0, w: F.photo.width, h: F.photo.height }), brush = () => +size.value / F.v.s;
-  function layout() { if (!F) return; const r = pad.getBoundingClientRect(), d = Math.min(3, window.devicePixelRatio || 1); view.width = Math.max(1, Math.round(r.width * d)); view.height = Math.max(1, Math.round(r.height * d)); F.d = d; F.base = fitted(F.photo.width, F.photo.height, Math.max(40, r.width - 28), Math.max(40, r.height - 28)); F.base.x += 14; F.base.y += 14; F.v = { ...F.base }; paint(); }
+  function layout() { if (!F) return; const r = pad.getBoundingClientRect(), d = Math.min(3, window.devicePixelRatio || 1); view.width = Math.max(1, Math.round(r.width * d)); view.height = Math.max(1, Math.round(r.height * d)); F.d = d; F.base = fitted(F.photo.width, F.photo.height, Math.max(40, r.width - 2 * ROOM), Math.max(40, r.height - 2 * ROOM)); F.base.x += ROOM; F.base.y += ROOM; F.v = { ...F.base }; draw(); }
   function draw() {
     if (!F) return; const { v, d, photo, art, mode, rect } = F; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, view.width, view.height); g.setTransform(d * v.s, 0, 0, d * v.s, d * v.x, d * v.y); g.imageSmoothingQuality = "high";
     if (mode === "crop") { g.globalAlpha = .28; g.drawImage(photo, 0, 0); g.globalAlpha = 1; g.drawImage(photo, rect.x, rect.y, rect.w, rect.h, rect.x, rect.y, rect.w, rect.h); g.strokeStyle = "#28201e"; g.lineWidth = 1.5 / v.s; g.strokeRect(rect.x, rect.y, rect.w, rect.h); for (const b of corners) { const c = b.dataset.c; b.style.left = v.x + (rect.x + (c[1] === "w" ? 0 : rect.w)) * v.s + "px"; b.style.top = v.y + (rect.y + (c[0] === "n" ? 0 : rect.h)) * v.s + "px"; } return; }
@@ -35,7 +35,7 @@ export function makeFix(box, changed = () => { }) {
   const keep = () => { F.past.push({ photo: F.photo, cut: F.cut, strokes: [...F.strokes], hand: F.hand, fresh: F.fresh }); if (F.past.length > 60) F.past.shift(); };
   /* The crop counts once another tool is chosen, or at Done. The piece is then cut out again from what is left. */
   function cropped() { const r = F.rect, w = whole(); if (r.x < 1 && r.y < 1 && r.w > w.w - 1 && r.h > w.h - 1) return; keep(); const c = mk(Math.round(r.w), Math.round(r.h)); c.getContext("2d").drawImage(F.photo, r.x, r.y, r.w, r.h, 0, 0, c.width, c.height); base(c, F.again(c)); F.hand = false; F.fresh = false; F.changed = true; layout(); }
-  function tool(m) { if (F.mode === "crop" && m !== "crop") cropped(); F.mode = m; F.at = null; F.rect = whole(); if (m === "crop") F.v = { ...F.base }; buttons(); paint(); }
+  function tool(m) { if (F.mode === "crop" && m !== "crop") cropped(); F.mode = m; F.at = null; F.rect = whole(); if (m === "crop") F.v = { ...F.base }; buttons(); draw(); }
   const at = e => { const r = pad.getBoundingClientRect(); return [e.clientX - r.x, e.clientY - r.y]; };
   pad.addEventListener("pointerdown", e => {
     if (!F || e.button || e.target.closest(".dot")) return; e.preventDefault(); try { pad.setPointerCapture(e.pointerId); } catch (x) { } down.set(e.pointerId, at(e));
