@@ -7,7 +7,7 @@
 <link rel="icon" href="favicon.ico" sizes="32x32"><link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f8f5f0"><meta name="color-scheme" content="only light"><meta name="apple-mobile-web-app-title" content="Almira">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Almira"><meta property="og:title" content="Can't decide what to wear?"><meta property="og:description" content="Almira makes outfits from the clothes you own. Free and private: your photos stay in your browser."><meta property="og:url" content="https://revaan-mishra.github.io/almira/"><meta property="og:image" content="https://revaan-mishra.github.io/almira/icons/card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Almira. Three outfits made from one closet."><meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="modulepreload" href="app.js?v=47"><link rel="modulepreload" href="cut.js?v=47"><link rel="modulepreload" href="fix.js?v=47"><link rel="modulepreload" href="batch.js?v=47"><link rel="modulepreload" href="data.js?v=47"><link rel="modulepreload" href="more.js?v=47"><link rel="modulepreload" href="backup.js?v=47"><link rel="modulepreload" href="pick.js?v=47"><link rel="modulepreload" href="style.js?v=47"><link rel="modulepreload" href="taste.js?v=47"><link rel="modulepreload" href="yours.js?v=47"><link rel="modulepreload" href="samples.js?v=47"><link rel="modulepreload" href="figure.js?v=47"><link rel="modulepreload" href="layer.js?v=47"><link rel="modulepreload" href="stage.js?v=47"><link rel="modulepreload" href="rail.js?v=47"><link rel="modulepreload" href="cord.js?v=47"><link rel="modulepreload" href="extras.js?v=47"><link rel="modulepreload" href="drag.js?v=47"><link rel="modulepreload" href="share.js?v=47"><link rel="modulepreload" href="sheet.js?v=47"><style>
+<link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="modulepreload" href="app.js?v=48"><link rel="modulepreload" href="cut.js?v=48"><link rel="modulepreload" href="data.js?v=48"><link rel="modulepreload" href="more.js?v=48"><link rel="modulepreload" href="backup.js?v=48"><link rel="modulepreload" href="pick.js?v=48"><link rel="modulepreload" href="style.js?v=48"><link rel="modulepreload" href="taste.js?v=48"><link rel="modulepreload" href="yours.js?v=48"><link rel="modulepreload" href="samples.js?v=48"><link rel="modulepreload" href="figure.js?v=48"><link rel="modulepreload" href="layer.js?v=48"><link rel="modulepreload" href="stage.js?v=48"><link rel="modulepreload" href="rail.js?v=48"><link rel="modulepreload" href="cord.js?v=48"><link rel="modulepreload" href="extras.js?v=48"><link rel="modulepreload" href="drag.js?v=48"><link rel="modulepreload" href="share.js?v=48"><link rel="modulepreload" href="sheet.js?v=48"><style>
 /* ── What everything shares ── */
 @font-face{font-family:Mona;src:url(fonts/mona-sans.woff2) format("woff2");font-weight:200 900;font-stretch:75% 125%;font-display:swap}
 :root{color-scheme:only light;--ink3:#879094;--wash:#93392a;--ease:cubic-bezier(.2,.7,.2,1);--nav:0px;--photo:none;--side:clamp(24px,5vw,90px);--paper:#f8f5f0;--slab:#efebe4;--ink:#28201e;--ink2:#665b55;--line:#49383229;--signal:#562d39;--pine:#562d39;--brushed:#9e7a57;--walnut:url("img/studio-walnut.webp");--serif:Baskerville, "Times New Roman", serif;--head:68px}
@@ -551,7 +551,7 @@ details.row .chips input:checked+span{background:var(--ink)}
 #bt .fh h2:focus{outline:none}
 #bt .pri:disabled{opacity:.4;cursor:default}
 #btL{overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:12px 10px;align-content:start;margin:0;padding:16px 20px 24px;background:var(--paper);border-block:1px solid var(--line);list-style:none}
-#btL button{position:relative;display:block;width:100%;aspect-ratio:1;border-radius:8px;background:var(--slab);-webkit-touch-callout:none}
+#btL button{touch-action:pan-y;position:relative;display:block;width:100%;aspect-ratio:1;border-radius:8px;background:var(--slab);-webkit-touch-callout:none}
 #btL button[aria-pressed=true]{box-shadow:0 0 0 2px var(--signal)}
 #btL img{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);object-fit:contain}
 #btL .ok{position:absolute;left:6px;top:6px;width:22px;height:22px}
@@ -567,7 +567,7 @@ details.row .chips input:checked+span{background:var(--ink)}
 #btK label span{white-space:nowrap;padding-inline:4px;font-size:14px}
 #btC{display:flex;gap:6px;overflow-x:auto;margin-inline:-20px;padding:2px 20px;scrollbar-width:none}
 #btC button{flex:none;min-height:42px;padding:0 14px;border-radius:4px;background:var(--paper);white-space:nowrap}
-#btC button:disabled{color:var(--ink3);cursor:default}
+#btC button:disabled{color:var(--ink3);cursor:default}#btC button[aria-pressed=true]{background:var(--ink);color:#f1f3f2}
 #btA{display:flex;gap:8px 16px;min-height:40px}
 #btA .t{font-size:14px}
 #btA button:last-child{margin-left:auto}
@@ -1172,4 +1172,4 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
     <div id="btC" role="group" aria-label="Which kind"></div>
     <div id="btA"><button class="t" type="button">Choose the rest</button><button class="t" type="button">Fix by hand</button><button class="t" type="button">Take out</button></div></div>
 </div>
-</main><dialog id="picker" aria-labelledby="pickerName"><div class="pop"><div class="popHead"><h2 id="pickerName">Dress for</h2><button id="dismiss" aria-label="Close">×</button></div><div id="options"></div></div></dialog><script type="module" src="app.js?v=47"></script></body></html>
+</main><dialog id="picker" aria-labelledby="pickerName"><div class="pop"><div class="popHead"><h2 id="pickerName">Dress for</h2><button id="dismiss" aria-label="Close">×</button></div><div id="options"></div></div></dialog><script type="module" src="app.js?v=48"></script></body></html>

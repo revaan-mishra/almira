@@ -1,6 +1,8 @@
-/* Cut a garment out of a photo, in the browser, with no model to download.
-   The background is learned from the photo's border, then flooded inward from the edges until the colour changes.
-   Works on a plain floor, bed or wall; a dark piece on a dark sofa will not separate, and the caller is told. */
+/* Cut a garment out of a photo, in the browser, with no model to download. Where it ends is found in outline.js; here the photo is read and the edge is made fine.
+   Best on a plain floor, bed or wall. */
+let outline = null, GUESS = 0, coming = null;
+/* The part that finds the outline comes later than the app itself, which starts sooner that way. Whoever has a photo from loadImage also has this part, or was offline. */
+export const cutReady = () => coming = coming || import("./outline.js?v=48").then(m => { ({ outline, GUESS } = m); return true; }, () => { coming = null; return false; });
 
 const LUT = new Float32Array(256);
 for (let i = 0; i < 256; i++) { const c = i / 255; LUT[i] = c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); }
@@ -22,7 +24,7 @@ const median = a => { a.sort(); return a.length ? a[a.length >> 1] : 0; };
 
 /* A photo file as a canvas no larger than `max` on its long side, turned the way the camera held it. */
 export async function loadImage(file, max = 720) {
-  let src;
+  let src; const late = cutReady();
   try { src = await createImageBitmap(file, { imageOrientation: "from-image" }); }
   catch (e) {
     src = await new Promise((res, rej) => { const im = new Image(), u = URL.createObjectURL(file); im.onload = () => { URL.revokeObjectURL(u); res(im); }; im.onerror = () => { URL.revokeObjectURL(u); rej(new Error("decode")); }; im.src = u; });
@@ -31,54 +33,21 @@ export async function loadImage(file, max = 720) {
   if (!W || !H) throw new Error("decode");
   const s = Math.min(1, max / Math.max(W, H)), c = mk(Math.max(8, Math.round(W * s)), Math.max(8, Math.round(H * s))), x = ctx2(c);
   x.imageSmoothingQuality = "high"; x.drawImage(src, 0, 0, c.width, c.height);
-  if (src.close) src.close();
+  if (src.close) src.close(); await late;
   return c;
 }
 
-function kmeans(P, n, k) {
-  const C = new Float32Array(k * 3), cnt = new Int32Array(k), as = new Uint8Array(n);
-  let m0 = 0, m1 = 0, m2 = 0; for (let i = 0; i < n; i++) { m0 += P[i * 3]; m1 += P[i * 3 + 1]; m2 += P[i * 3 + 2]; }
-  C[0] = m0 / n; C[1] = m1 / n; C[2] = m2 / n;
-  const dmin = new Float32Array(n).fill(1e9);
-  for (let c = 1; c < k; c++) {                         // farthest-point start, so a second floor or a wall gets its own centre
-    let best = 0, bi = 0;
-    for (let i = 0; i < n; i++) { const a = P[i * 3] - C[c * 3 - 3], b = P[i * 3 + 1] - C[c * 3 - 2], d = P[i * 3 + 2] - C[c * 3 - 1], q = a * a + b * b + d * d; if (q < dmin[i]) dmin[i] = q; if (dmin[i] > best) { best = dmin[i]; bi = i; } }
-    C[c * 3] = P[bi * 3]; C[c * 3 + 1] = P[bi * 3 + 1]; C[c * 3 + 2] = P[bi * 3 + 2];
-  }
-  for (let it = 0; it < 7; it++) {
-    const S = new Float32Array(k * 3); cnt.fill(0);
-    for (let i = 0; i < n; i++) { let bq = 1e9, bc = 0; for (let c = 0; c < k; c++) { const a = P[i * 3] - C[c * 3], b = P[i * 3 + 1] - C[c * 3 + 1], d = P[i * 3 + 2] - C[c * 3 + 2], q = a * a + b * b + d * d; if (q < bq) { bq = q; bc = c; } } as[i] = bc; cnt[bc]++; S[bc * 3] += P[i * 3]; S[bc * 3 + 1] += P[i * 3 + 1]; S[bc * 3 + 2] += P[i * 3 + 2]; }
-    for (let c = 0; c < k; c++) if (cnt[c]) { C[c * 3] = S[c * 3] / cnt[c]; C[c * 3 + 1] = S[c * 3 + 1] / cnt[c]; C[c * 3 + 2] = S[c * 3 + 2] / cnt[c]; }
-  }
-  return { C, cnt };
-}
-
-function largest(M, w, h, pair) {                         // keep the biggest 4-connected blob, and with pair a second one of about its size: the other shoe
-  const lab_ = new Int32Array(w * h), st = new Int32Array(w * h); let best = 0, bl = 0, cur = 0, next = 0, nl = 0;
-  for (let i = 0; i < w * h; i++) {
-    if (!M[i] || lab_[i]) continue; cur++; let n = 0, sp = 0; st[sp++] = i; lab_[i] = cur;
-    while (sp) { const p = st[--sp], x = p % w; n++;
-      if (x > 0 && M[p - 1] && !lab_[p - 1]) { lab_[p - 1] = cur; st[sp++] = p - 1; }
-      if (x < w - 1 && M[p + 1] && !lab_[p + 1]) { lab_[p + 1] = cur; st[sp++] = p + 1; }
-      if (p >= w && M[p - w] && !lab_[p - w]) { lab_[p - w] = cur; st[sp++] = p - w; }
-      if (p < w * h - w && M[p + w] && !lab_[p + w]) { lab_[p + w] = cur; st[sp++] = p + w; } }
-    if (n > best) { next = best; nl = bl; best = n; bl = cur; } else if (n > next) { next = n; nl = cur; }
-  }
-  const two = pair && next > best * .45; for (let i = 0; i < w * h; i++) M[i] = bl && (lab_[i] === bl || two && lab_[i] === nl) ? 1 : 0;
-  return best + (two ? next : 0);
-}
-function morph(M, w, h, grow) {                           // 3×3 dilate (grow) or erode
-  const O = new Uint8Array(w * h);
+/* What each of w by h spots of a photo looks like: its light, its two colours, and how lively it is up close, which tells wool from a floor of the same colour. px: the photo itself, W by H. */
+function looks(src, px, W, H, w, h) {
+  const c = mk(w, h), x_ = ctx2(c); x_.imageSmoothingQuality = "high"; x_.drawImage(src, 0, 0, w, h); const d = x_.getImageData(0, 0, w, h).data, raw = new Float32Array(w * h * 3), F = new Float32Array(w * h * 4), g = new Float32Array(W * H); for (let i = 0; i < w * h; i++) lab(d[i * 4], d[i * 4 + 1], d[i * 4 + 2], raw, i * 3); for (let i = 0; i < W * H; i++) g[i] = .3 * px[i * 4] + .59 * px[i * 4 + 1] + .11 * px[i * 4 + 2];
+  const C = new Float32Array(w * h * 3); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let k = 0, s = 0, q = 0; const X0 = Math.floor(x * W / w), X1 = Math.max(X0 + 1, Math.floor((x + 1) * W / w)), Y0 = Math.floor(y * H / h), Y1 = Math.max(Y0 + 1, Math.floor((y + 1) * H / h)); for (let Y = Y0; Y < Y1; Y++) for (let i = Y * W + X0; i < Y * W + X1; i++) { const v = g[i]; k++; s += v; q += v * v; } const o = (y * w + x) * 3; C[o] = k; C[o + 1] = s; C[o + 2] = q; }
+  /* Each spot is read from the calmest of the four small squares it is a corner of, so an edge beside it does not count as weave and colours do not run into each other. */
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    let v = grow ? 0 : 1;
-    for (let dy = -1; dy <= 1 && (grow ? !v : v); dy++) for (let dx = -1; dx <= 1; dx++) {
-      const X = x + dx, Y = y + dy, q = X >= 0 && Y >= 0 && X < w && Y < h ? M[Y * w + X] : 0;
-      if (grow ? q : !q) { v = grow ? 1 : 0; break; }
-    }
-    O[y * w + x] = v;
-  }
-  return O;
+    let least = 1e18, X = x, Y = y; for (const Y1 of [y - 1, y]) for (const X1 of [x - 1, x]) { if (X1 < 0 || Y1 < 0 || X1 + 1 >= w || Y1 + 1 >= h) continue; let k = 0, s = 0, q = 0; for (const o of [Y1 * w + X1, Y1 * w + X1 + 1, (Y1 + 1) * w + X1, (Y1 + 1) * w + X1 + 1]) { k += C[o * 3]; s += C[o * 3 + 1]; q += C[o * 3 + 2]; } const v = q / k - (s / k) ** 2; if (v < least) { least = v; X = X1; Y = Y1; } }
+    const i = (y * w + x) * 4, l = [Y * w + X, Y * w + Math.min(w - 1, X + 1), Math.min(h - 1, Y + 1) * w + X, Math.min(h - 1, Y + 1) * w + Math.min(w - 1, X + 1)]; for (let d = 0; d < 3; d++) F[i + d] = (raw[l[0] * 3 + d] + raw[l[1] * 3 + d] + raw[l[2] * 3 + d] + raw[l[3] * 3 + d]) / 4; F[i + 3] = 6 * Math.log(1 + Math.sqrt(Math.max(0, least)));
+  } return { F, raw };
 }
+const LAST = new WeakMap();                                // photo -> what was learned from it
 
 /* src: canvas from loadImage. tol 0..100, 50 = automatic. keep: leave the photo whole. pair: two shoes, not one piece.
    Returns {canvas, mode: "cut" | "alpha" | "photo", note, x, y}; x, y: where the corner of the canvas was in the photo. */
@@ -98,72 +67,26 @@ export function cutout(src, { tol = 50, keep = false, pair = false } = {}) {
   let tr = 0, tn = 0; for (let i = 3; i < px.length; i += 28) { tn++; if (px[i] < 200) tr++; }
   if (tr / tn > .03) { const A = new Uint8ClampedArray(W * H); for (let i = 0; i < W * H; i++) A[i] = px[i * 4 + 3]; return crop(A, "alpha"); }
 
+  if (!outline) return whole("Almira could not load the part that cuts clothes out. Try again when you are online.");
   // work small: the shape is found at about 300 px and snapped to the full photo afterwards
-  const s = Math.min(1, 300 / Math.max(W, H)), w = Math.max(8, Math.round(W * s)), h = Math.max(8, Math.round(H * s));
-  const sc = mk(w, h), sx = ctx2(sc); sx.imageSmoothingQuality = "high"; sx.drawImage(src, 0, 0, w, h);
-  const sd = sx.getImageData(0, 0, w, h).data, raw = new Float32Array(w * h * 3), Lb = new Float32Array(w * h * 3);
-  for (let i = 0; i < w * h; i++) lab(sd[i * 4], sd[i * 4 + 1], sd[i * 4 + 2], raw, i * 3);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {   // soften weave and grain
-    let a = 0, b = 0, c = 0, n = 0;
-    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const j = (Y * w + X) * 3; a += raw[j]; b += raw[j + 1]; c += raw[j + 2]; n++; }
-    const i = (y * w + x) * 3; Lb[i] = a / n; Lb[i + 1] = b / n; Lb[i + 2] = c / n;
-  }
-  const N = w * h, K = 4;
-  const dist = (C, c, L, a, b) => { const dl = (C[c * 3] - L) * .6, da = C[c * 3 + 1] - a, db = C[c * 3 + 2] - b; return Math.sqrt(dl * dl + da * da + db * db); };
-  const pick = idx => { const P = new Float32Array(idx.length * 3); for (let i = 0; i < idx.length; i++) { P[i * 3] = Lb[idx[i] * 3]; P[i * 3 + 1] = Lb[idx[i] * 3 + 1]; P[i * 3 + 2] = Lb[idx[i] * 3 + 2]; } return P; };
-  const model = (idx, k, minShare) => { const P = pick(idx), { C, cnt } = kmeans(P, idx.length, k), keep = []; for (let c = 0; c < k; c++) if (cnt[c] / idx.length >= minShare) keep.push(c); return { C, keep, cnt, n: idx.length }; };
-  const near = (M, i) => { let q = 1e9; for (const c of M.keep) { const d = dist(M.C, c, Lb[i * 3], Lb[i * 3 + 1], Lb[i * 3 + 2]); if (d < q) q = d; } return q; };
-  // flood inward from the photo's edges through every pixel `pass` lets through; what is left is the piece
-  const carve = pass => {
-    const seen = new Uint8Array(N), st = new Int32Array(N); let sp = 0;
-    const push = i => { if (!seen[i] && pass(i)) { seen[i] = 1; st[sp++] = i; } };
-    for (let x = 0; x < w; x++) { push(x); push((h - 1) * w + x); }
-    for (let y = 0; y < h; y++) { push(y * w); push(y * w + w - 1); }
-    while (sp) { const p = st[--sp], x = p % w; if (x > 0) push(p - 1); if (x < w - 1) push(p + 1); if (p >= w) push(p - w); if (p < N - w) push(p + w); }
-    let M = new Uint8Array(N); for (let i = 0; i < N; i++) M[i] = seen[i] ? 0 : 1;
-    M = morph(M, w, h, false); const area = largest(M, w, h, pair); M = morph(M, w, h, true);
-    return { M, frac: area / N };
-  };
-  // first guess: background is what the border shows, the piece is what the middle shows
-  const m = Math.max(2, Math.round(.035 * Math.min(w, h))), bi = [], ci = [];
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { if (x < m || y < m || x >= w - m || y >= h - m) bi.push(y * w + x); else if (x > w * .36 && x < w * .64 && y > h * .3 && y < h * .7) ci.push(y * w + x); }
-  let FG = model(ci, 3, .12), BG = model(bi, K, .1);
-  BG.keep = BG.keep.filter(c => { let q = 1e9; for (const f of FG.keep) { const d = dist(BG.C, c, FG.C[f * 3], FG.C[f * 3 + 1], FG.C[f * 3 + 2]); if (d < q) q = d; } return q > 7 || BG.cnt[c] / BG.n > .5; });
-  if (!BG.keep.length) return whole("The piece and the background are too close in colour to separate, so the whole photo is kept. A plain floor or bed sheet works best.");
-  const lean = Math.pow(2, (tol - 50) / 34);
-  let r = carve(i => { const b = near(BG, i); return b < 30 * lean && b < near(FG, i) * lean; });
-  // second look: relearn both from the first cut, so cuffs, stripes and a second floor are judged by what they turned out to be
-  if (r.frac > .03 && r.frac < .97) {
-    const inner = morph(morph(r.M, w, h, false), w, h, false), outer = morph(morph(r.M, w, h, true), w, h, true), fi = [], oi = [];
-    for (let i = 0; i < N; i++) { if (inner[i]) fi.push(i); else if (!outer[i]) oi.push(i); }
-    if (fi.length > 60 && oi.length > 60) {
-      FG = model(fi, 4, .04); BG = model(oi, 5, .03);
-      r = carve(i => near(BG, i) < near(FG, i) * lean);
-    }
-  }
-  const M = r.M, frac = r.frac; let out = 0; for (let x = 0; x < w; x++) out += M[x] + M[(h - 1) * w + x]; for (let y = 0; y < h; y++) out += M[y * w] + M[y * w + w - 1];      // how much of the photo's border is cloth: more than a little, and the piece goes on outside it
-  if (frac > .93) return whole("The piece and the background are too close in colour to separate, so the whole photo is kept. A plain floor or bed sheet works best.");
-  if (frac < .03) return whole("Nothing stood out from the background, so the whole photo is kept.");
+  const s = Math.min(1, 300 / Math.max(W, H)), w = Math.max(8, Math.round(W * s)), h = Math.max(8, Math.round(H * s)), bias = Math.log(2) * 3 * (tol - 50) / 34; let was = LAST.get(src);
+  if (!was || was.pair !== pair) { const { F, raw } = looks(src, px, W, H, w, h); LAST.set(src, was = { pair, raw, r: outline(F, w, h, { pair }) }); }      // the slider asks again and again about the same photo
+  const { raw } = was, r = was.r && (bias ? was.r.again(bias) : was.r); if (!r || r.frac < .012) return whole("Nothing stood out from the background, so the whole photo is kept.");
+  if (was.r.sure < GUESS) return whole("The piece fills this photo, or looks too much like what is behind it, so the whole photo is kept. Take it from further away, on a plain floor or bed sheet.");
+  if (r.frac > .9) return whole("The piece and the background are too close in colour to separate, so the whole photo is kept. A plain floor or bed sheet works best.");
+  const M = r.M; let out = 0; for (let x = 0; x < w; x++) out += M[x] + M[(h - 1) * w + x]; for (let y = 0; y < h; y++) out += M[y * w] + M[y * w + w - 1];      // how much of the photo's border is cloth: more than a little, and the piece goes on outside it
 
-  // back to full size: scale the mask up, then let each edge pixel's own colour decide which side it is on
-  const mc = mk(w, h), mx = ctx2(mc), mi = mx.createImageData(w, h);
-  for (let i = 0; i < w * h; i++) { mi.data[i * 4] = mi.data[i * 4 + 1] = mi.data[i * 4 + 2] = 255; mi.data[i * 4 + 3] = M[i] ? 255 : 0; }
-  mx.putImageData(mi, 0, 0);
-  const uc = mk(W, H), ux = ctx2(uc); ux.imageSmoothingQuality = "high"; ux.drawImage(mc, 0, 0, W, H);
-  const ua = ux.getImageData(0, 0, W, H).data, A = new Uint8ClampedArray(W * H), t3 = new Float32Array(3);
+  // back to full size: scale the mask up, then let each pixel on the edge say which side it is on, by the colours just inside and just outside of there
+  const mc = mk(w, h), mx = ctx2(mc), mi = mx.createImageData(w, h); for (let i = 0; i < w * h; i++) { mi.data[i * 4] = mi.data[i * 4 + 1] = mi.data[i * 4 + 2] = 255; mi.data[i * 4 + 3] = M[i] ? 255 : 0; } mx.putImageData(mi, 0, 0);
+  const uc = mk(W, H), ux = ctx2(uc); ux.imageSmoothingQuality = "high"; ux.drawImage(mc, 0, 0, W, H); const ua = ux.getImageData(0, 0, W, H).data, A = new Uint8ClampedArray(W * H), t3 = new Float32Array(3), sides = new Map(), R = 5;
+  const side = at => { let v = sides.get(at); if (v) return v; const x = at % w, y = at / w | 0; v = new Float32Array(8); for (let Y = Math.max(0, y - R); Y <= Math.min(h - 1, y + R); Y++) for (let X = Math.max(0, x - R); X <= Math.min(w - 1, x + R); X++) { const i = Y * w + X, o = M[i] ? 0 : 4; if (X > 0 && M[i - 1] !== M[i] || X < w - 1 && M[i + 1] !== M[i] || Y > 0 && M[i - w] !== M[i] || Y < h - 1 && M[i + w] !== M[i]) continue; v[o] += raw[i * 3]; v[o + 1] += raw[i * 3 + 1]; v[o + 2] += raw[i * 3 + 2]; v[o + 3]++; } for (const o of [0, 4]) if (v[o + 3]) for (let k = 0; k < 3; k++) v[o + k] /= v[o + 3]; sides.set(at, v); return v; };
   for (let i = 0; i < W * H; i++) {
-    const a = ua[i * 4 + 3];
-    if (a < 12) A[i] = 0; else if (a > 243) A[i] = 255;
-    else {
-      lab(px[i * 4], px[i * 4 + 1], px[i * 4 + 2], t3, 0);
-      let qb = 1e9, qf = 1e9;
-      for (const c of BG.keep) { const d = dist(BG.C, c, t3[0], t3[1], t3[2]); if (d < qb) qb = d; }
-      for (const c of FG.keep) { const d = dist(FG.C, c, t3[0], t3[1], t3[2]); if (d < qf) qf = d; }
-      const own = Math.max(0, Math.min(1, .5 + (qb - qf * lean) / 7)), nearIn = Math.max(0, Math.min(1, (a - 12) / 96));
-      A[i] = Math.round(255 * Math.max(own * nearIn, (a - 150) / 105));
-    }
+    const a = ua[i * 4 + 3]; if (a < 12) continue; if (a > 243) { A[i] = 255; continue; }
+    const v = side(Math.min(h - 1, Math.floor((i / W | 0) * h / H)) * w + Math.min(w - 1, Math.floor(i % W * w / W))), dl = v[0] - v[4], da = v[1] - v[5], db = v[2] - v[6], far = dl * dl + da * da + db * db; let own = a / 255;
+    if (v[3] && v[7] && far > 9) { lab(px[i * 4], px[i * 4 + 1], px[i * 4 + 2], t3, 0); const t = ((t3[0] - v[4]) * dl + (t3[1] - v[5]) * da + (t3[2] - v[6]) * db) / far, sure = Math.min(1, Math.sqrt(far) / 16); own = sure * Math.max(0, Math.min(1, .5 + (t - .5) * 1.5)) + (1 - sure) * own; }
+    A[i] = Math.round(255 * Math.max(own * Math.min(1, (a - 12) / 96), (a - 150) / 105));
   }
-  return { ...crop(A, "cut"), edge: out > .08 * Math.min(w, h) };
+  return { ...crop(A, "cut"), edge: out > .08 * Math.min(w, h), unsure: was.r.sure < 1 };
 }
 
 /* What the wheels and the colour map need to know about a cut-out: its tone, where its body or waistband sits, how wide that is. */

@@ -1,5 +1,5 @@
 /* What Rev has and wears, in pictures and plain words. Nothing here judges. No page or storage in here, so it can be tested on its own (see tests/). */
-import { lab } from "./cut.js?v=47";
+import { lab } from "./cut.js?v=48";
 
 export const COLOURS = ["black", "white", "grey", "navy", "blue", "green", "brown", "beige", "red", "pink", "purple", "yellow", "orange"];
 /* What people would call a colour. tone: "#rrggbb", the middle of a piece. */

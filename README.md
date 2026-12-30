@@ -126,7 +126,8 @@ The file is not locked: anyone who has it can see your photos and log.
 - `data.js`: checking and saving the closet and the log
 - `more.js`: checking and saving everything that came later
 - `backup.js`: making and restoring a backup
-- `cut.js`: background removal
+- `cut.js`: background removal: reads the photo and makes the edge fine
+- `outline.js`: finds where a piece ends, loaded with the first photo
 - `fix.js`: putting a cut-out right by hand, and cropping
 - `batch.js`: adding many photos at once
 - `samples.js`: the sample clothes
