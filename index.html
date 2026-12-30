@@ -7,7 +7,7 @@
 <link rel="icon" href="favicon.ico" sizes="32x32"><link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f8f5f0"><meta name="color-scheme" content="only light"><meta name="apple-mobile-web-app-title" content="Almira">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Almira"><meta property="og:title" content="Can't decide what to wear?"><meta property="og:description" content="Almira makes outfits from the clothes you own. Free and private: your photos stay in your browser."><meta property="og:url" content="https://revaan-mishra.github.io/almira/"><meta property="og:image" content="https://revaan-mishra.github.io/almira/icons/card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Almira. Three outfits made from one closet."><meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="modulepreload" href="app.js?v=48"><link rel="modulepreload" href="cut.js?v=48"><link rel="modulepreload" href="data.js?v=48"><link rel="modulepreload" href="more.js?v=48"><link rel="modulepreload" href="backup.js?v=48"><link rel="modulepreload" href="pick.js?v=48"><link rel="modulepreload" href="style.js?v=48"><link rel="modulepreload" href="taste.js?v=48"><link rel="modulepreload" href="yours.js?v=48"><link rel="modulepreload" href="samples.js?v=48"><link rel="modulepreload" href="figure.js?v=48"><link rel="modulepreload" href="layer.js?v=48"><link rel="modulepreload" href="stage.js?v=48"><link rel="modulepreload" href="rail.js?v=48"><link rel="modulepreload" href="cord.js?v=48"><link rel="modulepreload" href="extras.js?v=48"><link rel="modulepreload" href="drag.js?v=48"><link rel="modulepreload" href="share.js?v=48"><link rel="modulepreload" href="sheet.js?v=48"><style>
+<link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin><link rel="modulepreload" href="app.js?v=49"><link rel="modulepreload" href="cut.js?v=49"><link rel="modulepreload" href="data.js?v=49"><link rel="modulepreload" href="more.js?v=49"><link rel="modulepreload" href="backup.js?v=49"><link rel="modulepreload" href="pick.js?v=49"><link rel="modulepreload" href="style.js?v=49"><link rel="modulepreload" href="taste.js?v=49"><link rel="modulepreload" href="yours.js?v=49"><link rel="modulepreload" href="samples.js?v=49"><link rel="modulepreload" href="figure.js?v=49"><link rel="modulepreload" href="layer.js?v=49"><link rel="modulepreload" href="stage.js?v=49"><link rel="modulepreload" href="rail.js?v=49"><link rel="modulepreload" href="cord.js?v=49"><link rel="modulepreload" href="extras.js?v=49"><link rel="modulepreload" href="drag.js?v=49"><link rel="modulepreload" href="share.js?v=49"><link rel="modulepreload" href="sheet.js?v=49"><style>
 /* ── What everything shares ── */
 @font-face{font-family:Mona;src:url(fonts/mona-sans.woff2) format("woff2");font-weight:200 900;font-stretch:75% 125%;font-display:swap}
 :root{color-scheme:only light;--ink3:#879094;--wash:#93392a;--ease:cubic-bezier(.2,.7,.2,1);--nav:0px;--photo:none;--side:clamp(24px,5vw,90px);--paper:#f8f5f0;--slab:#efebe4;--ink:#28201e;--ink2:#665b55;--line:#49383229;--signal:#562d39;--pine:#562d39;--brushed:#9e7a57;--walnut:url("img/studio-walnut.webp");--serif:Baskerville, "Times New Roman", serif;--head:68px}
@@ -304,7 +304,9 @@ nav button{padding:10px 0;color:var(--ink2)}
 :is(#ideasX,#yoYr) button{padding:11px 18px;border-radius:60px;border:1px solid #67465168;color:var(--signal);font-weight:600;font-size:14px}
 /* ── Pack for a trip ── */
 #vTrip .vhead{display:block}
-#trP{margin-top:6px}
+#trP{margin-top:6px;text-wrap:pretty}
+#trP .lnk{position:relative}
+#trP .lnk::after{content:"";position:absolute;inset:-12px -9px}
 #trF{max-width:460px}
 #trF .note{margin:0}
 #trS{margin:10px 0 18px}
@@ -339,7 +341,7 @@ nav button{padding:10px 0;color:var(--ink2)}
 #trD{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:16px}
 #trD.long{display:flex;overflow:auto hidden;scrollbar-width:none;margin-inline:calc(-1*var(--edge,0px));padding:3px var(--edge,3px)}
 #trD.long li{flex:0 0 78px}
-#trD button{display:block;width:100%;text-align:center;font-size:13px;line-height:1.3;border-radius:7px}
+#trD button{display:block;width:100%;text-align:center;font-size:14px;letter-spacing:-.015em;line-height:1.3;border-radius:7px}
 #trD canvas{display:block;width:100%;height:122px;margin-bottom:6px;border-radius:7px;background:var(--slab);filter:var(--photo)}
 #trD [aria-pressed=true] canvas{box-shadow:0 0 0 2px var(--ink)}
 #trD b{display:block;font-weight:650}
@@ -984,6 +986,8 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
  .sub2{gap:18px;margin-bottom:20px}
  .sub2 [role=tab]{padding:12px 0 10px}
  :is(#ideasX,#yoYr){margin:0 0 12px}
+ #trD:not(.long){gap:5px}
+ @media (max-width:369px){#trD button{font-size:13px}}
  #trD.long{--edge:20px}
  .looks{grid-template-columns:1fr 1fr;gap:30px 10px}
  .looks canvas{height:244px}
@@ -1220,7 +1224,7 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
 <section id="vYours" class="view" hidden aria-labelledby="yoT"><div class="vhead"><button class="t back" id="yoX" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Closet</button><h2 id="yoT">Your clothes</h2></div><div id="yoYr" hidden><button type="button"></button></div>
 <div class="yo"><section><div class="wh"><h3 id="yoMt" aria-live="polite"></h3><div class="arr"><button id="yoP" type="button" aria-label="The month before"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="yoN" type="button" aria-label="The month after"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div><div id="yoD" aria-hidden="true"></div><ul id="yoM"></ul></section>
 <div class="yb"><section id="yoMost"><h3>Most worn</h3><ul></ul></section><section id="yoWait"><h3>Not worn lately</h3><ul></ul></section><section id="yoCol"><h3>Colours</h3><div id="tones" aria-hidden="true"></div><ul></ul></section><p class="note" id="yoNote">Only your own clothes are counted. Add some, and what you wear most and your colours show up here.</p></div></div></section>
-<section id="vTrip" class="view" hidden aria-labelledby="trT"><div class="vhead"><button class="t back" id="trX" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Ideas</button><h2 id="trT">Pack for a trip</h2><p id="trP" hidden><span id="trPt"></span><button class="lnk" id="trE" type="button">Change</button></p></div>
+<section id="vTrip" class="view" hidden aria-labelledby="trT"><div class="vhead"><button class="t back" id="trX" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Ideas</button><h2 id="trT">Pack for a trip</h2><p id="trP" hidden> <button class="lnk" id="trE" type="button">Change</button></p></div>
 <form id="trF" novalidate><p class="note">What are the days for?</p><ul id="trS"></ul><p id="trM" class="note" aria-live="polite"></p><button class="wide" id="trGo" type="submit" disabled>Pack</button></form>
 <div id="trB" hidden><div id="trC"></div><div class="trn"><p id="trN" aria-live="polite"></p><button class="t" id="trW" type="button">Swap a piece</button><button class="t" id="trOn" type="button" hidden>Put it on</button></div><ul id="trD"></ul><div id="trZ" role="group" aria-label="How much to take" hidden></div>
 <div class="row" id="trR"><div><b id="trAt">I'm away now</b><p class="note">Shuffle uses only what is in the case.</p></div><button class="tog" id="trA" type="button" role="switch" aria-labelledby="trAt"></button></div><div class="minor" id="trL"><button class="t" id="trU" type="button">Unpack</button></div></div></section>
@@ -1386,4 +1390,4 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
     <div id="btC" role="group" aria-label="Which kind"></div>
     <div id="btA"><button class="t" type="button">Choose the rest</button><button class="t" type="button">Fix by hand</button><button class="t" type="button">Take out</button></div></div>
 </div>
-</main><dialog id="picker" aria-labelledby="pickerName"><div class="pop"><div class="popHead"><h2 id="pickerName">Dress for</h2><button id="dismiss" aria-label="Close">×</button></div><div id="options"></div></div></dialog><script type="module" src="app.js?v=48"></script></body></html>
+</main><dialog id="picker" aria-labelledby="pickerName"><div class="pop"><div class="popHead"><h2 id="pickerName">Dress for</h2><button id="dismiss" aria-label="Close">×</button></div><div id="options"></div></div></dialog><script type="module" src="app.js?v=49"></script></body></html>

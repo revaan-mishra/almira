@@ -1,20 +1,20 @@
-import { alikePrint, cutReady, loadImage, loadLarge, cutout, measure, printOf, toBlob, readURL } from "./cut.js?v=48";
-import { blank, cleanBin, cleanIds, FACE, keeper, LARGE, lostPhotos, outfit, photosOf, sameOutfit, unsavedOf, withPiece } from "./data.js?v=48";
-import { merge, packBackup, readBackup } from "./backup.js?v=48";
-import { AHEAD, blankMore, DAYPIC, joinMore, moreKeeper, priceOf, rulesOf, sayCut, takeOut } from "./more.js?v=48";
-import { around, bestFirst, habitsOf, ideas, lookbook, pickOutfit, seeded } from "./pick.js?v=48";
-import { boost, eleven, ENOUGH, evidence, leans, learn, mean, sayings, sentence, usualOf } from "./taste.js?v=48";
-import { CUT, CUT_FOR, KINDS, describe, factsOf, groupOf, grown, looksOf, oddOne, ownFirst, pairsOf, railOf, rails, rater, startVibes, wear } from "./style.js?v=48";
-import { DEMO, FIRST18, T0, B0 } from "./samples.js?v=48";
-import { cloth, draw, extent, isOne, room, tuck } from "./figure.js?v=48";
-import { guessLine, lineOf, shapeFrom } from "./layer.js?v=48";
-import { SORTS, crown, extrasAt, layDown, placeOf, sameOn, sketched, swapped } from "./extras.js?v=48";
-import { makeRail } from "./rail.js?v=48";
-import { makeCord } from "./cord.js?v=48";
-import { ORDER, W, clash, cur, look, makeStage, onlyOne } from "./stage.js?v=48";
-import { LETTERS, askPicture, askWords, laidPicture, rivals, sized, whichOf, yearPicture } from "./share.js?v=48";
-import { begin, sheets } from "./sheet.js?v=48";
-import { addDays, aWear, COLOURS, colourName, counts, month, yearOf, ymd } from "./yours.js?v=48";
+import { alikePrint, cutReady, loadImage, loadLarge, cutout, measure, printOf, toBlob, readURL } from "./cut.js?v=49";
+import { blank, cleanBin, cleanIds, FACE, keeper, LARGE, lostPhotos, outfit, photosOf, sameOutfit, unsavedOf, withPiece } from "./data.js?v=49";
+import { merge, packBackup, readBackup } from "./backup.js?v=49";
+import { AHEAD, blankMore, DAYPIC, joinMore, moreKeeper, priceOf, rulesOf, sayCut, takeOut } from "./more.js?v=49";
+import { around, bestFirst, habitsOf, ideas, lookbook, pickOutfit, seeded } from "./pick.js?v=49";
+import { boost, eleven, ENOUGH, evidence, leans, learn, mean, sayings, sentence, usualOf } from "./taste.js?v=49";
+import { CUT, CUT_FOR, KINDS, describe, factsOf, groupOf, grown, looksOf, oddOne, ownFirst, pairsOf, railOf, rails, rater, startVibes, wear } from "./style.js?v=49";
+import { DEMO, FIRST18, T0, B0 } from "./samples.js?v=49";
+import { cloth, draw, extent, isOne, room, tuck } from "./figure.js?v=49";
+import { guessLine, lineOf, shapeFrom } from "./layer.js?v=49";
+import { SORTS, crown, extrasAt, layDown, placeOf, sameOn, sketched, swapped } from "./extras.js?v=49";
+import { makeRail } from "./rail.js?v=49";
+import { makeCord } from "./cord.js?v=49";
+import { ORDER, W, clash, cur, look, makeStage, onlyOne } from "./stage.js?v=49";
+import { LETTERS, askPicture, askWords, laidPicture, rivals, sized, whichOf, yearPicture } from "./share.js?v=49";
+import { begin, sheets } from "./sheet.js?v=49";
+import { addDays, aWear, COLOURS, colourName, counts, month, yearOf, ymd } from "./yours.js?v=49";
 
 const DEMO_ID = new Set(DEMO.map(x => x.id)), SAMPLES = DEMO.filter(x => !x.retired);
 
@@ -366,7 +366,7 @@ sheets(BOXES);                                              // on a phone each o
 /* A screen that has a file of its own comes after the start. f(): fetches it, once. f.ready(): the same, and says so when it cannot be had. */
 const apart = (load, make) => { let p = null; const f = () => p = p || load().then(make, () => { p = null; return null; }); f.ready = async () => await f() || (toast("This could not be loaded. Try again in a moment"), null); return f; };
 /* What only photos need comes a moment after the start: fixing a cut-out by hand (over Add clothes or Edit, and no sheet: a finger draws in it), and many photos at once. */
-let fix = null, batch = null, photos_ = null; const learnPhotos = () => photos_ = photos_ || Promise.all([import("./fix.js?v=48"), import("./batch.js?v=48"), cutReady()]).then(([f, b]) => { fix = f.makeFix($("fx"), () => { $("dlg").inert = $("ed").inert = fix.on; cover(); }); BOXES.fx = fix.leave; batch = b.makeBatch($("bt"), batchApp()); BOXES.bt = batch.close; return true; }, () => { photos_ = null; return false; }), photosReady = async () => !!batch || await learnPhotos() || (toast("This could not be loaded. Try again in a moment"), false);
+let fix = null, batch = null, photos_ = null; const learnPhotos = () => photos_ = photos_ || Promise.all([import("./fix.js?v=49"), import("./batch.js?v=49"), cutReady()]).then(([f, b]) => { fix = f.makeFix($("fx"), () => { $("dlg").inert = $("ed").inert = fix.on; cover(); }); BOXES.fx = fix.leave; batch = b.makeBatch($("bt"), batchApp()); BOXES.bt = batch.close; return true; }, () => { photos_ = null; return false; }), photosReady = async () => !!batch || await learnPhotos() || (toast("This could not be loaded. Try again in a moment"), false);
 function leave() { const b = fix && fix.on ? "fx" : Object.keys(BOXES).find(id => !$(id).hidden); if (b) BOXES[b](); else if (MANY.on) manyEnd(true); else if (!onOutfit()) view(UNDER[at_] || "outfit"); else if (AK.on) closeAsk(true); else if (N.at) tray(null); }
 let watcher = null; const touch = matchMedia("(pointer:coarse)").matches;
 function watch() {
@@ -539,7 +539,7 @@ function renderAll() {
 /* ───────────── before you buy: something seen with the clothes that are here (buy.js) ─────────────
    It is kept in M.think, with a photo and details like a piece, and hangs on a rail of its own with the shop tag on. thId: the one that is open. */
 let thId = null, thBack = null; const priceOn = id => (M.info[id] || {}).price, ownOnes = () => { const l = hanging(), mine = l.filter(x => !x.demo); return mine.length ? mine : l; };
-const buying = apart(() => import("./buy.js?v=48"), m => Object.assign(m.makeBuy($("th"), { wear: worn, draw: hangAll, clothes: ownOnes, get mine() { return mine_(); }, never: (a, b) => !!M.never[pairOf(a, b)], looks: looksWith, pic: x => pic(look(x)), title, price: priceOn, edges, edge }), { tag: m.tag }));
+const buying = apart(() => import("./buy.js?v=49"), m => Object.assign(m.makeBuy($("th"), { wear: worn, draw: hangAll, clothes: ownOnes, get mine() { return mine_(); }, never: (a, b) => !!M.never[pairOf(a, b)], looks: looksWith, pic: x => pic(look(x)), title, price: priceOn, edges, edge }), { tag: m.tag }));
 /* Three outfits with a piece that is not in the closet: it hangs there only as long as this takes. */
 function looksWith(id) {
   const x = BY.get(id), k = pegOf(x), set = inGroup("for").length ? inGroup("for") : vibes(); if (!ORDER.includes(k) || !set.length) return []; const on = [W[k], ...(k === "top" && facts(x).over ? [W.lay] : [])]; for (const w of on) w.items.push(x);
@@ -723,7 +723,7 @@ function picksShow() {
   const all = COLOURS.map(c => [c, up_(c), SWATCH[c]]); for (const [k, other, id] of [["like", "avoid", "pkY"], ["avoid", "like", "pkN"]]) chooseLine(id, M.you[k], all, M.you[k].length && up_(listed(M.you[k])), either(k, other, COLOURS));
 }
 /* The style knowledge is large and only needed now and then, so it comes after everything else. */
-let guide = null, fetched = null; const learnStyle = () => fetched = fetched || import("./expert.js?v=48").then(x => { guide = x; youShow(); return x; }, () => { fetched = null; return null; });
+let guide = null, fetched = null; const learnStyle = () => fetched = fetched || import("./expert.js?v=49").then(x => { guide = x; youShow(); return x; }, () => { fetched = null; return null; });
 /* About you: what Rev wants from clothes, and parts to show or soften. All of it is empty until Rev chooses something, and none of it is ever guessed. */
 function youShow() {
   const { goals, show, soften } = M.you; $("abX").hidden = !(goals.length + show.length + soften.length); if (!guide || !$("you_").open) return;
@@ -816,7 +816,7 @@ function packable() {
   const rate = id => { if (!known_.has(id)) { const v = vibes().find(x => x.id === id) || inGroup("for")[0] || vibes()[0], suit = rater(v, P, v ? inGroup(groupOf(v)) : [], false, together); known_.set(id, (list, ds) => { const f = liked(list, ds); return suit(list, ds).map((c, i) => c * f[i]); }); } return known_.get(id); };
   return { top: { ...wheel("top"), ...(L.top.some(isOne) && { ones: L.top.map(isOne) }) }, bot: wheel("bot"), ...(L.lay.length > 1 && { lay: { ...wheel("lay"), opens: L.lay.map(opens) } }), ...(L.sho.length && { sho: wheel("sho") }), P, may: drawable(rulesOf(M, [], true), []), rate, looks: l => looksOf(l, P), rnd: seeded(11) };
 }
-const tripping = apart(() => import("./trip.js?v=48"), m => m.makeTrip($("vTrip"), {
+const tripping = apart(() => import("./trip.js?v=49"), m => m.makeTrip($("vTrip"), {
   trip: () => M.trip, set: t => edit(() => { M.trip = t; }), occasions: () => inGroup("for").length ? inGroup("for") : vibes(), closet: packable, hangs, key: () => JSON.stringify([ORDER.map(k => W[k].items.map(x => x && x.id)), M.never, M.suits, M.out]), size: id => { const x = BY.get(id), { w, h } = sized(x); return { id, k: x.k, w, h }; }, pic: id => pic(BY.get(id)), title: id => { const x = BY.get(id); return x ? short(title(x)) : "A piece"; },
   draw: l => hangAll(l.map(v => asPieces(v))), say: v => named(v), wear: (v, c) => wearThis(c, placesOf(v), () => { free(); N.at = null; N.own = true; }), toast, today: () => ymd(new Date())
 }));
@@ -825,7 +825,7 @@ $("trX").onclick = () => { view("ideas"); $("ideasX").firstChild.focus({ prevent
 function backHome() { const t = M.trip; if (t && t.away && -away_(t.away) > t.days.length + 1) edit(() => { M.trip = { ...M.trip, away: null }; }); }
 
 /* ───────────── a look from a picture (look.js) ───────────── */
-let maBack = null; const copying = apart(() => Promise.all([import("./look.js?v=48"), cutReady()]), ([m]) => m.makeLook($("ma"), {
+let maBack = null; const copying = apart(() => Promise.all([import("./look.js?v=49"), cutReady()]), ([m]) => m.makeLook($("ma"), {
   closet: () => { const c = packable(), v = vibeNow() || inGroup("for")[0] || vibes()[0]; return { ...c, rate: v ? l => c.rate(v.id)(l, c.looks(l)) : l => l.map(() => 1) }; }, outfit: o => { const c = packable(), id = (k, i) => i === null || i === undefined || !c[k] ? null : c[k].ids[i], l = id("lay", o.l); return outfit(id("top", o.t), id("bot", o.b) || id("top", o.t), l ? [[l, !!o.open]] : [], id("sho", o.s)); },
   draw: l => hangAll(l.map(v => asPieces(v))), say: v => named(v), wear: (v, c) => wearThis(c, placesOf(v), () => { closeCopy(); free(); N.at = null; N.own = true; }), close: () => closeCopy()
 }));
@@ -908,7 +908,7 @@ function answer(id) {
    on: it is open, over the lower part of the first screen, so the outfit stays in view and changes there. want: the quick choice that is pressed, or a goal from About you, as "goal:taller". key: what the answer is about; once that changes it is asked again.
    a: the answer. list, i: its changes and then what can be done with the clothes that are on, and which one shows. back: the outfit from before the change that was tried. not: changes passed over since it was opened. */
 const AK = { on: false, want: null, key: "", a: null, list: [], i: 0, back: null, not: [] }, held = () => ORDER.filter(k => W[k].hold), askFor = () => vibeNow() || vibes().find(v => v.id === usual[partOf(new Date())]) || vibes().find(v => v.id === suits_()) || vibes()[0];
-let coach = null, coming_ = null, expertOf = { key: "", it: null }; const learnCoach = () => coming_ = coming_ || Promise.all([import("./coach.js?v=48"), learnStyle()]).then(([x]) => { coach = x; return x; }, () => { coming_ = null; return null; });
+let coach = null, coming_ = null, expertOf = { key: "", it: null }; const learnCoach = () => coming_ = coming_ || Promise.all([import("./coach.js?v=49"), learnStyle()]).then(([x]) => { coach = x; return x; }, () => { coming_ = null; return null; });
 const laid = () => ({ ...here(), open: !!cur("lay") && W.open, s: W.sho.items.length ? W.sho.i : null, e: ready_(E).map(x => x.id) }), askKey = (x = laid()) => JSON.stringify([x.t, x.b, x.l, !!x.l && x.open, x.s, x.e, askFor().id, AK.want, held(), known_()]), known_ = () => JSON.stringify([pieces(), M.cuts, vibes(), M.never, M.suits, M.out, M.you, M.felt]);
 /* The closet as the coach sees it. What may be suggested is looked up each time, because locks change. */
 let mayAsk = () => true; function theCoach() {

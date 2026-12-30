@@ -1,5 +1,5 @@
 /* One outfit on a canvas: shoes, bottom, top, layer. U: pixels for one unit, the width the wheels are measured in. x: the centre line, y: the waist. */
-import { edges, fronts, opening } from "./layer.js?v=48";
+import { edges, fronts, opening } from "./layer.js?v=49";
 export const OV = .035;
 const TOPW = .5, LAYW = .56, BOTW = .4, HIGH = 1.03, ONEW = .46, NAPE = -.71, FALL = 1.6, kept = new Map(), seen = new WeakMap();
 /* A dress, a jumpsuit or overalls: top and bottom in one piece, so an outfit with one has no bottom. It hangs by its neck where a shirt's would be (NAPE), as wide as a body is at the waist (ONEW), and at most down to the ankles (FALL). */

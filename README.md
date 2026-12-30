@@ -55,13 +55,33 @@ You add one photo of a jacket, zipped up and laid flat. Almira opens it for you 
 
 Shuffle when you want ideas, or change any piece by hand: what goes best with the rest comes first. **Extras** adds your own hat, belt, bag or watch. **Save** keeps an outfit for later. **Wear it today** remembers what you wore, and later outfits lean towards clothes you haven't worn in a while.
 
-**Closet** hangs everything on its own rail: jackets, sweaters, shirts, dresses, jeans, shoes. Press a piece to see how often you've worn it and what with. **Choose several** puts the summer clothes away in one go. **Your clothes** shows the month: what you wore, what you planned, and what has been waiting.
+**Closet** hangs everything on its own rail: jackets, sweaters, shirts, dresses, jeans, shoes. Press a piece to see how often you've worn it and what with. **Choose several** puts the summer clothes away in one go. **Your clothes** shows the month: what you wore, what you planned, and what has been waiting. After a while it makes a picture of your year, too.
 
 ## Ask, and it answers
 
 **Ask** says what works in the outfit you have on, and suggests one change from your own clothes. Try it, ask for another, or undo it.
 
 Almira also learns from what you wear and save, and leans that way a little. **Closet** says what it has learned. Tell it when it's wrong, or switch it off.
+
+## Before you buy
+
+<picture>
+  <source media="(max-width: 600px)" srcset=".github/readme/buy-phone.webp">
+  <img src=".github/readme/buy.webp" width="100%" alt="A pale blue dress shirt with a shop tag on it. Next to it: You have one much like it, three outfits with it, and Goes with all 18 clothes you can wear it with.">
+</picture>
+
+Found something in a shop? Photograph it, or paste its picture. Almira shows three outfits with it from your own clothes, what you already have that looks like it, and what it goes with. Whether to buy it is up to you. Until you do, it hangs apart with the shop tag on.
+
+Seen an outfit you like somewhere? **Copy a look** in Ideas takes a picture of it. Touch the top, the trousers and the shoes, and Almira puts together the closest thing you own.
+
+## Pack for a trip
+
+<picture>
+  <source media="(max-width: 600px)" srcset=".github/readme/trip-phone.webp">
+  <img src=".github/readme/trip.webp" width="100%" alt="An open burgundy travel case with three sweaters, two pairs of trousers and two pairs of shoes, and next to it an outfit for each of five days.">
+</picture>
+
+Say what the days are for, and Almira packs few clothes that make an outfit for every one of them. Take fewer pieces or more, swap what you'd rather leave at home, and press each piece once it's in. While you're away, Shuffle can use only what is in the case.
 
 ## Hang your own clothes
 
@@ -130,8 +150,9 @@ The file is not locked: anyone who has it can see your photos and log.
 - `outline.js`: finds where a piece ends, loaded with the first photo
 - `fix.js`: putting a cut-out right by hand, and cropping
 - `batch.js`: adding many photos at once
-- `think.js`: what a piece would do in the closet before it is bought (its screen comes later)
-- `pack.js`: few clothes for a trip, with an outfit for every day (its screen comes later)
+- `buy.js`, `think.js`: Before you buy: what a piece would do in the closet
+- `trip.js`, `pack.js`: Pack for a trip: few clothes, and an outfit for every day
+- `look.js`, `match.js`: Copy a look: the closest clothes to those in a picture
 - `samples.js`: the sample clothes
 - `share.js`: the pictures you send to a friend
 - `sheet.js`: windows, which on a phone can be pulled down to close

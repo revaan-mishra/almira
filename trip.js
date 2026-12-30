@@ -1,5 +1,5 @@
 /* Pack for a trip (screen #vTrip): first what the days are for, then a case with few clothes and an outfit for every day. What goes in is thought out in pack.js. */
-import { pack, swap } from "./pack.js?v=48";
+import { pack, swap } from "./pack.js?v=49";
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }, MOST = 31, OK = '<svg class="in_" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12"/><path d="M7 12.500l3.500 3.500L17 9"/></svg>';
 const NUM = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"], word = n => NUM[n] || String(n), up = t => t[0].toUpperCase() + t.slice(1), some = (n, w) => word(n) + " " + w + (n === 1 ? "" : "s");
@@ -76,7 +76,7 @@ export function makeTrip(view, app) {
   function show() {
     let t = app.trip(); if (t && bagOf(t).some(id => !app.hangs(id))) { const m = mended(t); app.set(m); return; } const setup = !t || S.setup; if (!t) S.setup = false; form.hidden = !setup; $("trB").hidden = $("trP").hidden = setup; $("trT").textContent = setup ? "Pack for a trip" : up(some(t.days.length, "day")) + ", " + some(bagOf(t).length, "piece");
     if (setup) { if (t && !total() || t && S.setup && !form.dataset.on) for (const v of list()) days[v.id] = t.days.filter(d => d.v === v.id).length; form.dataset.on = "1"; steps(); return; } delete form.dataset.on;
-    const by = new Map(); for (const d of t.days) by.set(d.v, (by.get(d.v) || 0) + 1); $("trPt").textContent = up([...by].map(([v, n]) => word(n) + " " + name(v).toLowerCase()).join(", ")) + ". "; $("trA").setAttribute("aria-checked", !!t.away); if (S.day >= t.days.length) S.day = -1; lay(t); week(t); lines(t); sizes(t);
+    const by = new Map(); for (const d of t.days) by.set(d.v, (by.get(d.v) || 0) + 1); $("trP").firstChild.data = up([...by].map(([v, n]) => word(n) + " " + name(v).toLowerCase()).join(", ")) + ". "; $("trA").setAttribute("aria-checked", !!t.away); if (S.day >= t.days.length) S.day = -1; lay(t); week(t); lines(t); sizes(t);
   }
   return { show, fresh() { S.day = -1; S.swap = false; S.setup = false; delete form.dataset.on; } };
 }
