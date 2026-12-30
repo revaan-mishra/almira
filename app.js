@@ -1091,7 +1091,7 @@ $("dlgF").addEventListener("submit", async e => {
     if (think) {
       const cost = priceOf($("dPrI").value), { n: what } = KINDS[kind][more.kind] || { n: ONE[kind] }, tone = up_(colourName(m.tone)); have(id, blob); hold();
       edit(() => { M.think[id] = { k: kind, n: name || tone + " " + small1(what), ...m, day: ymd(new Date()) }; S.facts[id] = more; for (const [c, v] of cut) sayCut(M, id, c, v); if (cost !== undefined) M.info[id] = { price: cost }; });
-      keepLarge(id, file); if (here_()) { D.busy = false; D.run++; $("dlg").hidden = true; D.src = D.res = null; cover(); } openThink(id); return;
+      keepLarge(id, file); if (!here_()) { toast(title(BY.get(id)) + " is under Thinking about", "Show", () => openThink(id)); return; } D.busy = false; D.run++; $("dlg").hidden = true; D.src = D.res = null; cover(); openThink(id); return;
     }
     have(id, blob); hold(); edit(() => { (IN_MORE.includes(kind) ? M.items : S.own).push({ id, k: kind, c: nextCode(kind), n: name, ...m }); S.facts[id] = more; M.since[id] = ymd(new Date()); for (const [c, v] of cut) sayCut(M, id, c, v); }, id);
     const told = (name || "New " + (IN_MORE.includes(kind) && more.kind !== "other" ? KINDS[kind][more.kind].n.toLowerCase() : ONE[kind])) + " added"; if (here_()) { D.added++; D.last = kind; D.said = null; D.what = ""; D.told = told + ". "; } else toast(told); large(await keepLarge(id, file));
@@ -1133,7 +1133,7 @@ $("edAgain").onclick = async () => { const id = edId; $("edAgain").disabled = tr
 let edRaf = 0; $("edTol").addEventListener("input", () => { cancelAnimationFrame(edRaf); edRaf = requestAnimationFrame(() => { if (edNew && edNew.src) { edNew.tol = +$("edTol").value; recut(); } }); });
 let edId = null, face;                                      // face: a new front view for shoes, null once it is taken away, undefined while nothing changed
 function showFace(k) {
-  const x = BY.get(edId), img = face ? face.c : face === undefined && x && pics[x.id + FACE], c = $("faceC"); $("edFace").hidden = k !== "sho" || !x || !!x.demo; c.hidden = $("faceX").hidden = !img; setText($("faceB"), img ? "Change photo" : "Add a photo");
+  const x = BY.get(edId), img = face ? face.c : face === undefined && x && pics[x.id + FACE], c = $("faceC"); $("edFace").hidden = k !== "sho" || !x || !!x.demo || !!x.think; c.hidden = $("faceX").hidden = !img; setText($("faceB"), img ? "Change photo" : "Add a photo");
   if (img) { c.width = img.width; c.height = img.height; c.getContext("2d").drawImage(img, 0, 0); }
 }
 $("faceB").onclick = () => $("faceF").click(); $("faceX").onclick = () => { face = null; showFace("sho"); $("faceB").focus(); };

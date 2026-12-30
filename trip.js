@@ -62,7 +62,7 @@ export function makeTrip(view, app) {
   function press(id) {
     const t = app.trip(); if (!S.swap) { S.day = -1; app.set({ ...t, got: t.got.includes(id) ? t.got.filter(x => x !== id) : [...t.got, id] }); return; }
     S.swap = false; const q = swap({ ...app.closet(), was: t.days.map(open_), id, room: t.room, not: t.not }); if (!q) { lines(t); app.toast("There is nothing else to wear instead"); return; } const had = bagOf(t), next = { ...t, days: q.days.map(kept), not: [...t.not, id] }, bag = bagOf(next), fresh = bag.filter(x => !had.includes(x)); next.got = t.got.filter(x => bag.includes(x)); app.set(next); focusPiece(fresh[0]);
-    app.toast(app.title(id) + " stays at home" + (fresh.length ? ". " + fresh.map(app.title).join(", ") + (fresh.length > 1 ? " come" : " comes") + " along" : ""), "Undo", () => app.set({ ...app.trip(), days: t.days, not: t.not, got: t.got }));
+    app.toast(fresh.length ? fresh.map(app.title).join(" and ") + " instead of " + app.title(id) : "Without " + app.title(id) + ", the rest is enough", "Undo", () => app.set({ ...app.trip(), days: t.days, not: t.not, got: t.got }));
   }
   const focusPiece = id => { const b = [...$("trC").querySelectorAll(".cp")].find(x => x.dataset.id === id); if (b) b.focus({ preventScroll: true }); };
   $("trW").onclick = () => { S.swap = !S.swap; S.day = -1; lines(app.trip()); }; $("trOn").onclick = () => { const i = S.day, t = app.trip(); app.wear(t.days[i].o, $("trD").querySelectorAll("canvas")[i]); };
