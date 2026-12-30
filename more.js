@@ -1,7 +1,7 @@
 /* Everything Almira keeps that came after the first two names in data.js: extras and one-pieces, details, what Rev never wears together, plans, and what was learned.
    It lives under a name of its own, so an older copy of the app, still open somewhere, saves around it without losing any of it. */
-import { cleanIds, cleanOwn, ISO, num, outfit, sameOutfit, str } from "./data.js?v=41";
-import { CUT, TRAITS } from "./style.js?v=41";
+import { cleanIds, cleanOwn, ISO, num, outfit, sameOutfit, str } from "./data.js?v=42";
+import { CUT, TRAITS } from "./style.js?v=42";
 /* items: extras (k: "ext") and one-pieces (k: "one"), in the form of own; what kind they are is with all other details, in facts.
    Lists by name, all { key: value }. with: a day, or an outfit as text -> ids of the extras. info: id -> { brand, price, got, note, fav }. away, out: id -> true, for put away and never suggested.
    never, suits: "a|b" -> true, two pieces never together or always together. felt: day -> 1 or -1. plan: day -> outfit. shots: day -> { w, h }, the size of a photo of that day.
@@ -13,7 +13,7 @@ export const MAPS = ["with", "info", "away", "out", "never", "suits", "felt", "p
 export const ABOUT = ["info", "away", "out", "never", "suits", "cuts", "since"], WORN = ["with", "ctx", "felt"];          // what belongs to a piece, and what belongs to the outfit of a day
 const HIDES = ["away", "out", "never", "suits"];
 export const DAYPIC = "~d";          // the photo of a day is kept as <day>~d
-const SAYS = ["goals", "show", "soften", "comfort", "like", "avoid"], CUTS = ["rise", "length", "neck", "leg", "sleeve", "surface", "pattern"], WORD = /^[a-z0-9][a-z0-9 -]{0,23}$/;
+const CUTS = ["rise", "length", "neck", "leg", "sleeve", "surface", "pattern"], WORD = /^[a-z0-9][a-z0-9 -]{0,23}$/;
 export const blankMore = () => ({ v: 1, items: [], ...Object.fromEntries(MAPS.map(n => [n, {}])), picks: { rest: 7, less: false, vary: 1 }, you: { goals: [], show: [], soften: [], fit: "", comfort: [], like: [], avoid: [] }, taste: { on: true, from: null }, note: null, coach: true });
 const thing = x => !!x && typeof x === "object" && !Array.isArray(x), isId = s => typeof s === "string" && s.length > 0 && s.length <= 16, isDay = s => ISO.test(s), day = s => typeof s === "string" && isDay(s) ? s : null, word = w => typeof w === "string" && WORD.test(w), words = a => Array.isArray(a) ? [...new Set(a.filter(word))].slice(0, 40) : [], whole = (v, a, b, d) => Math.round(num(v, a, b, d)), yes = v => v === true || undefined;
 const look = v => Array.isArray(v) && outfit(...v) || undefined, some = o => Object.keys(o).length ? o : undefined;

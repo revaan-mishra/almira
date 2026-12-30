@@ -1,7 +1,7 @@
 /* What Almira learns from what Rev wears. Only numbers in here, no page and no storage.
    An outfit is seen as the eleven qualities in style.js. What was worn is held against what else was shown that day, so a closet full of black clothes does not pass for a liking for black. Qualities that go together, such as loose and heavy, are taken apart by how they go together in the closet itself.
    Everything learned stays small: it moves the odds a little, and it is only said out loud when it is sure. */
-import { TRAITS } from "./style.js?v=41";
+import { TRAITS } from "./style.js?v=42";
 /* ENOUGH: how many different outfits it takes. KEEP: how slowly it makes up its mind. HALF: after this many days something worn counts half. STRONG: how hard a lean pulls. LIMIT: and how far the odds of one outfit may ever move, as a power of e. CLEAR: the least that is worth saying, and the least pull of something Rev confirmed. */
 export const ENOUGH = 15; const KEEP = 6, HALF = 180, STRONG = 2, LIMIT = .9, CLEAR = .35, N = TRAITS.length;
 const mean = l => TRAITS.map((_, i) => l.length ? l.reduce((a, x) => a + x[i], 0) / l.length : 0), clamp = (v, a, b) => v < a ? a : v > b ? b : v;

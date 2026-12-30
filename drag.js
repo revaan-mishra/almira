@@ -1,12 +1,7 @@
 /* Clothes that follow a finger: the sums behind it, and the finger itself. */
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 
-/* A wheel of n pieces, slot pixels apart; it is never smaller than a wheel of seven. px: how far it has turned at a place, in pixels on screen; at: the other way round. The piece nearest the middle moves exactly as far as the finger. */
-export function ring(n, slot) {
-  const N = Math.max(n, 7), R = N * slot / (2 * Math.PI), a = 2 * Math.PI / N, S = 2 * R * Math.sin(a / 2);
-  return { S, px: at => { const i = Math.round(at); return i * S + R * Math.sin((at - i) * a); }, at: px => { const i = Math.round(px / S); return i + Math.asin(clamp((px - i * S) / R, -1, 1)) / a; } };
-}
-/* A flat row, for layers and shoes. */
+/* A row of pieces, S pixels apart. px: how far it has moved at a place, in pixels; at: the other way round. */
 export const row = S => ({ S, px: at => at * S, at: px => px / S });
 /* With nothing to change to, a piece gives a little and then holds. room: the most it can ever give. */
 export const give = (px, room) => px && Math.sign(px) * room * (1 - 1 / (Math.abs(px) * .55 / room + 1));

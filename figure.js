@@ -1,5 +1,5 @@
 /* One outfit on a canvas: shoes, bottom, top, layer. U: pixels for one unit, the width the wheels are measured in. x: the centre line, y: the waist. */
-import { edges, fronts, opening } from "./layer.js?v=41";
+import { edges, fronts, opening } from "./layer.js?v=42";
 export const OV = .035;
 const TOPW = .5, LAYW = .56, BOTW = .4, HIGH = 1.03, ONEW = .46, NAPE = -.71, FALL = 1.6, kept = new Map(), seen = new WeakMap();
 /* A dress, a jumpsuit or overalls: top and bottom in one piece, so an outfit with one has no bottom. It hangs by its neck where a shirt's would be (NAPE), as wide as a body is at the waist (ONEW), and at most down to the ankles (FALL). */
@@ -10,9 +10,11 @@ export const legsIn = ({ top, bot }) => bot || (isOne(top) ? top : null);      /
 /* The size a piece is drawn at next to the others, in units. */
 export const broad = it => it.k === "bot" ? wideLow(it) : it.k === "lay" ? LAYW / it.bw : wideUp(it);
 const mid = it => it.neck.mid || (it.neck.l[0][0] + it.neck.r[0][0]) / 2;
+/* A canvas nobody sees. Safari before 16.4 has none that is not part of a page. */
+const sheetOf = (w, h) => typeof OffscreenCanvas === "function" ? new OffscreenCanvas(w, h) : Object.assign(document.createElement("canvas"), { width: w, height: h });
 /* Where a photo has cloth, on a grid of a hundred by a hundred. */
 export function cloth(img) {
-  if (!seen.has(img)) { const c = new OffscreenCanvas(100, 100), g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0, 100, 100); const d = g.getImageData(0, 0, 100, 100).data; seen.set(img, (x, y) => x >= 0 && y >= 0 && x < 100 && y < 100 && d[(y * 100 + x) * 4 + 3] > 110); }
+  if (!seen.has(img)) { const c = sheetOf(100, 100), g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0, 100, 100); const d = g.getImageData(0, 0, 100, 100).data; seen.set(img, (x, y) => x >= 0 && y >= 0 && x < 100 && y < 100 && d[(y * 100 + x) * 4 + 3] > 110); }
   return seen.get(img);
 }
 /* How much of a photo to tuck in at the waist, so no skin of the page shows between a top and a bottom: a hem can curve up at one side, and a waistband can dip in the middle. Only as much as it takes. on: where the photo has cloth. */
@@ -30,8 +32,8 @@ export function beside(sho, bot, imgs) {
 }
 export function stand(g, sho, bot, imgs, { x, y, U, p = beside(sho, bot, imgs) }) { shoesOn(g, sho, bot, imgs, { x, floor: y + (p.y + p.h / 2) * U, U }); }
 function pixels(it, img, W) {                              // the layer's photo at the size it is drawn, kept so a move only bends it
-  const key = it.src + "|" + W; let r = kept.get(key); if (r) { kept.delete(key); kept.set(key, r); return r; } while (kept.size > 5) kept.delete(kept.keys().next().value); const h = Math.round(W * it.h / it.w), c = new OffscreenCanvas(W, h), g = c.getContext("2d", { willReadFrequently: true }); g.imageSmoothingQuality = "high"; g.drawImage(img, 0, 0, W, h);
-  r = { h, c, src: g.getImageData(0, 0, W, h).data, out: new ImageData(W, h), top: new OffscreenCanvas(W, h) }; kept.set(key, r); return r;
+  const key = it.src + "|" + W; let r = kept.get(key); if (r) { kept.delete(key); kept.set(key, r); return r; } while (kept.size > 5) kept.delete(kept.keys().next().value); const h = Math.round(W * it.h / it.w), c = sheetOf(W, h), g = c.getContext("2d", { willReadFrequently: true }); g.imageSmoothingQuality = "high"; g.drawImage(img, 0, 0, W, h);
+  r = { h, c, src: g.getImageData(0, 0, W, h).data, out: new ImageData(W, h), top: sheetOf(W, h) }; kept.set(key, r); return r;
 }
 /* How far an outfit reaches to each side of its centre line, and over and under the waist, in units. A high collar or a hood reaches well over a shirt. */
 export function extent({ top, bot, lay, sho }, imgs) {
@@ -100,8 +102,6 @@ export function draw(g, { top, bot, lay, sho }, imgs, { x, y, U, open = 0, lays 
   for (const { at, a, H, P } of on) { cast(1, .24); g.globalAlpha = a; g.drawImage(P.top, x + H.x * U + at, y + H.y * U); }
   g.restore();
 }
-
-export const SIZE = { TOPW, BOTW, reach };
 
 /* ── an outfit hanging in a wardrobe ──
    The same for the large outfit and the small ones: everything on one centre line, shoes at their true size on the floor, the hem just over them, and the hanger's stem taking up what is left below the rail. */

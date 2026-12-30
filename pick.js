@@ -52,7 +52,7 @@ function habits(log, today, top, bot, felt = {}, { rest, least } = USUALLY) {
   }
   return {
     lean: (ids, at) => { const n = i => wears[ids[i]] || 0, real = at.filter(i => i !== null && ids[i] !== null), low = Math.min(...real.map(n)); return i => i === null || ids[i] === null ? 1 : Math.max(least, 1 / (1 + n(i) - low)); },
-    rested: (t, b) => { const pair = top.ids[t] + "|" + (b === null ? top.ids[t] : bot.ids[b]), ago = last[pair] ?? rest; return (ago >= rest ? 1 : Math.min(1, REPEAT + (1 - REPEAT) * Math.max(0, ago - 1) / (rest - 1))) * ((off[pair] || [])[1] === -1 ? NOTQUITE : 1); }
+    rested: (t, b) => { const pair = top.ids[t] + "|" + (b === null ? top.ids[t] : bot.ids[b]), ago = last[pair] ?? rest; return (ago >= rest ? 1 : Math.min(1, REPEAT + (1 - REPEAT) * Math.max(0, ago - 1) / Math.max(1, rest - 1))) * ((off[pair] || [])[1] === -1 ? NOTQUITE : 1); }
   };
 }
 /* recent: the ids shown by each of the last spins, newest first. */

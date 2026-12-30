@@ -1,18 +1,10 @@
 // Run from the repo folder with: node --test
 import test from "node:test";
 import assert from "node:assert/strict";
-import { SLACK, give, landing, ring, row, speed, spring, taken } from "../drag.js";
+import { SLACK, give, landing, row, speed, spring, taken } from "../drag.js";
 
 const near = (a, b, by = .001) => assert.ok(Math.abs(a - b) <= by, a + " is not " + b);
-/* Where stage.js draws a piece that stands d places from the middle. */
-const drawn = (d, n, slot) => { const N = Math.max(n, 7); return N * slot / (2 * Math.PI) * Math.sin(d * 2 * Math.PI / N); };
-test("the piece in the middle of a wheel moves as far as the finger", () => {
-  for (const n of [2, 6, 12, 40]) for (const dx of [-70, -20, 5, 50, 75]) near(drawn(0 - ring(n, 160).at(-dx), n, 160), dx);
-});
-test("a wheel's places and pixels turn into each other, with no jump between two pieces", () => {
-  for (const n of [2, 7, 12]) { const r = ring(n, 160); for (let at = -3; at < 3; at += .13) near(r.at(r.px(at)), at); near(r.px(.4999), r.px(.5001), .1); near(r.px(5), 5 * r.S); }
-  const f = row(120); assert.equal(f.at(60), .5); assert.equal(f.px(-2), -240);
-});
+test("a row's places and pixels turn into each other", () => { const f = row(120); assert.equal(f.at(60), .5); assert.equal(f.px(-2), -240); });
 test("the first pixels are caught up without a jump", () => {
   assert.equal(taken(SLACK), 0); near(taken(-SLACK), 0); near(taken(4 * SLACK - .001), 4 * SLACK, .01); assert.equal(taken(100), 100); assert.equal(taken(-100), -100);
   for (let x = 0; x < 60; x++) assert.ok(taken(x + 1) >= taken(x) && taken(x + 1) - taken(x) < 1.4);

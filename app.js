@@ -1,20 +1,20 @@
-import { alikePrint, loadImage, loadLarge, cutout, measure, printOf, toBlob, readURL } from "./cut.js?v=41";
-import { blank, cleanBin, cleanIds, FACE, keeper, LARGE, lostPhotos, outfit, photosOf, sameOutfit, unsavedOf, withPiece } from "./data.js?v=41";
-import { merge, packBackup, readBackup } from "./backup.js?v=41";
-import { blankMore, DAYPIC, joinMore, moreKeeper, priceOf, rulesOf, sayCut, takeOut } from "./more.js?v=41";
-import { around, habitsOf, ideas, lookbook, pickOutfit, seeded } from "./pick.js?v=41";
-import { boost, eleven, ENOUGH, evidence, leans, learn, mean, sayings, sentence, usualOf } from "./taste.js?v=41";
-import { CUT, CUT_FOR, KINDS, describe, factsOf, groupOf, grown, looksOf, ownFirst, railOf, rails, rater, startVibes, wear } from "./style.js?v=41";
-import { DEMO, FIRST18, T0, B0 } from "./samples.js?v=41";
-import { cloth, draw, extent, hungUp, isOne, room, tuck } from "./figure.js?v=41";
-import { guessLine, lineOf, shapeFrom } from "./layer.js?v=41";
-import { SORTS, crown, extrasAt, layDown, placeOf, sameOn, sketched, swapped } from "./extras.js?v=41";
-import { makeRail } from "./rail.js?v=41";
-import { makeCord } from "./cord.js?v=41";
-import { ORDER, W, clash, cur, look, makeStage, onlyOne } from "./stage.js?v=41";
-import { LETTERS, askPicture, askWords, laidPicture, rivals, sized, whichOf } from "./share.js?v=41";
-import { begin, sheets } from "./sheet.js?v=41";
-import { addDays, COLOURS, colourName, counts, month, ymd } from "./yours.js?v=41";
+import { alikePrint, loadImage, loadLarge, cutout, measure, printOf, toBlob, readURL } from "./cut.js?v=42";
+import { blank, cleanBin, cleanIds, FACE, keeper, LARGE, lostPhotos, outfit, photosOf, sameOutfit, unsavedOf, withPiece } from "./data.js?v=42";
+import { merge, packBackup, readBackup } from "./backup.js?v=42";
+import { blankMore, DAYPIC, joinMore, moreKeeper, priceOf, rulesOf, sayCut, takeOut } from "./more.js?v=42";
+import { around, habitsOf, ideas, lookbook, pickOutfit, seeded } from "./pick.js?v=42";
+import { boost, eleven, ENOUGH, evidence, leans, learn, mean, sayings, sentence, usualOf } from "./taste.js?v=42";
+import { CUT, CUT_FOR, KINDS, describe, factsOf, groupOf, grown, looksOf, ownFirst, railOf, rails, rater, startVibes, wear } from "./style.js?v=42";
+import { DEMO, FIRST18, T0, B0 } from "./samples.js?v=42";
+import { cloth, draw, extent, isOne, room, tuck } from "./figure.js?v=42";
+import { guessLine, lineOf, shapeFrom } from "./layer.js?v=42";
+import { SORTS, crown, extrasAt, layDown, placeOf, sameOn, sketched, swapped } from "./extras.js?v=42";
+import { makeRail } from "./rail.js?v=42";
+import { makeCord } from "./cord.js?v=42";
+import { ORDER, W, clash, cur, look, makeStage, onlyOne } from "./stage.js?v=42";
+import { LETTERS, askPicture, askWords, laidPicture, rivals, sized, whichOf } from "./share.js?v=42";
+import { begin, sheets } from "./sheet.js?v=42";
+import { addDays, COLOURS, colourName, counts, month, ymd } from "./yours.js?v=42";
 
 const DEMO_ID = new Set(DEMO.map(x => x.id)), SAMPLES = DEMO.filter(x => !x.retired);
 
@@ -22,6 +22,8 @@ const $ = id => document.getElementById(id);
 const mod = (a, n) => ((a % n) + n) % n;
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const setText = (e, t) => { if (e.textContent !== t) e.textContent = t; };
+/* What had the focus, found again by its data-f after it was drawn anew. A name can have quotation marks in it, so it is compared and not written into a selector. */
+const again_ = (host, f) => f && [...host.querySelectorAll("[data-f]")].find(e => e.dataset.f === f) || null;
 
 /* ───────────── dates ───────────── */
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"], MO = MONTHS.map(m => m.slice(0, 3));
@@ -100,11 +102,11 @@ const still = matchMedia("(prefers-reduced-motion:reduce)").matches, facts = it 
 const tucked = it => { if (it && pics[it.id]) it.dy = tuck(it, cloth(pics[it.id])); };      // read from the photo each time, so clothes saved before this meet at the waist too
 /* failed: photos that came with the app and did not arrive, by where they are. They are tried again, sooner at first, and at once when the connection is back. Until then what they show is not suggested. */
 const failed = new Map(), arrived = x => !x || !failed.has(x.src) && !(x.front && failed.has(x.front.src)); let tryLater = 0, tries = 0, retell = 0;
-const tryAgain = () => { for (const it of [...failed.values()]) photo(it); }, changed_ = () => { clearTimeout(retell); retell = setTimeout(() => { if (began && !st.busy() && !finger) words(); }, 60); }; addEventListener("online", () => { tries = 0; tryAgain(); });
+const tryAgain = () => { for (const it of [...failed.values()]) photo(it); }, changed_ = () => { clearTimeout(retell); retell = setTimeout(() => { if (began && !finger) words(); }, 60); }; addEventListener("online", () => { tries = 0; tryAgain(); });
 /* Loads a photo once. Resolves either way, so one lost photo never stops the rest. */
 function photo(it) {
   if (it && it.front) return Promise.all([it, it.front].map(x => photo({ id: x.id, src: x.src }))); if (!it || !it.src) return Promise.resolve(); if (coming.has(it.src)) return coming.get(it.src);
-  const p = new Promise(res => { const im = new Image(); im.onload = () => { pics[it.id] = im; if (failed.delete(it.src)) { tries = 0; changed_(); } tucked(BY.get(it.id)); res(); if (!st.busy()) st.paint(); };
+  const p = new Promise(res => { const im = new Image(); im.onload = () => { pics[it.id] = im; if (failed.delete(it.src)) { tries = 0; changed_(); } tucked(BY.get(it.id)); res(); st.paint(); };
     im.onerror = () => { if (urls.get(it.id) === it.src) { res(); dropPhoto(it.id); absent.set(it.id, true); rebuild(); return; } coming.delete(it.src); if (!failed.has(it.src)) changed_(); failed.set(it.src, it); res(); clearTimeout(tryLater); tryLater = setTimeout(tryAgain, Math.min(60000, 3000 * 2 ** Math.min(tries++, 6))); }; im.src = it.src; }); coming.set(it.src, p); return p;
 }
 /* wanted: photos for what is on or was asked for; they come at once, and the outfit in front is the first. later: photos for what hangs further round the rail; they wait until the wanted ones are in, and come three at a time. */
@@ -169,7 +171,7 @@ function rebuild(focus) {
   const f = focus && BY.get(focus); if (f && f.k === "ext") putE(focus); else if (f && place(pegOf(f), focus) >= 0) { const k = pegOf(f); if (k === "bot" && onlyOne()) offOne(); W[k].i = place(k, focus); W[k].hold = true; N.own = true; if (f.k === "lay") W.open = opens(f); }
   if (!$("sh").hidden && SH.order.some(id => !BY.get(id) || !BY.get(id).src)) closeShare();      // another tab took away a piece on offer
   if (!$("one").hidden && !(BY.get(oneId) || {}).src) closeOne();
-  sensible(); if (began) later([...all, ...owned()]).then(() => { if (!st.busy()) st.paint(); }); st.settle(); buildParts(); size(); renderAll();
+  sensible(); if (began) later([...all, ...owned()]).then(() => st.paint()); st.settle(); buildParts(); size(); renderAll();
 }
 let began = false;                                          // at the start only what is on is loaded; the rest follows once that is on screen
 /* Off with a dress, for a top to go with a bottom. */
@@ -258,8 +260,8 @@ function undoLook() {
 /* ───────────── building it by hand ─────────────
    What goes on by hand goes on at once and is locked: Shuffle and the vibes work around it. */
 function puton(k, i, put) {                                  // put: how the picture follows, when a finger already moved it
-  if (i < 0) return; if (!put) st.finish(); unlock(); const change = () => { if (k === "bot" && onlyOne()) offOne(); W[k].i = i; if (k === "lay") { W.open = opens(cur("lay")); if (cur("lay") && cur("lay") === cur("top")) W.top.i = Math.max(0, plain()); } if (!W[k].hold) N.snap = k; W[k].hold = true; N.own = true; sensible(); };
-  const go = () => { before(); (put || st.swap)(change); note(); words(); }; if (put) go(); else wanted([W[k].items[i]]).then(go);
+  if (i < 0) return; if (!put) st.finish(); unlock(); const x = W[k].items[i], change = () => { if (k === "bot" && onlyOne()) offOne(); W[k].i = i; if (k === "lay") { W.open = opens(cur("lay")); if (cur("lay") && cur("lay") === cur("top")) W.top.i = Math.max(0, plain()); } if (!W[k].hold) N.snap = k; W[k].hold = true; N.own = true; sensible(); };
+  const go = () => { before(); (put || st.swap)(change); note(); words(); }; if (put) { go(); return; } const me = ++turnNo; wanted([x]).then(() => { i = place(k, x && x.id); if (me === turnNo && i >= 0) go(); });      // its photo may take a moment: something pressed after it wins, and the list may be another one by then
 }
 /* An extra goes on, or comes off when it was on. It says nothing about the outfit, so no lock and no occasion changes. */
 function pressExtra(id) { unlock(); st.finish(); wanted([BY.get(id)]).then(() => { if (!ready_([id]).length) return; before(); st.swap(() => { E = swapped(E, id, extraOf); }); wornOn = ymd(new Date()); tick("lay", true); words(); }); }
@@ -366,7 +368,8 @@ $("spin").onclick = () => spin(); $("undo").onclick = undoLook;
 /* ───────────── the closet ───────────── */
 const wears = id => Object.keys(S.log).filter(day => idsOn(day).includes(id)).length;
 const times = n => n ? n === 1 ? "Worn once" : n === 2 ? "Worn twice" : "Worn " + n + " times" : "Not worn yet";
-const lastWorn = id => { const k = Object.keys(S.log).filter(k => idsOn(k).includes(id)).sort().pop(); if (!k) return ""; const [, m, d] = k.split("-").map(Number); return k === ymd(new Date()) ? ", today" : ", last on " + d + " " + MO[m - 1]; };
+const dayShort = day => { const [y, m, d] = day.split("-").map(Number); return d + " " + MO[m - 1] + (y === new Date().getFullYear() ? "" : " " + y); };
+const lastWorn = id => { const k = Object.keys(S.log).filter(k => idsOn(k).includes(id)).sort().pop(); return !k ? "" : k === ymd(new Date()) ? ", today" : ", last on " + dayShort(k); };
 const pic = (it, late) => { const im = new Image(); im.alt = ""; im.decoding = "sync"; if (late) im.loading = "lazy"; im.draggable = false; if (it.small) im.onerror = () => { im.onerror = null; im.src = it.src; }; im.src = it.small || it.src; return im; };      // without a connection the small photo may be missing while the large one is there
 /* Everything on rails, by what people call it, each piece as big as it is next to the others. */
 const partsEl = $("parts"), hanging = () => [...W.lay.items.filter(x => x && x.k === "lay"), ...TOPS(), ...BOTS(), ...W.sho.items], everything = () => [...hanging(), ...owned()], kindName = it => { const f = facts(it).kind, k = (KINDS[it.k] || {})[f]; return k && f !== "other" ? k.n : railOf(it.k, f); };
@@ -403,7 +406,7 @@ let againId = null; $("againF").addEventListener("change", async e => {
   const f = e.target.files[0], id = againId, x = allMine().find(y => y.id === id); e.target.value = ""; if (!f || !x) return;
   try {
     const r = cutout(await loadImage(f), { pair: x.k === "sho" || inTwo((S.facts[id] || {}).kind) }), m = measure(r.canvas, x.k, r.mode), blob = await toBlob(r.canvas); if (!(await store(id, blob))) { toast(NO_ROOM); return; }
-    have(id, blob); edit(() => { const y = allMine().find(o => o.id === id); if (y) Object.assign(y, m); }); rebuild(); toast(title(x) + " is back" + (r.note ? ". " + r.note : "")); large(await keepLarge(id, f));
+    have(id, blob); edit(() => { const y = allMine().find(o => o.id === id); if (y) Object.assign(y, m); if (S.facts[id]) S.facts[id] = lineless(S.facts[id]); }); rebuild(); toast(title(x) + " is back" + (r.note ? ". " + r.note : "")); large(await keepLarge(id, f));
   } catch (err) { toast("That file could not be read as a photo. JPG, PNG and WebP work."); }
 });
 /* Pieces that no backup holds. Clothes live in this browser only, so this is said where they hang, and only as long as it is true. */
@@ -486,10 +489,10 @@ function renderAll() {
 
 /* ───────────── actions ───────────── */
 let toastT = 0;
-function toast(m, label, act) {
+function toast(m, label, act, ms) {
   const t = $("toast"); t.textContent = m; t.classList.toggle("act", !!act);
   if (act) { const b = el("button", null, label); b.type = "button"; b.onclick = () => { t.classList.remove("on"); act(); }; t.append(b); }
-  t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), act ? 7000 : Math.max(2800, m.length * 65));
+  t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), ms || (act ? 7000 : Math.max(2800, m.length * 65)));
 }
 /* A removed photo is kept until Undo is no longer on offer. Which ones those are is written down, so a photo is gone for good even when the app is closed before then. */
 const BIN = "almira-bin", bin = new Map(), toGo = () => { try { return cleanBin(box.getItem(BIN)); } catch (e) { return []; } }, allOf = id => id.endsWith(DAYPIC) ? [id] : [id, id + FACE, id + LARGE];
@@ -571,17 +574,17 @@ function hang(o) {
 const puts = o => { W.top.i = o.t; if (o.b !== null) W.bot.i = o.b; W.lay.i = o.l || 0; W.sho.i = o.s || 0; W.open = !!o.open; sensible(); st.settle(); rail.finish(); };
 let landed = null;
 function wearThis(c, o, set) {
-  if (landed) landed(); const from = !still && c && c.at && c.getBoundingClientRect(), at = c && c.at; unlock(); st.finish(); before(); set(); view("outfit"); words(); puts(o); note(); words(); wanted(ORDER.map(cur)).then(() => { if (!st.busy()) st.paint(); }); if (!from || !from.width) return;
+  if (landed) landed(); const from = !still && c && c.at && c.getBoundingClientRect(), at = c && c.at; unlock(); st.finish(); before(); set(); view("outfit"); words(); puts(o); note(); words(); wanted(ORDER.map(cur)).then(() => st.paint()); if (!from || !from.width) return;
   const g = el("canvas", "ghost"), to = st.spot(), r = cv.getBoundingClientRect(), k = to.U / at.U; g.width = c.width; g.height = c.height; g.getContext("2d").drawImage(c, 0, 0); g.style.width = from.width + "px"; g.style.height = from.height + "px"; document.body.append(g); cv.style.opacity = 0;
   const a = g.animate([{ transform: "translate(" + from.left + "px," + from.top + "px)" }, { transform: "translate(" + (r.left + to.x - at.x * k) + "px," + (r.top + to.y - at.y * k) + "px) scale(" + k + ")" }], { duration: 420, easing: "cubic-bezier(.32,.72,0,1)", fill: "both" }); landed = () => { landed = null; a.cancel(); g.remove(); cv.style.opacity = ""; }; a.onfinish = () => { if (landed) landed(); };
 }
 /* Ideas: the same closet, made into an outfit for each occasion, or in each style. g: which of the two is open, or "saved". run: which looks these are; the same number gives the same ones. */
 const I = { g: "for", run: 1, edit: false }, HEADS = { for: "Where are you off to?", in: "Which style today?", saved: "Outfits you saved" }, NUM = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"], listed = a => a.length > 1 ? a.slice(0, -1).join(", ") + " and " + a[a.length - 1] : a[0];
 function book() {
-  const g = I.g, host = $("looks"), foot = $("bookN"), set = g !== "saved", on = dressed(), at = host.contains(document.activeElement) && document.activeElement.dataset.f; host.textContent = foot.textContent = ""; if (!on || !set) I.edit = false;
+  const g = I.g, host = $("looks"), foot = $("bookN"), set = g !== "saved", on = dressed(), at = host.contains(document.activeElement) && document.activeElement.dataset.f, focus = () => { const e = again_(host, at); if (e) e.focus({ preventScroll: true }); }; host.textContent = foot.textContent = ""; if (!on || !set) I.edit = false;
   document.querySelectorAll("#bookK [role=tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.g === g)); setText($("bookT"), HEADS[g]); $("mix").hidden = !set || !on || I.edit; $("bkEdit").hidden = !set || !on; setText($("bkEdit"), I.edit ? "Done" : "Edit"); setText($("bookP"), "");
   const card = (c, n, fn, say) => { const li = el("li"), b = btn(null, null, fn); b.dataset.f = say; b.setAttribute("aria-label", say); b.append(c); if (n) b.append(el("b", null, n)); li.append(b); host.append(li); return li; };
-  if (!set) { for (const v of S.saved) card(hang(asPieces(v, withIt(v))), "", () => openLook({ v }), "Saved: " + names(v, withIt(v))); if (!S.saved.length) foot.append("Press Save under an outfit you like, and it waits here."); setText($("bookP"), S.saved.length ? "Press one to look at it or put it on." : ""); return; }
+  if (!set) { for (const v of S.saved) card(hang(asPieces(v, withIt(v))), "", () => openLook({ v }), "Saved: " + names(v, withIt(v))); if (!S.saved.length) foot.append("Press Save under an outfit you like, and it waits here."); setText($("bookP"), S.saved.length ? "Press one to look at it or put it on." : ""); focus(); return; }
   if (!on) { foot.append("Add a top and a bottom to see outfits here.", btn("t", "Add clothes", () => openDlg())); return; }
   const all = inGroup(g), c = closet(), P = hung(), stuck = full() && kept().length > 0; if (stuck) for (const k of ORDER) if (c[k]) c[k].hold = false;
   const looks = lookbook({ ...c, raters: all.map(v => rated(v, P, true)), looks: list => looksOf(list, P), rnd: seeded(I.run) }), mine = onScreen(), seen = new Set(), thin = [];
@@ -595,7 +598,7 @@ function book() {
   if (thin.length) foot.append(listed(thin) + (thin.length > 1 ? " need" : " needs") + " a few more clothes.");
   const gone = startVibes().filter(v => groupOf(v) === g && !all.some(x => x.id === v.id)); if (I.edit && g === "for") foot.append(btn("t", "New occasion from this outfit", () => openVb()));
   if (gone.length && (I.edit || !all.length)) foot.append(btn("t", "Bring back " + listed(gone.map(v => v.n)), () => { setVibes(a => [...a, ...gone]); words(); }));
-  if (at) { const e = host.querySelector('[data-f="' + at + '"]'); if (e) e.focus({ preventScroll: true }); }
+  focus();
 }
 $("bookK").addEventListener("click", e => { const b = e.target.closest("[role=tab]"); if (b && b.dataset.g !== I.g) { I.g = b.dataset.g; I.edit = false; book(); $("vIdeas").scrollTop = 0; } }); $("mix").onclick = () => { I.run = Math.floor(Math.random() * 2 ** 31); book(); }; $("bkEdit").onclick = () => { I.edit = !I.edit; book(); };
 /* What Almira learned, in at most three sentences, and what Rev said about them. */
@@ -626,7 +629,7 @@ function picksShow() {
   const all = COLOURS.map(c => [c, up_(c), SWATCH[c]]); for (const [k, other, id] of [["like", "avoid", "pkY"], ["avoid", "like", "pkN"]]) chooseLine(id, M.you[k], all, M.you[k].length && up_(listed(M.you[k])), either(k, other, COLOURS));
 }
 /* The style knowledge is large and only needed now and then, so it comes after everything else. */
-let guide = null, fetched = null; const learnStyle = () => fetched = fetched || import("./expert.js?v=41").then(x => { guide = x; youShow(); return x; }, () => { fetched = null; return null; });
+let guide = null, fetched = null; const learnStyle = () => fetched = fetched || import("./expert.js?v=42").then(x => { guide = x; youShow(); return x; }, () => { fetched = null; return null; });
 /* About you: what Rev wants from clothes, and parts to show or soften. All of it is empty until Rev chooses something, and none of it is ever guessed. */
 function youShow() {
   const { goals, show, soften } = M.you; $("abX").hidden = !(goals.length + show.length + soften.length); if (!guide || !$("you_").open) return;
@@ -674,7 +677,7 @@ function lookShow() {
   if (!was) return; if (day < ymd(new Date())) { say("lkH"); for (const [id, n] of [["lkG", 1], ["lkN", -1]]) $(id).setAttribute("aria-pressed", M.felt[day] === n); }
   say("lkPh"); setText($("lkPh"), M.shots[day] ? "Remove the photo of you" : "Add a photo of you in it"); if (M.shots[day] && !same) stock(day + DAYPIC).then(b => { if (!b || !LK || LK.day !== day || LK.pick || !M.shots[day] || host.querySelector("img")) return; const im = new Image(); lkUrl = im.src = URL.createObjectURL(b); im.alt = "You, on " + dateOf(day); host.append(im); });
 }
-function closeLook() { $("lk").hidden = true; const f = lkBack && lkBack.dataset.f; LK = null; if (lkUrl) URL.revokeObjectURL(lkUrl); lkUrl = null; cover(); const b = lkBack && lkBack.isConnected ? lkBack : f && document.querySelector('.view:not([hidden]) [data-f="' + f + '"]'); if (b) b.focus({ preventScroll: true }); }
+function closeLook() { $("lk").hidden = true; const f = lkBack && lkBack.dataset.f; LK = null; if (lkUrl) URL.revokeObjectURL(lkUrl); lkUrl = null; cover(); const b = lkBack && lkBack.isConnected ? lkBack : again_(document.querySelector(".view:not([hidden])") || document, f); if (b) b.focus({ preventScroll: true }); }
 $("lkX").onclick = () => { if (LK.pick && LK.pick.no) { delete LK.pick; lookShow(); $("lkCh").focus({ preventScroll: true }); } else closeLook(); };
 $("lkOn").onclick = () => { const { day, v, pick } = LK; if (pick) { const c = pick.list[pick.i]; closeLook(); logDay(day, c.v, c.ex); return; } const was = v || onDay(day), ex = withIt(v || day); wearThis($("lkC").firstChild, placesOf(was), () => { closeLook(); free(); N.at = null; N.own = true; E = ex.filter(id => BY.has(id)); }); };
 $("lkSh").onclick = () => { const { day } = LK, v = LK.v || onDay(day), ex = withIt(LK.v || day); closeLook(); openShare(v, null, !!day && !ahead(day), ex); }; $("lkRm").onclick = () => { const { day, v } = LK; closeLook(); if (day) clearDay(day); else drop_(v); };
@@ -699,17 +702,17 @@ function yours() {
     const li = el("li"); host.append(li); if (!in_) { li.className = "off"; li.setAttribute("aria-hidden", true); continue; } const plan = !!v && !S.log[day], b = btn(plan ? "plan" : null, null, () => openLook({ day })); b.dataset.f = day; if (day === today) b.setAttribute("aria-current", "date");
     b.setAttribute("aria-label", dayTitle(day) + (v ? (plan ? ", planned: " : ": ") + names(v, withIt(day)) : day > today ? ": nothing chosen" : ": nothing saved")); if (v) b.append(hang(asPieces(v, withIt(day)))); b.append(el("b", null, +day.slice(8))); li.append(b);
   }
-  const mine = allMine().map(x => BY.get(x.id)).filter(x => x && x.src), c = counts({ own: mine, log: S.log, today, with: M.with, since: M.since }), short_ = d => { const [Y_, M_, D_] = d.split("-").map(Number); return D_ + " " + MO[M_ - 1] + (Y_ === new Date().getFullYear() ? "" : " " + Y_); };
+  const mine = allMine().map(x => BY.get(x.id)).filter(x => x && x.src), c = counts({ own: mine, log: S.log, today, with: M.with, since: M.since });
   const strip = (box, list, word) => { const ul = box.querySelector("ul"), x = ul.scrollLeft; box.hidden = !list.length; ul.textContent = ""; for (const q of list) { const it = BY.get(q[0]), li = el("li"), b = btn("pic", null, () => openOne(it.id)), [t, say] = word(q); b.dataset.id = b.dataset.f = it.id; b.append(pic(look(it), true)); b.setAttribute("aria-label", title(it) + ", " + say); li.append(b, t); ul.append(li); } ul.scrollLeft = x; edge(ul); };
-  strip($("yoMost"), c.most.slice(0, 12), ([, n]) => [n + "×", times(n).toLowerCase()]); strip($("yoWait"), c.waiting.filter(([id]) => !M.away[id]).slice(0, 24), ([, d]) => d ? [short_(d), "last worn on " + short_(d)] : ["Not yet", "not worn yet"]);
+  strip($("yoMost"), c.most.slice(0, 12), ([, n]) => [n + "×", times(n).toLowerCase()]); strip($("yoWait"), c.waiting.filter(([id]) => !M.away[id]).slice(0, 24), ([, d]) => d ? [dayShort(d), "last worn on " + dayShort(d)] : ["Not yet", "not worn yet"]);
   const bar = $("tones"), key = $("yoCol").querySelector("ul"); $("yoCol").hidden = !c.colours.length; bar.textContent = key.textContent = ""; for (const [n, k, tone] of c.colours) { const i = el("i"), li = el("li"), dot = el("i"); i.style.flexGrow = k; i.style.background = dot.style.background = tone; bar.append(i); li.append(dot, n[0].toUpperCase() + n.slice(1) + " ", el("span", null, k)); key.append(li); }
   $("yoNote").hidden = !!mine.length; if (f) { const e = view_.querySelector('[data-f="' + f + '"]'); if (e) e.focus({ preventScroll: true }); }
 }
 const turnTo = d => { const n = new Date(Y.at[0], Y.at[1] - 1 + d, 1); Y.at = [n.getFullYear(), n.getMonth() + 1]; yours(); };
 $("yoP").onclick = () => turnTo(-1); $("yoN").onclick = () => turnTo(1); $("yoGo").onclick = () => { view("yours"); $("yoX").focus({ preventScroll: true }); }; $("yoX").onclick = () => { view("closet"); $("yoGo").focus({ preventScroll: true }); }; for (const id of ["yoMost", "yoWait"]) edges($(id).querySelector("ul"));
-/* A saved outfit back on: pieces that have left the closet stay as they are. */
+/* A saved outfit back on: pieces that have left the closet stay as they are. k: the piece to lock with it. */
 const placesOf = v => { const l = v[2] && v[2][0], or = (i, d) => i < 0 ? d : i, li = l ? or(place("lay", l[0]), 0) : 0; return { ...proper({ t: or(place("top", v[0]), W.top.i), b: or(place("bot", v[1]), W.bot.i) }), l: li, s: v[3] ? or(place("sho", v[3]), W.sho.i) : W.sho.i, open: !!(li && l[1] && opens(W.lay.items[li])) }; };
-function bring(v) { st.finish(); before(); free(); N.at = null; N.own = true; words(); show_(placesOf(v)); }
+function bring(v, k) { st.finish(); before(); free(); if (k) W[k].hold = true; N.at = null; N.own = true; words(); show_(placesOf(v)); }
 
 /* ───────────── sharing: a question for a friend, or the outfit itself ─────────────
    The picture is ready before anything is pressed: browsers open their share menu only straight after a press. */
@@ -720,7 +723,7 @@ const fits = (v, k) => { const no = k === "lay" ? v[0] : k === "top" ? ((v[2] ||
 const inPlace = (v, k) => k === "top" ? v[0] : k === "bot" ? v[1] : k === "lay" ? ((v[2] || [])[0] || [])[0] : v[3];
 /* The piece that is on, and two that also go with the rest. What is made to go over something rarely goes under a layer. */
 function suggest(v, k) {
-  const list = fits(v, k), P = hung(), at = placesOf(v), slot = { top: "t", bot: "b", lay: "l", sho: "s" }[k], looks = list.map(x => ({ ...at, l: at.l || null, s: W.sho.items.length ? at.s : null, [slot]: place(k, x.id), ...(k === "lay" && { open: opens(x) }) })), one = !N.own && vibeNow();
+  const list = fits(v, k).filter(x => arrived(x) || idsIn(v).includes(x.id)), P = hung(), at = placesOf(v), slot = { top: "t", bot: "b", lay: "l", sho: "s" }[k], looks = list.map(x => ({ ...at, l: at.l || null, s: W.sho.items.length ? at.s : null, [slot]: place(k, x.id), ...(k === "lay" && { open: opens(x) }) })), one = !N.own && vibeNow();
   const rates = (one ? [one] : inGroup("for")).map(v => rated(v, P)(looks)), score = list.map((_, i) => rates.reduce((n, r) => n + r[i] / Math.max(1e-9, ...r), 0)), all = list.map((x, i) => { const { L, a, b } = worn(x); return { id: x.id, score: score[i] * (k === "top" && at.l && facts(x).over ? .1 : 1), L, a, b }; }), on = all.find(x => x.id === inPlace(v, k));
   const may = rulesOf(M, idsIn(v)), good = all.filter(x => x === on || may(idsIn(v).map(id => id === inPlace(v, k) ? x.id : id))); return [on, ...rivals(good.length > 1 ? good : all, on, on ? 2 : 3)].filter(Boolean).map(x => x.id);
 }
@@ -734,7 +737,7 @@ async function drawShare() {
   try {
     const f = x => x && pics[x.id] ? shape(x) : null, o = { top: f(p.top), bot: f(p.bot), lay: f(p.lay), sho: f(look(p.sho)), open: p.open, ex: p.ex.filter(x => pics[x.id]) }, c = ask ? askPicture(o, SH.k, list, pics, { why, at }) : laidPicture(o, pics, { at, mine: idsIn(SH.v).every(id => { const x = BY.get(id); return x && !x.demo; }) }), b = await toBlob(c, "image/png"); if (me !== SH.run) return;
     const im = $("shP"), old = im.src; im.src = URL.createObjectURL(b); if (old) URL.revokeObjectURL(old); im.alt = ask ? whichOf(SH.k, SH.v[0] === SH.v[1]) + " " + SH.ids.map((id, i) => LETTERS[i] + ": " + title(BY.get(id))).join(", ") : "The outfit: " + [...ORDER.map(k => p[k]), ...p.ex].filter(Boolean).map(title).join(", ");
-    shReady(new File([b], "almira-" + (ask ? "question" : "outfit") + ".png", { type: "image/png" })); $("shGo").hidden = !canSend(SH.file); $("shCopy").hidden = !canCopy(); $("shCopy").classList.toggle("pri", $("shGo").hidden); $("shSave").classList.toggle("pri", $("shGo").hidden && $("shCopy").hidden);
+    shReady(new File([b], "almira-" + (ask ? "question" : "outfit") + ".png", { type: "image/png" })); $("shGo").hidden = !canSend(SH.file); $("shSave").hidden = homeApp && !$("shGo").hidden; $("shCopy").hidden = !canCopy(); $("shCopy").classList.toggle("pri", $("shGo").hidden); $("shSave").classList.toggle("pri", $("shGo").hidden && $("shCopy").hidden);
   } catch (e) { if (me === SH.run) shMsg("That picture could not be made.", true); }
 }
 function shPieces() {
@@ -757,7 +760,7 @@ function gone(t) {
 }
 $("shGo").onclick = () => { const f = SH.file; if (!f) return; navigator.share({ files: [f], ...(SH.mode === "ask" && { text: askWords(SH.k, SH.ids.length, $("shWhy").value.trim(), SH.v[0] === SH.v[1]) }) }).then(() => gone(), e => { if (!e || e.name !== "AbortError") shMsg("The share menu did not open. Copy or save the picture instead.", true); }); };
 $("shCopy").onclick = () => { const f = SH.file; if (f) navigator.clipboard.write([new ClipboardItem({ "image/png": f })]).then(() => gone("Copied. Paste it in a chat."), () => shMsg("The picture could not be copied. Save it instead.", true)); };
-$("shSave").onclick = () => { const f = SH.file; if (!f) return; const a = el("a"), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); gone("Saved. Look in your downloads."); };
+$("shSave").onclick = () => { const f = SH.file; if (!f) return; download(f); gone("Saved. Look in your downloads."); };
 $("shF").addEventListener("change", e => { if (e.target.name === "shm") shMode(e.target.value); else if (e.target.name === "shk") { shKind(e.target.value); drawShare(); } });
 let whyT = 0; $("shWhy").addEventListener("input", () => { shReady(null); clearTimeout(whyT); whyT = setTimeout(() => { if (!$("sh").hidden) drawShare(); }, 200); }); $("shF").addEventListener("submit", e => e.preventDefault());
 $("shX").onclick = closeShare; $("share").onclick = () => { unlock(); openShare(saved(), null, false, E); };
@@ -768,8 +771,7 @@ function asked() {
   if (was !== host.hidden) size();
 }
 function answer(id) {
-  const q = S.ask, before = saved(), x = BY.get(id); if (!q || !x) return; st.finish(); unlock(); edit(() => { S.ask = null; }); bring(id === inPlace(q.o, q.k) ? q.o : withPiece(q.o, q.k, id, opens(x)));      // the piece that was on goes back as it was, open or closed
-  W[q.k].hold = true;
+  const q = S.ask, before = saved(), x = BY.get(id); if (!q || !x) return; st.finish(); unlock(); edit(() => { S.ask = null; }); bring(id === inPlace(q.o, q.k) ? q.o : withPiece(q.o, q.k, id, opens(x)), q.k);      // the piece that was on goes back as it was, open or closed
   toast("Put on: " + title(x), "Undo", () => { st.finish(); edit(() => { S.ask = q; }); if (before) bring(before); });
 }
 
@@ -777,11 +779,11 @@ function answer(id) {
    on: it is open, over the lower part of the first screen, so the outfit stays in view and changes there. want: the quick choice that is pressed, or a goal from About you, as "goal:taller". key: what the answer is about; once that changes it is asked again.
    a: the answer. list, i: its changes and then what can be done with the clothes that are on, and which one shows. back: the outfit from before the change that was tried. not: changes passed over since it was opened. */
 const AK = { on: false, want: null, key: "", a: null, list: [], i: 0, back: null, not: [] }, held = () => ORDER.filter(k => W[k].hold), askFor = () => vibeNow() || vibes().find(v => v.id === usual[partOf(new Date())]) || vibes().find(v => v.id === suits_()) || vibes()[0];
-let coach = null, coming_ = null, expertOf = { key: "", it: null }; const learnCoach = () => coming_ = coming_ || Promise.all([import("./coach.js?v=41"), learnStyle()]).then(([x]) => { coach = x; return x; }, () => { coming_ = null; return null; });
-const laid = () => ({ ...here(), open: !!cur("lay") && W.open, s: W.sho.items.length ? W.sho.i : null, e: ready_(E).map(x => x.id) }), askKey = (x = laid()) => JSON.stringify([x.t, x.b, x.l, !!x.l && x.open, x.s, x.e, askFor().id, AK.want, held(), known_()]), known_ = () => JSON.stringify([pieces(), M.cuts, vibes(), M.never, M.suits, M.out, M.you]);
+let coach = null, coming_ = null, expertOf = { key: "", it: null }; const learnCoach = () => coming_ = coming_ || Promise.all([import("./coach.js?v=42"), learnStyle()]).then(([x]) => { coach = x; return x; }, () => { coming_ = null; return null; });
+const laid = () => ({ ...here(), open: !!cur("lay") && W.open, s: W.sho.items.length ? W.sho.i : null, e: ready_(E).map(x => x.id) }), askKey = (x = laid()) => JSON.stringify([x.t, x.b, x.l, !!x.l && x.open, x.s, x.e, askFor().id, AK.want, held(), known_()]), known_ = () => JSON.stringify([pieces(), M.cuts, vibes(), M.never, M.suits, M.out, M.you, M.felt]);
 /* The closet as the coach sees it. What may be suggested is looked up each time, because locks change. */
 let mayAsk = () => true; function theCoach() {
-  const key = known_(); mayAsk = rulesOf(M, held().filter(cur).map(k => cur(k).id)); if (expertOf.key === key) return expertOf.it; const as = x => x && { ...worn(x), n: x.n, k: x.k, tone: x.tone, demo: !!x.demo }, P = Object.fromEntries(ORDER.map(k => [k, W[k].items.map(as)])), tint = tint_(), off = new Set(Object.keys(M.felt).filter(d => M.felt[d] === -1 && S.log[d]).map(d => S.log[d]).map(v => [v[0], v[1], ((v[2] || [])[0] || [""])[0], v[3] || ""].join("|")));
+  const key = known_(); mayAsk = drawable(rulesOf(M, held().filter(cur).map(k => cur(k).id)), idsIn(saved())); if (expertOf.key === key) return expertOf.it; const as = x => x && { ...worn(x), n: x.n, k: x.k, tone: x.tone, demo: !!x.demo }, P = Object.fromEntries(ORDER.map(k => [k, W[k].items.map(as)])), tint = tint_(), off = new Set(Object.keys(M.felt).filter(d => M.felt[d] === -1 && S.log[d]).map(d => S.log[d]).map(v => [v[0], v[1], ((v[2] || [])[0] || [""])[0], v[3] || ""].join("|")));
   expertOf = { key, it: coach.coachOf({ ...P, ext: owned().map(as), suit: v => rater(v, P, inGroup(groupOf(v)), false), like: (list, ds) => favour(P)(list, ds), may: ids => mayAsk(ids), ...(tint && { tint }), off, cuts: M.cuts }) }; return expertOf.it;
 }
 /* What Rev said in About you always counts a little: the goals, and what a part to show or to soften asks for. */
@@ -881,7 +883,7 @@ function pieceForm(host, name) {
 const addForm = pieceForm($("dKind"), "a"), edForm = pieceForm($("eKind"), "e");
 
 /* ───────────── adding a piece from a photo ───────────── */
-const D = { queue: [], file: null, src: null, res: null, raf: 0, added: 0, busy: false, said: null, last: null, told: "", what: "" }, PRE = { top: "TP-", bot: "BT-", lay: "LY-", sho: "SH-", one: "OP-", ext: "EX-" }, inTwo = kind => ["socks", "tights", "jewel"].includes(kind), IN_MORE = ["ext", "one"];      // what: the kind of extra. inTwo: may come as two of the same      // said: the kind Rev chose, which a guess must not undo
+const D = { queue: [], file: null, src: null, res: null, raf: 0, run: 0, added: 0, busy: false, reading: false, said: null, last: null, told: "", what: "" }, PRE = { top: "TP-", bot: "BT-", lay: "LY-", sho: "SH-", one: "OP-", ext: "EX-" }, inTwo = kind => ["socks", "tights", "jewel"].includes(kind), IN_MORE = ["ext", "one"];      // what: the kind of extra. inTwo: may come as two of the same      // said: the kind Rev chose, which a guess must not undo
 const TIP = { top: "Lay it flat on a plain floor, bed or wall and take the photo from above.", lay: "Zip or button it up, lay it flat on a plain floor or bed and take the photo from above. Almira opens it for you.", sho: "Stand the pair on a plain floor and take the photo from the side, a little above. Edit lets you add a front view later.", ext: "Take a hat or a bag from the front. Lay anything else flat on a plain floor and take it from above." }; TIP.bot = TIP.one = TIP.top;
 /* A small fingerprint of every photo, worked out when it is first needed. A piece of the same kind with nearly the same one is probably the same piece. */
 const prints = new Map(), small1 = t => /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t, tiny = im => { const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height, k = Math.min(1, 240 / Math.max(w, h)), c = el("canvas"); c.width = Math.max(8, Math.round(w * k)); c.height = Math.max(8, Math.round(h * k)); const g = c.getContext("2d", { willReadFrequently: true }); g.imageSmoothingQuality = "high"; g.drawImage(im, 0, 0, c.width, c.height); return c; };
@@ -901,8 +903,8 @@ let dBack = null;
 /* An iPhone gives Safari and the Home Screen app a closet each, so clothes had better go straight into the one that stays. */
 const homeFirst = () => !allMine().length && (/iP(hone|ad|od)/.test(navigator.userAgent) || /Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1) && !matchMedia("(display-mode:standalone)").matches && !navigator.standalone;
 const enough = () => S.own.filter(x => x.k === "top").length > 2 && S.own.filter(x => x.k === "bot").length > 1 || M.items.filter(isOne).length > 2, clothes_ = () => S.own.length + M.items.filter(isOne).length;
-function openDlg(kind) { D.run = (D.run || 0) + 1; D.busy = false; $("dlgH").hidden = !homeFirst(); D.had = clothes_(); D.ready = enough(); dBack = document.activeElement; D.queue = []; D.added = 0; D.last = null; D.said = kind || null; D.what = ""; clearPhoto(); setKind(kind || "top"); addForm.set(kindOf()); $("dlg").hidden = false; cover(); $("file").focus({ preventScroll: true }); }
-function closeDlg() { $("dlg").hidden = true; D.queue = []; D.src = D.res = null; cover(); (dBack && dBack.isConnected ? dBack : $("add")).focus({ preventScroll: true });
+function openDlg(kind) { D.run++; D.busy = D.reading = false; $("dlgH").hidden = !homeFirst(); D.had = clothes_(); D.ready = enough(); dBack = document.activeElement; D.queue = []; D.added = 0; D.last = null; D.said = kind || null; D.what = ""; clearPhoto(); setKind(kind || "top"); addForm.set(kindOf()); $("dlg").hidden = false; cover(); $("file").focus({ preventScroll: true }); }
+function closeDlg() { D.run++; $("dlg").hidden = true; D.queue = []; D.src = D.res = null; cover(); (dBack && dBack.isConnected ? dBack : $("add")).focus({ preventScroll: true });
   if (clothes_() <= D.had) return; if (enough() && !D.ready && hanging().some(x => x.demo)) toast("You can now dress entirely from your own closet.", "Put the samples away", clearSamples); else if (!D.had) toast("Your first piece is on. Shuffle builds around it with samples until you add more.");
 }
 function leaveDlg() { if (D.busy) return; if (D.src) dMsg("Press Close to leave without adding " + (D.queue.length ? many(D.queue.length + 1, "photo") : "this photo") + ".", true); else closeDlg(); }    // a stray click or Escape does not throw photos away
@@ -918,34 +920,36 @@ function compute(first) {
   dMsg(D.res.note ? D.res.note + (k ? " Choose another photo, or add this one as a full picture." : " Choose another photo, or say what it is to add this one as a full picture.") : which ? "Now say which kind of extra it is." : D.res.mode === "alpha" ? "Already cut out, so it comes in as it is." : (D.res.edge && !keepOf() ? "Part of it is outside the photo. One with some floor on every side cuts out better. " : D.told) + (D.queue.length ? D.queue.length + (D.queue.length === 1 ? " more photo" : " more photos") + " waiting after this one." : ""), !!D.res.note || !!D.res.edge && !keepOf());
   $("drop").classList.remove("empty"); $("dropT").textContent = "Press to change the photo"; $("dAdd").disabled = !k || which; $("dSkip").hidden = !D.queue.length; $("dlgF").classList.remove("bare"); if (which) $("dKind").scrollIntoView({ block: "nearest" });
 }
+/* One photo is read at a time. What is chosen while one is being read, or while a piece is being saved, waits its turn; what is chosen in its place comes next. */
 async function nextPhoto() {
-  const f = D.queue.shift();
+  const f = D.queue.shift(), run = D.run;
   if (!f) { clearPhoto(D.added ? D.added + (D.added === 1 ? " piece added." : " pieces added.") + " Choose more, or close." : ""); return; }
-  clearPhoto("Reading the photo…");
-  try { D.src = await loadImage(f); D.file = f; } catch (e) { clearPhoto(); dMsg("That file could not be read as a photo. JPG, PNG and WebP work.", true); if (D.queue.length) setTimeout(nextPhoto, 900); return; }
-  compute(true);
+  clearPhoto("Reading the photo…"); D.reading = true; let src = null; try { src = await loadImage(f); } catch (e) { }
+  if (D.run !== run) return; D.reading = false; if (!src) { clearPhoto(); dMsg("That file could not be read as a photo. JPG, PNG and WebP work.", true); setTimeout(() => { if (D.run === run && D.queue.length && !D.src && !D.reading) nextPhoto(); }, 900); return; }
+  D.src = src; D.file = f; compute(true);
 }
-function takeFiles(list) { const fs = [...list].filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|heic|heif)$/i.test(f.name)); if (!fs.length) { dMsg("Those are not photos.", true); return; } D.queue.push(...fs); nextPhoto(); }
+function takeFiles(list) { const fs = [...list].filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|heic|heif)$/i.test(f.name)); if (!fs.length) { dMsg("Those are not photos.", true); return; } if (D.src && !D.busy) D.queue.unshift(...fs); else D.queue.push(...fs); if (!D.reading && !D.busy) nextPhoto(); }
 $("file").addEventListener("change", e => { takeFiles(e.target.files); e.target.value = ""; });
 const drop = $("drop");
 drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); }); drop.addEventListener("dragleave", () => drop.classList.remove("over"));
 drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); if (e.dataTransfer && e.dataTransfer.files) takeFiles(e.dataTransfer.files); });
 $("tol").addEventListener("input", () => { cancelAnimationFrame(D.raf); D.raf = requestAnimationFrame(() => compute(false)); });
 $("dlgF").addEventListener("change", e => { if (e.target.name === "cut") compute(false); if (e.target.name === "kind") { D.said = kindOf(); tip(); D.what = ""; addForm.set(D.said); compute(false); } if (e.target.name === "akind" && kindOf() === "ext") { D.what = e.target.value; compute(false); } });
+/* What is added is what was there at the press, whatever is pressed while it is being saved. Closing the window does not stop it. */
 $("dlgF").addEventListener("submit", async e => {
-  e.preventDefault(); if (!D.res || D.busy || !kindOf() || kindOf() === "ext" && !D.what) return; D.busy = true; $("dAdd").disabled = true;
-  const run = D.run; try {
-    const twin = D.sure !== D.src && await alikeOne(D.res.canvas, addForm.get().kind); if (twin) { D.sure = D.src; D.busy = false; $("dAdd").disabled = false; dMsg("This looks like " + (twin.n ? "your " + small1(short(twin.n)) : "one you already have") + ". Add it anyway?", true); return; }
-    const kind = kindOf(), m = measure(D.res.canvas, kind, D.res.mode), id = "u-" + (Math.random().toString(36) + "00000000").slice(2, 10), name = $("nm").value.trim().slice(0, 60);
-    const blob = await toBlob(D.res.canvas);
-    if (!(await store(id, blob))) { D.busy = false; $("dAdd").disabled = false; dMsg(NO_ROOM, true); return; }
-    have(id, blob); hold(); const more = addForm.get(), cut = Object.entries(addForm.cut()), file = D.file; edit(() => { (IN_MORE.includes(kind) ? M.items : S.own).push({ id, k: kind, c: nextCode(kind), n: name, ...m }); S.facts[id] = more; M.since[id] = ymd(new Date()); for (const [c, v] of cut) sayCut(M, id, c, v); }, id); D.added++; D.last = kind; D.said = null; D.what = ""; D.told = (name || "New " + (IN_MORE.includes(kind) && more.kind !== "other" ? KINDS[kind][more.kind].n.toLowerCase() : ONE[kind])) + " added. "; large(await keepLarge(id, file)); if (D.run === run) await nextPhoto(); D.told = "";
-  } catch (err) { dMsg("That piece could not be saved. Try a smaller photo.", true); $("dAdd").disabled = false; }
-  if (D.run === run) D.busy = false;
+  e.preventDefault(); if (!D.res || D.busy || D.reading || !kindOf() || kindOf() === "ext" && !D.what) return; D.busy = true; $("dAdd").disabled = true;
+  const { run, src, file, res } = D, kind = kindOf(), more = addForm.get(), cut = Object.entries(addForm.cut()), name = $("nm").value.trim().slice(0, 60), here_ = () => D.run === run, no = t => { if (!here_()) { toast(t); return; } D.busy = false; $("dAdd").disabled = false; dMsg(t, true); };
+  try {
+    const twin = D.sure !== src && await alikeOne(res.canvas, more.kind); if (twin && here_()) { D.sure = src; no("This looks like " + (twin.n ? "your " + small1(short(twin.n)) : "one you already have") + ". Add it anyway?"); return; }
+    const m = measure(res.canvas, kind, res.mode), id = "u-" + (Math.random().toString(36) + "00000000").slice(2, 10), blob = await toBlob(res.canvas); if (!(await store(id, blob))) { no(NO_ROOM); return; }
+    have(id, blob); hold(); edit(() => { (IN_MORE.includes(kind) ? M.items : S.own).push({ id, k: kind, c: nextCode(kind), n: name, ...m }); S.facts[id] = more; M.since[id] = ymd(new Date()); for (const [c, v] of cut) sayCut(M, id, c, v); }, id);
+    const told = (name || "New " + (IN_MORE.includes(kind) && more.kind !== "other" ? KINDS[kind][more.kind].n.toLowerCase() : ONE[kind])) + " added"; if (here_()) { D.added++; D.last = kind; D.said = null; D.what = ""; D.told = told + ". "; } else toast(told); large(await keepLarge(id, file));
+  } catch (err) { no("That piece could not be saved. Try a smaller photo."); return; }
+  if (here_()) try { await nextPhoto(); } finally { if (here_()) { D.told = ""; D.busy = false; } }
 });
 /* The larger copy is an extra: a piece does without it. Said once. */
 let small_ = false; function large(ok) { weighed = ""; weigh(); if (ok || small_) return; small_ = true; toast("There was no room for the larger copy of the photo. The piece itself is kept."); }
-$("dSkip").onclick = nextPhoto; $("dClose").onclick = closeDlg;
+$("dSkip").onclick = () => { if (!D.busy) nextPhoto(); }; $("dClose").onclick = closeDlg;
 $("add").onclick = () => openDlg();
 
 /* ───────────── changing a piece: its name and type when it is Rev's own, what it is for any piece ───────────── */
@@ -956,8 +960,8 @@ function showPic() {
   if (edNew && (k === "top" || k === "lay")) edForm.photo(edNew.c, guessLine(cloth(edNew.c), measure(edNew.c, "top", edNew.mode).ax, w / h));
 }
 function recut() { const k = edKind(), r = cutout(edNew.src, { tol: edNew.tol, pair: k === "sho" || k === "ext" && inTwo(edForm.get().kind) }); edNew.mode = r.mode; edNew.c = r.canvas; for (let i = 0; i < edNew.turns % 4; i++) edNew.c = turned(edNew.c); setText($("edMsg"), r.note || ""); showPic(); }
-$("edTurn").onclick = () => { const x = BY.get(edId); if (!edNew) edNew = { c: asCanvas(pics[x.id]), mode: x.photo ? "photo" : "cut", turns: 0 }; edNew.c = turned(edNew.c); edNew.turns++; showPic(); };
-$("edAgain").onclick = async () => { const id = edId; $("edAgain").disabled = true; try { const r = await idb.get(id + LARGE), src = await loadImage(r.blob); if (edId === id) { edNew = { src, turns: 0, tol: 50 }; $("edTol").value = 50; recut(); } } catch (e) { setText($("edMsg"), "The larger copy of the photo could not be read."); } $("edAgain").disabled = false; };
+$("edTurn").onclick = () => { const x = BY.get(edId); if (!edNew) edNew = { c: asCanvas(pics[x.id]), mode: x.photo ? "photo" : "cut", turns: 0 }; edNew.c = turned(edNew.c); edNew.turns++; edForm.fresh(); showPic(); };
+$("edAgain").onclick = async () => { const id = edId; $("edAgain").disabled = true; try { const r = await idb.get(id + LARGE), src = await loadImage(r.blob); if (edId === id) { edNew = { src, turns: 0, tol: 50 }; $("edTol").value = 50; edForm.fresh(); recut(); } } catch (e) { setText($("edMsg"), "The larger copy of the photo could not be read."); } $("edAgain").disabled = false; };
 let edRaf = 0; $("edTol").addEventListener("input", () => { cancelAnimationFrame(edRaf); edRaf = requestAnimationFrame(() => { if (edNew && edNew.src) { edNew.tol = +$("edTol").value; recut(); } }); });
 let edId = null, face;                                      // face: a new front view for shoes, null once it is taken away, undefined while nothing changed
 function showFace(k) {
@@ -969,6 +973,8 @@ $("faceF").addEventListener("change", async e => {
   const f = e.target.files[0], id = edId; e.target.value = ""; if (!f) return; setText($("edMsg"), "");
   try { const r = cutout(await loadImage(f), { pair: true }); if (edId !== id) return; face = { c: r.canvas }; showFace("sho"); setText($("edMsg"), r.note || ""); } catch (err) { setText($("edMsg"), "That file could not be read as a photo. JPG, PNG and WebP work."); }
 });
+/* What is known of a piece without its front line, which belongs to one photo: another photo needs another line. */
+const lineless = ({ line, ...f } = {}) => f;
 const edPhoto = (x, k) => { const im = pics[x.id]; if (im && (k === "top" || k === "lay")) { const s = k === x.k && (S.facts[x.id] || {}).line; edForm.photo(im, s || (x.neck && x.neck.l.length > 1 ? lineOf(x) : guessLine(cloth(im), x.ax, x.w / x.h))); } };
 function openEdit(id) {
   const x = BY.get(id); if (!x) return; edId = id; $("edN").value = x.n; $("edOwn").hidden = $("edType").hidden = !!x.demo; $("edT").textContent = x.demo ? title(x) : "Edit this piece"; edForm.fresh();
@@ -993,7 +999,7 @@ $("edF").addEventListener("submit", async e => {
   if (now) try { blob = await toBlob(now.c); } catch (err) { $("edMsg").textContent = "The front view could not be saved. Try a smaller photo."; return; }
   if (edId !== id) return; if (now && !(await store(id + FACE, blob))) { $("edMsg").textContent = NO_ROOM; return; }
   if (next) have(id, cut_); if (now) { have(id + FACE, blob); again.front = { w: now.c.width, h: now.c.height }; } else if (off) { dropPhoto(id + FACE); idb.del(id + FACE).catch(() => { }); }
-  edit(() => { S.facts[id] = k === x.k ? { ...S.facts[id], ...more } : more; for (const [c, v] of cut) sayCut(M, id, c, v); const y = allMine().find(o => o.id === id); if (y) { if (off) delete y.front; Object.assign(y, again, { n }); const [from, to] = IN_MORE.includes(k) ? [S.own, M.items] : [M.items, S.own], i = from.indexOf(y); if (i >= 0) { from.splice(i, 1); to.push(y); } } }); if (now || next) rebuild(); if (edId === id) closeEdit(); toast("Saved");
+  edit(() => { S.facts[id] = k === x.k ? { ...(next ? lineless(S.facts[id]) : S.facts[id]), ...more } : more; for (const [c, v] of cut) sayCut(M, id, c, v); const y = allMine().find(o => o.id === id); if (y) { if (off) delete y.front; Object.assign(y, again, { n }); const [from, to] = IN_MORE.includes(k) ? [S.own, M.items] : [M.items, S.own], i = from.indexOf(y); if (i >= 0) { from.splice(i, 1); to.push(y); } } }); if (now || next) rebuild(); if (edId === id) closeEdit(); toast("Saved");
 });
 $("edX").onclick = closeEdit;
 
@@ -1010,15 +1016,21 @@ async function weigh() {
   if (key !== weighed) return; $("bigL").hidden = !more; if (!more) $("big").checked = false; $("bigT").textContent = "With full-size photos. The file will be about " + mb(usual + more) + " instead of " + mb(usual) + ".";
 }
 async function backup() {
-  if (filing) return; filing = true;
+  if (filing) return; filing = true; let file = null, lost = 0, ids = []; const day = ymd(new Date());
   try {
     catchUp(); await loadOwn(); const list = allMine(), photos = {}, add = async (k, blob) => { if (blob) photos[k] = await readURL(blob); };
-    for (const k of list.flatMap(x => photosOf(x))) await add(k, blobs.get(k)); for (const day of Object.keys(M.shots)) await add(day + DAYPIC, await stock(day + DAYPIC)); if ($("big").checked) for (const x of list) await add(x.id + LARGE, await stock(x.id + LARGE));
-    const lost = list.filter(x => !photos[x.id]).length, a = el("a"), u = URL.createObjectURL(new Blob([packBackup(S, photos, new Date().toISOString(), M)], { type: "application/json" }));
-    a.href = u; a.download = "almira-backup-" + ymd(new Date()) + ".json"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
-    keepNow({ backup: { day: ymd(new Date()), ids: list.filter(x => photos[x.id]).map(x => x.id) } }); alone(); toast(lost ? "Backup made, but " + many(lost, "photo") + " could not be read" : "Backup made. Look in your downloads.");
+    for (const k of list.flatMap(x => photosOf(x))) await add(k, blobs.get(k)); for (const d of Object.keys(M.shots)) await add(d + DAYPIC, await stock(d + DAYPIC)); if ($("big").checked) for (const x of list) await add(x.id + LARGE, await stock(x.id + LARGE));
+    ids = list.filter(x => photos[x.id]).map(x => x.id); lost = list.length - ids.length; file = new File([packBackup(S, photos, new Date().toISOString(), M)], "almira-backup-" + day + ".json", { type: "application/json" });
   } catch (e) { toast("The backup could not be made"); }
-  filing = false;
+  filing = false; if (!file) return;
+  const made = said => { keepNow({ backup: { day, ids } }); alone(); toast(lost ? "Backup made, but " + many(lost, "photo") + " could not be read" : said); };
+  if (homeApp && canSend(file)) handOver(file, () => made("Backup saved")); else { download(file); made("Backup made. Look in your downloads."); }
+}
+/* Opened from the Home Screen, an iPhone only shows a file that is downloaded, and keeps nothing. There a file goes through the share menu, where Save to Files is, and a backup counts once it was handed over.
+   The menu only opens straight after a press. When making the file took too long for that, it gets a press of its own: pressed. */
+const homeApp = navigator.standalone === true, download = f => { const a = el("a"), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); };
+function handOver(file, done, pressed) {
+  navigator.share({ files: [file] }).then(done, e => { if (e && e.name === "AbortError") toast("The backup was not saved"); else if (pressed) toast("The backup could not be saved. Try it again in a moment."); else toast("Your backup is ready", "Save it", () => handOver(file, done, true), 60000); });
 }
 async function restore(file) {
   if (filing) return; filing = true; const put = [];
@@ -1043,7 +1055,7 @@ $("fRestore").addEventListener("change", e => { const f = e.target.files[0]; e.t
 /* ───────────── start ───────────── */
 /* What is on, with its locks, is remembered for the rest of the day: a reload, or a phone that let go of the page, changes nothing. */
 let ready = false, last = null; try { const o = nowKept(); if (o.usual && typeof o.usual === "object") usual = o.usual; if (o.day === ymd(new Date())) { if (Array.isArray(o.v) && outfit(...o.v)) last = { ...o, v: outfit(...o.v), e: cleanIds(o.e) }; } } catch (e) { }
-function remember() { const v = ready && !st.busy() && saved(); if (v) keepNow({ day: wornOn, v, hold: ORDER.map(k => W[k].hold), vibe: N.vibe, own: N.own, usual, e: E }); }
+function remember() { const v = ready && saved(); if (v) keepNow({ day: wornOn, v, hold: ORDER.map(k => W[k].hold), vibe: N.vibe, own: N.own, usual, e: E }); }
 /* Open dressed: in what was on last, or in what was logged or planned for today, or else in an outfit for the day. A weekday opens on Everyday and a weekend on Weekend, or on what Rev dressed for on the last such day. It stays the same all day. */
 function todays() {
   const v = S.log[ymd(new Date())] || M.plan[ymd(new Date())], all = vibes(), n = dayN(), part = partOf(new Date()); if (!dressed()) return null; const day = all.find(v => v.id === usual[part]) || all.find(v => v.id === suits_()) || all[0];
@@ -1055,7 +1067,7 @@ function openToday() { const t = todays(); if (!t) return; N.own = t.own; N.vibe
 /* Left open past midnight, or brought back on another day: the locks of yesterday go and an outfit for today comes round. Undo brings the unfinished one back. It waits until nothing is open or moving. */
 let dayKey = ymd(new Date()), waiting = 0, finger = false; for (const [n, on] of [["pointerdown", true], ["pointerup", false], ["pointercancel", false]]) addEventListener(n, () => { finger = on; }, true);
 function newDay() {
-  const k = ymd(new Date()); clearTimeout(waiting); if (k === dayKey || !ready) return; if (boxed() || N.at || $("picker").open || finger || st.busy() || rail.busy()) { waiting = setTimeout(newDay, 2000); return; }
+  const k = ymd(new Date()); clearTimeout(waiting); if (k === dayKey || !ready) return; if (boxed() || N.at || $("picker").open || finger || rail.busy()) { waiting = setTimeout(newDay, 2000); return; }
   dayKey = k; last = null; if (wornOn !== k && dressed()) { before(); free(); const t = todays(); if (t) { N.own = t.own; N.vibe = t.vibe; E = t.ex || []; bringOn({ l: 0, s: 0, open: false, ...t.o }, 8); } } renderAll();
 }
 
@@ -1067,7 +1079,6 @@ $("dismiss").onclick=()=>modal.close();
 $("cats").addEventListener('click',e=>{if(e.target.closest('button')&&modal.open)modal.close()});
 $("mute").onclick=()=>{ $("snd").click();soundFace() };
 function soundFace(){
-  $("mute").setAttribute('aria-label',S.sound?'Mute sounds':'Enable sounds');
   $("mute").setAttribute('aria-pressed',S.sound);
 }
 function instruments(){
@@ -1094,7 +1105,7 @@ function thinkOf(i) {
   RING.at.set(i, null); return null;
 }
 /* Thinking up outfits takes a moment, so there are always a few in store, thought up while the rail stands still. */
-let storing = 0; function store_() { clearTimeout(storing); storing = setTimeout(() => { if (rail.busy() || finger || st.busy()) { store_(); return; } if (dressed() && !full() && RING.pool.length < 12) RING.pool.push(...think()); }, 350); }
+let storing = 0; function store_() { clearTimeout(storing); storing = setTimeout(() => { if (rail.busy() || finger) { store_(); return; } if (dressed() && !full() && RING.pool.length < 12) RING.pool.push(...think()); }, 350); }
 function think() { const pieces = hung(), rate = rated(vibeNow(), pieces, true); return lookbook({ ...closet(), raters: Array(12).fill(rate), most: 5000, looks: o => looksOf(o, pieces), rnd: seeded(dayN() * 31 + RING.turn++ * 137) }); }
 /* After anything changes: what is on hangs in front. When the occasion or a lock changed, the others change with it. */
 function alternatives() {
@@ -1217,19 +1228,19 @@ openDoors(!intro);
 const opened = () => document.body.classList.remove("boot"); doorW(); rebuild(); openToday(); renderAll(); size(); if (allMine().length) setTimeout(opened, 2000); else opened();
 setTimeout(learnCoach, 4000);                                                                                            // ready before it is asked for, and kept for when there is no network
 new ResizeObserver(size).observe($("stage"));
-cabinet.classList.add("soon"); const firstOnes = dress(); urgent--; firstOnes.then(() => { began = true; st.paint(); cabinet.classList.remove("soon"); setTimeout(tune, 500); if (intro && cabinet.classList.contains("shut") && !handled) entry = setTimeout(() => openDoors(true), 320); return later([...BY.values()].filter(x => x.src && !x.retired)); }).then(() => { if (!st.busy()) st.paint(); });
+cabinet.classList.add("soon"); const firstOnes = dress(); urgent--; firstOnes.then(() => { began = true; st.paint(); cabinet.classList.remove("soon"); setTimeout(tune, 500); if (intro && cabinet.classList.contains("shut") && !handled) entry = setTimeout(() => openDoors(true), 320); return later([...BY.values()].filter(x => x.src && !x.retired)); }).then(() => st.paint());
 /* The first outfit, with its photos. One whose photo does not arrive makes room for another. */
 async function dress() { for (let go = 0; go < 4; go++) { const on = ORDER.map(cur).map(look).filter(Boolean); await wanted(on); if (handled || on.every(arrived)) return; openToday(); renderAll(); } }
 if (fromAddress() === "outfit") trail("outfit"); else goTo(fromAddress());      // an address that no longer leads anywhere goes away
 let shape0 = ""; new ResizeObserver(() => { const now = [innerWidth, innerHeight].join(); size(); if (now !== shape0) { shape0 = now; words(); if (!$("vCloset").hidden) { days(); tasteShow(); picksShow(); youShow(); } if (!$("vIdeas").hidden) book(); if (!$("vYours").hidden) yours(); } }).observe($("app"));
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
 setInterval(newDay, 60000); addEventListener("pageshow", newDay); document.addEventListener("visibilitychange", () => { if (!document.hidden) newDay(); });
-ownPhotos().then(async () => { if (document.body.classList.contains("boot")) await wanted(ORDER.map(cur).map(look)); if (!st.busy()) st.paint(); opened(); storeNote(); ready = true; remember(); moveSketch(); });
+ownPhotos().then(async () => { if (document.body.classList.contains("boot")) await wanted(ORDER.map(cur).map(look)); st.paint(); opened(); storeNote(); ready = true; remember(); moveSketch(); });
 /* Extras from the first sketch come over, once. Only when every one of them is safely in the closet does their old store go. */
 async function moveSketch() {
   const old = await sketched(); if (!old) return; const got = [];
   for (const x of old.list) { if (allMine().some(y => y.id === x.id)) continue; try { const c = await loadImage(x.blob); if (!(await store(x.id, x.blob))) return; got.push([x, measure(c, "ext", "cut")]); } catch (e) { } }      // one that is no picture is left behind
-  if (got.length) { for (const [x] of got) have(x.id, x.blob); if (!edit(() => { for (const [{ id, kind }, m] of got) if (!M.items.some(y => y.id === id)) { M.items.push({ id, k: "ext", c: nextCode("ext"), n: "", ...m }); S.facts[id] = { kind: KINDS.ext[kind] ? kind : "bag" }; M.since[id] = ymd(new Date()); } })) return; for (const [x] of got) if (x.on) putE(x.id); await wanted(ready_(E)); if (!st.busy()) st.paint(); words(); }
+  if (got.length) { for (const [x] of got) have(x.id, x.blob); if (!edit(() => { for (const [{ id, kind }, m] of got) if (!M.items.some(y => y.id === id)) { M.items.push({ id, k: "ext", c: nextCode("ext"), n: "", ...m }); S.facts[id] = { kind: KINDS.ext[kind] ? kind : "bag" }; M.since[id] = ymd(new Date()); } })) return; for (const [x] of got) if (x.on) putE(x.id); await wanted(ready_(E)); st.paint(); words(); }
   await old.done();
 }
 /* On the web, a copy of the files is kept so Almira opens without a connection (see sw.js). The first visit fills it. */

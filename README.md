@@ -95,7 +95,7 @@ Then open http://127.0.0.1:8123. Always use this address: the browser keeps your
 <details>
 <summary><b>Back up and restore</b></summary>
 
-In Closet, **Save a backup** downloads one file with your clothes, photos, occasions, saved outfits and log. **Restore a backup** adds what is missing and keeps what is already there.
+In Closet, **Save a backup** downloads one file with your clothes, photos, occasions, saved outfits and log. On an iPhone, from the Home Screen, choose Save to Files in the menu that opens. **Restore a backup** adds what is missing and keeps what is already there.
 
 The file is not locked: anyone who has it can see your photos and log.
 
