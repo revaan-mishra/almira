@@ -51,7 +51,7 @@ export function makeTrip(view, app) {
   }
   function lay(t) {
     const host = $("trC"), wide = host.clientWidth - 22; if (wide < 100) return; const bag = bagOf(t).map(app.size), key = JSON.stringify([wide, bag.map(p => [p.id, p.w])]); if (host.dataset.key === key) return; host.dataset.key = key; const big = wide > 460;
-    const { high, at } = lieDown({ over: bag.filter(p => p.k !== "bot" && p.k !== "sho"), low: bag.filter(p => p.k === "bot"), sho: bag.filter(p => p.k === "sho").map(p => ({ ...p, w: p.w * 1.12, h: p.h * 1.12 })) }, { wide, most: big ? 500 : 340, least: big ? 118 : 96, gap: big ? 14 : 9 }), box = el("div", "in"); box.style.height = Math.round(high) + "px";
+    const { high, at } = lieDown({ over: bag.filter(p => p.k !== "bot" && p.k !== "sho"), low: bag.filter(p => p.k === "bot"), sho: bag.filter(p => p.k === "sho").map(p => ({ ...p, w: p.w * 1.12, h: p.h * 1.12 })) }, { wide, most: Math.min(big ? 500 : 340, Math.max(210, view.clientHeight - 60)), least: big ? 118 : 96, gap: big ? 14 : 9 }), box = el("div", "in"); box.style.height = Math.round(high) + "px";
     for (const p of at) { const b = el("button", "cp"); b.type = "button"; b.dataset.id = p.id; Object.assign(b.style, { left: p.x + "px", top: p.y + "px", width: p.w + "px", height: p.h + "px" }); b.append(app.pic(p.id)); b.insertAdjacentHTML("beforeend", OK); b.onclick = () => press(p.id); box.append(b); }
     host.textContent = ""; host.insertAdjacentHTML("beforeend", '<i class="hd"></i><i class="cl"></i><i class="cl"></i>'); host.append(box);
   }

@@ -1,0 +1,47 @@
+/* The same look from one's own closet: Rev touches the clothes in a picture, and this finds the closest ones that hang here. By colour and pattern alone; it does not know what is in the picture, so Rev says it. No page in here, so it can be tested on its own (see tests/). */
+import { allowed, layers, outfits, possible } from "./pick.js?v=48";
+import { lab } from "./cut.js?v=48";
+import { oddOne } from "./style.js?v=48";
+
+const hex = v => "#" + v.map(n => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0")).join(""), gap = (a, b) => Math.hypot(.6 * (a[0] - b[0]), a[1] - b[1], a[2] - b[2]), /* The same, but shade does not count: it makes light and colour less by the same share, so what is left after that is a difference in colour. */
+  hueGap = (a, b) => { const A = [a[0] + 16, a[1], a[2]], B = [b[0] + 16, b[1], b[2]], k = Math.max(.72, Math.min(1.39, A.reduce((s, v, i) => s + v * B[i], 0) / A.reduce((s, v) => s + v * v, 0))); return Math.hypot(...A.map((v, i) => B[i] - k * v)); };
+/* What was touched. d: the pixels of a picture of W by H, x, y: the place. Returns { tone, L, a, b, C, pat, M }. pat: 2 for stripes or a print. M: which pixels belong to it, 1 or 0. */
+export function touched(d, W, H, x, y) {
+  x = Math.max(0, Math.min(W - 1, Math.round(x))); y = Math.max(0, Math.min(H - 1, Math.round(y))); const R = Math.max(4, Math.round(Math.min(W, H) * .055)), at = [], raw = new Float32Array(W * H * 3), P = new Float32Array(W * H * 3); for (let i = 0; i < W * H; i++) lab(d[i * 4], d[i * 4 + 1], d[i * 4 + 2], raw, i * 3);
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { let n = 0; const o = (j * W + i) * 3; for (let v = Math.max(0, j - 1); v <= Math.min(H - 1, j + 1); v++) for (let u = Math.max(0, i - 1); u <= Math.min(W - 1, i + 1); u++) { n++; for (let c = 0; c < 3; c++) P[o + c] += raw[(v * W + u) * 3 + c]; } for (let c = 0; c < 3; c++) P[o + c] /= n; }      // grain and weave go
+  for (let j = Math.max(0, y - R); j <= Math.min(H - 1, y + R); j++) for (let i = Math.max(0, x - R); i <= Math.min(W - 1, x + R); i++) if ((i - x) ** 2 + (j - y) ** 2 <= R * R) at.push(j * W + i); const px = i => [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]];
+  /* The colours round the finger, at most three. Those that are only a shade of each other are one. */
+  let C = [px(at[at.length >> 1])]; for (let k = 1; k < 3; k++) { let far = 0, f = null; for (const i of at) { const p = px(i), e = Math.min(...C.map(c => gap(p, c))); if (e > far) { far = e; f = p; } } if (far < 6) break; C.push(f); } let n = [];
+  for (let t = 0; t < 6; t++) { const S = C.map(() => [0, 0, 0, 0]); for (const i of at) { const p = px(i); let b = 0, e = Infinity; C.forEach((c, k) => { const g = gap(p, c); if (g < e) { e = g; b = k; } }); for (let q = 0; q < 3; q++) S[b][q] += p[q]; S[b][3]++; } n = S.map(s => s[3]); C = C.map((c, k) => S[k][3] ? S[k].slice(0, 3).map(v => v / S[k][3]) : c); }
+  let G = C.map((c, k) => ({ c, n: n[k] })).filter(g => g.n > at.length * .06).sort((a, b) => b.n - a.n); G = G.reduce((l, g) => { const m = l.find(o => hueGap(o.c, g.c) < 5); if (m) { m.c = m.c.map((v, q) => (v * m.n + g.c[q] * g.n) / (m.n + g.n)); m.n += g.n; } else l.push({ ...g }); return l; }, []).sort((a, b) => b.n - a.n);
+  /* What lies right under the finger leads, unless it is only a button or a stitch. */
+  const mid = [0, 1, 2].map(q => { const v = at.filter(i => (i % W - x) ** 2 + ((i / W | 0) - y) ** 2 <= Math.max(2, (R * .3) ** 2)).map(i => P[i * 3 + q]).sort((a, b) => a - b); return v[v.length >> 1]; }), first = G.filter(g => g.n > at.length * .18).sort((a, b) => gap(a.c, mid) - gap(b.c, mid))[0] || G[0] || { c: mid, n: at.length }; G = [first, ...G.filter(g => g !== first)];
+  const second = G.find(g => g !== first && g.n > at.length * .2 && gap(first.c, g.c) > 20), whose = i => { const p = px(i), a = gap(p, first.c), b = gap(p, second.c); return Math.min(a, b) > 16 ? 0 : a < b ? 1 : 2; };
+  /* Stripes and prints go to and fro between two colours. Where one thing ends and another begins, that happens once or twice. */
+  const turns = () => Math.max(...[[1, 0], [0, 1], [1, 1], [1, -1]].map(([u, v]) => { let n = 0, was = 0; for (let k = -R; k <= R; k++) { const i = x + u * k, j = y + v * k; if (i < 0 || j < 0 || i >= W || j >= H) continue; const w = whose(j * W + i); if (w && was && w !== was) n++; if (w) was = w; } return n; })), pat = second && turns() > 2 ? 2 : 0, [one, two] = pat && second.n > first.n ? [second, first] : [first, second], own = pat ? [one.c, two.c] : [one.c], rest = G.map(g => g.c).filter(c => !own.includes(c)), mine = p => { const e = Math.min(...own.map(c => gap(p, c))); return e < 18 && own.some(c => hueGap(c, p) < 5.5) && rest.every(c => gap(p, c) > e); };      // its own colour, in more light or less
+  /* From the finger outwards, as long as it still looks like that. */
+  const M = new Uint8Array(W * H), q = []; for (const i of at) if (mine(px(i))) { M[i] = 1; q.push(i); } const far = Math.max(W, H) * .5;
+  for (let h = 0; h < q.length; h++) { const i = q[h], u = i % W, v = i / W | 0; for (const [o, ok] of [[i - 1, u > 0], [i + 1, u < W - 1], [i - W, v > 0], [i + W, v < H - 1]]) if (ok && !M[o] && Math.hypot(o % W - x, (o / W | 0) - y) < far) { const p = px(o); if (mine(p) && gap(p, px(i)) < 13) { M[o] = 1; q.push(o); } } }
+  /* When that runs all over the picture, it is the wall and not the shoe: then only what is close to the finger counts. */
+  if (q.length > W * H * .3 || q.some(i => i % W === 0) && q.some(i => i % W === W - 1)) { M.fill(0); let n = 0; for (const i of q) if (Math.hypot(i % W - x, (i / W | 0) - y) < R * 1.3) { M[i] = 1; q[n++] = i; } q.length = n; }
+  /* The colour of all of it that has the main colour, so one fold in the shade does not decide. */
+  const sum = [0, 0, 0], tone = [0, 0, 0]; let k = 0; for (const i of q) { const p = px(i); if (gap(p, one.c) > 14) continue; for (let c = 0; c < 3; c++) { sum[c] += p[c]; tone[c] += d[i * 4 + c]; } k++; } const [L, a, b] = k ? sum.map(v => v / k) : one.c; for (let t = 0; t < 2; t++) { const S = M.slice(); for (let j = 2; j < H - 2; j++) for (let i = 2; i < W - 2; i++) { let n = 0; for (let v = -2; v < 3; v++) for (let u = -2; u < 3; u++) n += S[(j + v) * W + i + u]; M[j * W + i] = n > 12 ? 1 : 0; } }      // small holes and frayed edges go
+  return { tone: hex(k ? tone.map(v => v / k) : [0, 1, 2].map(c => d[(y * W + x) * 4 + c])), L, a, b, C: Math.hypot(a, b), pat, M };
+}
+
+/* How far a piece is from what was touched. Light counts for less than colour, because a photo has its own, and in the dark colours are hard to tell. */
+const apart = (m, x) => { const dark = m.L < 24 && x.L < 24 ? .6 : 1; return Math.hypot(.55 * (m.L - x.L), dark * (m.a - x.a), dark * (m.b - x.b)) + 6 * Math.abs(m.pat - (x.pat || 0)); };
+export const nearest = (mark, list) => list.map((x, i) => x && { i, far: apart(mark, x) }).filter(Boolean).sort((a, b) => a.far - b.far);
+
+const FEW = 5, NOT = 24, MOST = 12, SLOT = { top: "t", bot: "b", lay: "l", sho: "s" };
+/* Outfits like the picture, the closest first: [{ t, b, l, open, s, score, far: [{ k, i, far }] }], with far naming the pieces that are not really close. marks: { top, bot, lay, sho }, each from touched(), as many as Rev touched.
+   top, bot, lay, sho, may: the wheels as for pickOutfit. P: the same pieces from wear(). rate: the chance of each outfit, which decides where nothing was touched. */
+export function sameLook({ top, bot, lay, sho, may, P, rate, marks, rnd = Math.random }) {
+  const keys = Object.keys(marks).filter(k => marks[k] && P[k] && P[k].some(Boolean)); if (!keys.length || !top.ids.length) return []; const c = { top, bot, lay, sho }, near = Object.fromEntries(keys.map(k => [k, nearest(marks[k], P[k])])), dist = Object.fromEntries(keys.map(k => [k, new Map(near[k].map(n => [n.i, n.far]))])), ones = top.ones || [], every = w => w.ids.map((_, i) => i);
+  const few = k => near[k] && k !== "lay" ? near[k].slice(0, FEW).map(n => n.i) : null, both = marks.top && marks.bot; let t = few("top") || every(top); if (marks.bot) t = (marks.top ? near.top ? near.top.map(n => n.i) : t : t).filter(i => !ones[i]).slice(0, marks.top ? FEW : undefined);
+  const worn = near.lay && lay ? new Set(near.lay.slice(0, FEW).map(n => n.i)) : null, l = !lay || !worn ? [{ at: null, open: false }] : layers({ ...lay, hold: false }).filter(x => worn.has(x.at) && x.open === !!(marks.top && lay.opens && lay.opens[x.at])), at = { t, b: few("bot") || every(bot), l, s: sho && sho.ids.length ? few("sho") || every(sho) : [null] };
+  const list = outfits(possible(at, c, may), allowed(c, may), rnd, 12000, top.ones); if (!list.length) return []; const odds = rate(list), good = Math.max(1e-12, ...odds), odd = oddOne(P), WEIGH = { top: 1, bot: 1, lay: 1, sho: .7 };
+  const all = list.map((o, i) => { let score = Math.min(4, -Math.log(Math.max(1e-12, odds[i]) / good)) * (both ? .15 : .3) + (odd(o) ? 1.5 : 0); const far = []; for (const k of keys) { const x = o[SLOT[k]]; if (x === null || x === undefined) continue; const d = dist[k].get(x); score += WEIGH[k] * d / 9; if (d > NOT) far.push({ k, i: x, far: d }); } return { ...o, l: o.l, score, far }; }).sort((a, b) => a.score - b.score);
+  /* Not twelve times the same with other shoes: a top and bottom come twice at most. */
+  const seen = new Map(), out = []; for (const o of all) { const k = o.t + "|" + o.b, n = seen.get(k) || 0; if (n > 1) continue; seen.set(k, n + 1); out.push(o); if (out.length === MOST) break; } return out;
+}

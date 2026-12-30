@@ -348,7 +348,8 @@ nav button{padding:10px 0;color:var(--ink2)}
 #trZ button{flex:1;min-height:42px;padding:0 4px;border-radius:3px;text-align:center;font-size:14px;font-weight:550}
 #trZ [aria-pressed=true]{background:var(--ink);color:#f1f3f2;font-weight:600}
 #trR{margin-top:6px}
-@media (min-width:1024px){
+#trC{max-width:640px}
+@media (min-width:1024px),(max-height:480px) and (min-width:560px){
  #trB{display:grid;grid-template-columns:minmax(0,600px) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;gap:0 52px;align-items:start;max-width:1240px}
  #trB[hidden]{display:none}
  #trC{grid-row:1/6}
@@ -362,6 +363,13 @@ nav button{padding:10px 0;color:var(--ink2)}
  .trn{grid-row:3}
  #trR{grid-row:4}
  #trL{grid-row:5}
+}
+@media (max-height:480px) and (min-width:560px){
+ #trB{gap:0 24px}
+ #trC{margin-top:16px}
+ #trD canvas,#trD.long canvas{height:104px}
+ #trD.long{flex-wrap:nowrap;overflow:auto hidden}
+ #trZ{margin:10px 0 12px}
 }
 @media (prefers-reduced-motion:reduce){.swap .cp{animation:none}}
 
@@ -493,6 +501,41 @@ details.row .chips input:checked+span{background:var(--ink)}
 #wishes li:nth-child(even) .tag{rotate:-5deg}
 #wishes .lostp{display:grid;gap:4px;justify-items:start;width:130px;color:var(--ink2)}
 #wishes .lostp svg{width:64px}
+/* Copy a look: the picture and one's own, next to each other. */
+#ma .dbox{width:min(720px,100%)}
+.mag{display:grid;grid-template-columns:1fr;gap:12px}
+.has .mag{grid-template-columns:1fr 1fr}
+.map{position:relative;display:grid;place-items:center;height:150px;border-radius:7px;background:var(--paper);overflow:hidden;cursor:pointer}
+#ma{--h:min(46vh,420px)}
+.has .map,#maR{height:var(--h)}
+.has .map{background:none;cursor:crosshair}
+.map:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:3px}
+.map input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:0}
+.maq{position:relative;display:none}
+.has .maq{display:block;width:min(100%,calc(var(--h)*var(--r,1)))}
+.maq canvas:focus-visible{outline-offset:-4px;outline-color:#fff}
+.maq canvas{display:block;width:100%;height:100%;border-radius:7px;touch-action:manipulation}
+.mae{font-weight:550}
+.has .mae,.has .map input{display:none}
+#maM{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:2.500px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.4);pointer-events:none}
+#maM[hidden]{display:none}
+#maR{border-radius:7px;background:var(--paper)}
+#maR[hidden]{display:none}
+#maO,#maO canvas{display:block;width:100%;height:100%}
+#maO canvas{filter:var(--photo)}
+.mak{display:none}
+.has .mak{display:grid;gap:10px;margin-top:14px;justify-items:start}
+#maK{width:100%}
+#maK span{display:flex;align-items:center;justify-content:center;gap:6px;padding-inline:4px;font-size:14px}
+#maK label{flex:1 0 auto}
+#maK i{flex:none;width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1.5px #fff,0 0 0 2.500px rgba(0,0,0,.35)}
+#maK i[hidden]{display:none}
+#maS{color:var(--ink2);min-height:2.8em}
+#maPa{margin-top:10px}
+.has #maPa,.has #maP{display:none}
+.has h2{margin-bottom:14px}
+#ma:not(.has) :is(#maOn,#maN){display:none}
+#ma .dbtn{margin-top:14px}
 /* Before you buy. */
 #th .dbox{width:min(920px,100%);display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 44px;padding:32px 36px 22px}
 .thl{align-self:start}
@@ -1070,6 +1113,13 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
  #th .thn h2{font-size:22px}
  #th .thr{grid-row:2/4}
  #th .thb{align-self:end;padding:6px 0}
+ #ma.has .dbox{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:26px auto 1fr;gap:0 24px}
+ #ma.has .dbox::before{grid-column:1/-1}
+ #ma.has h2{display:none}
+ #ma .mag{grid-row:2/4}
+ #ma{--h:calc(100vh - 62px)}
+ #ma.has .mak{margin:0}
+ #ma.has .dbtn{align-self:end}
  #lk .dbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:26px auto auto 1fr;gap:0 24px}
  #lk .dbox::before{grid-column:1/-1}
  #lk .dbox>*{grid-column:2}
@@ -1274,6 +1324,16 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
       <div class="of" id="thOw"><h3>With your clothes</h3><ul id="thO"></ul></div>
       <div class="of" id="thGo"><h3 id="thWt"></h3><ul id="thW"></ul><ul id="thN"></ul></div></div>
     <div class="thb"><button class="wide" id="thB" type="button">I bought it</button><div class="minor"><button class="t" id="thL" type="button">Let it go</button><button class="t" id="thE" type="button">Edit</button><button class="t" id="thX" type="button">Close</button></div></div>
+  </div>
+</div>
+
+<div class="box" id="ma" hidden role="dialog" aria-modal="true" aria-labelledby="maT">
+  <div class="dbox"><h2 id="maT">Copy a look</h2>
+    <p class="sub" id="maP">A picture of an outfit you like, from a page, a shop window or a friend. Almira finds the closest you have. The picture is not kept.</p>
+    <div class="mag"><div class="map"><div class="maq"><canvas id="maC" width="8" height="8" tabindex="0" role="application" aria-label="The picture. Touch a piece of clothing in it, or move the mark with the arrow keys and press Enter"></canvas><i id="maM" hidden></i></div><span class="mae">Choose a picture</span><input id="maF" type="file" accept="image/*" aria-label="Choose a picture"></div><div id="maR" hidden><div id="maO"></div></div></div>
+    <button class="t" id="maPa" type="button" hidden>Paste a picture</button>
+    <div class="mak"><div id="maK" class="seg" role="radiogroup" aria-label="What are you touching?"></div><p id="maS" aria-live="polite"></p><button class="t" id="maA" type="button">Another picture</button></div>
+    <div class="dbtn"><button class="pri" id="maOn" type="button" disabled>Put it on</button><button id="maN" type="button" hidden>Next closest</button><button id="maX" type="button">Close</button></div>
   </div>
 </div>
 

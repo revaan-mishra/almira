@@ -361,7 +361,7 @@ st.drag({ tap: tray, put: puton, nudge: step, rail: {
   tap(x, y) { const i = rail.under(x, y); if (i !== null) wearPlace(i); }
 }, sliding: on => rail.dim(on) });
 /* Leaves whatever is on top: a window, then a screen, then the tray. Escape does this, and so does Back on an Android phone while something is open over the outfit. */
-const BOXES = { dlg: leaveDlg, ed: leaveEdit, vb: closeVb, sh: closeShare, one: closeOne, lk: closeLook, th: closeThink };      // every window, and how it closes
+const BOXES = { dlg: leaveDlg, ed: leaveEdit, vb: closeVb, sh: closeShare, one: closeOne, lk: closeLook, th: closeThink, ma: closeCopy };      // every window, and how it closes
 sheets(BOXES);                                              // on a phone each one can also be pulled down, and a press beside it closes it (see sheet.js)
 /* A screen that has a file of its own comes after the start. f(): fetches it, once. f.ready(): the same, and says so when it cannot be had. */
 const apart = (load, make) => { let p = null; const f = () => p = p || load().then(make, () => { p = null; return null; }); f.ready = async () => await f() || (toast("This could not be loaded. Try again in a moment"), null); return f; };
@@ -671,7 +671,7 @@ function wearThis(c, o, set) {
 /* Ideas: the same closet, made into an outfit for each occasion, or in each style. g: which of the two is open, or "saved". run: which looks these are; the same number gives the same ones. */
 /* What else there is to do here: a trip, and the look of a picture. */
 function besides() {
-  const host = $("ideasX"), t = M.trip, words = t ? "Your trip: " + many(t.days.length, "day") : "Pack for a trip"; if (!host.children.length) host.append(btn(null, "", () => view("trip"))); setText(host.children[0], words);
+  const host = $("ideasX"), t = M.trip, words = t ? "Your trip: " + many(t.days.length, "day") : "Pack for a trip"; if (!host.children.length) host.append(btn(null, "", () => view("trip")), btn(null, "Copy a look", openCopy)); setText(host.children[0], words);
 }
 const I = { g: "for", run: 1, edit: false }, HEADS = { for: "Where are you off to?", in: "Which style today?", saved: "Outfits you saved" }, NUM = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"], listed = a => a.length > 1 ? a.slice(0, -1).join(", ") + " and " + a[a.length - 1] : a[0];
 function book() { besides();
@@ -812,7 +812,7 @@ function bring(v, k) { st.finish(); before(); free(); if (k) W[k].hold = true; N
 function packable() {
   const mine = k => W[k].items.filter(x => x && !x.demo), own = mine("top").some(isOne) || mine("top").length > 0 && mine("bot").length > 0, L = Object.fromEntries(ORDER.map(k => [k, W[k].items.filter(x => !x || !own || !x.demo)])), P = Object.fromEntries(ORDER.map(k => [k, L[k].map(x => x && worn(x))])), wheel = k => ({ ids: L[k].map(x => x && x.id) }), liked = favour(P, true), together = mine_(), known_ = new Map();
   const rate = id => { if (!known_.has(id)) { const v = vibes().find(x => x.id === id) || inGroup("for")[0] || vibes()[0], suit = rater(v, P, v ? inGroup(groupOf(v)) : [], false, together); known_.set(id, (list, ds) => { const f = liked(list, ds); return suit(list, ds).map((c, i) => c * f[i]); }); } return known_.get(id); };
-  return { top: { ...wheel("top"), ...(L.top.some(isOne) && { ones: L.top.map(isOne) }) }, bot: wheel("bot"), ...(L.lay.length > 1 && { lay: { ...wheel("lay"), opens: L.lay.map(opens) } }), ...(L.sho.length && { sho: wheel("sho") }), may: drawable(rulesOf(M, [], true), []), rate, looks: l => looksOf(l, P), rnd: seeded(11) };
+  return { top: { ...wheel("top"), ...(L.top.some(isOne) && { ones: L.top.map(isOne) }) }, bot: wheel("bot"), ...(L.lay.length > 1 && { lay: { ...wheel("lay"), opens: L.lay.map(opens) } }), ...(L.sho.length && { sho: wheel("sho") }), P, may: drawable(rulesOf(M, [], true), []), rate, looks: l => looksOf(l, P), rnd: seeded(11) };
 }
 const tripping = apart(() => import("./trip.js?v=48"), m => m.makeTrip($("vTrip"), {
   trip: () => M.trip, set: t => edit(() => { M.trip = t; }), occasions: () => inGroup("for").length ? inGroup("for") : vibes(), closet: packable, hangs, key: () => JSON.stringify([ORDER.map(k => W[k].items.map(x => x && x.id)), M.never, M.suits, M.out]), size: id => { const x = BY.get(id), { w, h } = sized(x); return { id, k: x.k, w, h }; }, pic: id => pic(BY.get(id)), title: id => { const x = BY.get(id); return x ? short(title(x)) : "A piece"; },
@@ -822,6 +822,16 @@ $("trX").onclick = () => { view("ideas"); $("ideasX").firstChild.focus({ prevent
 /* A trip that is long over no longer keeps the rest of the closet away. */
 function backHome() { const t = M.trip; if (t && t.away && -away_(t.away) > t.days.length + 1) edit(() => { M.trip = { ...M.trip, away: null }; }); }
 
+/* ───────────── a look from a picture (look.js) ───────────── */
+let maBack = null; const copying = apart(() => Promise.all([import("./look.js?v=48"), cutReady()]), ([m]) => m.makeLook($("ma"), {
+  closet: () => { const c = packable(), v = vibeNow() || inGroup("for")[0] || vibes()[0]; return { ...c, rate: v ? l => c.rate(v.id)(l, c.looks(l)) : l => l.map(() => 1) }; }, outfit: o => { const c = packable(), id = (k, i) => i === null || i === undefined || !c[k] ? null : c[k].ids[i], l = id("lay", o.l); return outfit(id("top", o.t), id("bot", o.b) || id("top", o.t), l ? [[l, !!o.open]] : [], id("sho", o.s)); },
+  draw: l => hangAll(l.map(v => asPieces(v))), say: v => named(v), wear: (v, c) => wearThis(c, placesOf(v), () => { closeCopy(); free(); N.at = null; N.own = true; }), close: () => closeCopy()
+}));
+async function openCopy() { const m = await copying.ready(); if (!m) return; if (!dressed()) { openDlg(); return; } maBack = document.activeElement; $("ma").hidden = false; $("maPa").hidden = !(navigator.clipboard && navigator.clipboard.read); m.fresh(); cover(); $("maF").focus({ preventScroll: true }); }
+function closeCopy() { $("ma").hidden = true; copying().then(m => m && m.fresh()); cover(); if (maBack && maBack.isConnected) maBack.focus({ preventScroll: true }); }
+const pasted = async () => { for (const it of await navigator.clipboard.read()) { const t = it.types.find(x => x.startsWith("image/")); if (t) return new File([await it.getType(t)], "pasted", { type: t }); } return null; };
+$("maPa").onclick = async () => { const m = await copying(), none = "There is no picture to paste. Copy one first."; try { const f = await pasted(); if (f) m.take(f); else m.words(none); } catch (e) { m.words(e && e.name === "NotAllowedError" ? "Almira may not read what you copied. Allow it when the browser asks, or choose the picture instead." : none); } };
+document.addEventListener("paste", e => { if ($("ma").hidden || !e.clipboardData) return; const f = [...e.clipboardData.files].find(f => f.type.startsWith("image/")); if (f) { e.preventDefault(); copying().then(m => m && m.take(f)); } });
 /* ───────────── sharing: a question for a friend, or the outfit itself ─────────────
    The picture is ready before anything is pressed: browsers open their share menu only straight after a press. */
 const SH = { v: null, ex: [], mode: "ask", k: "sho", ids: [], order: [], run: 0, file: null, back: null };
@@ -1373,7 +1383,7 @@ openDoors(!intro);
 
 /* Nothing shows before it works, and a closet of one's own not before its photos are in, or it would look empty for a moment. A store that does not answer gets two seconds. */
 const opened = () => document.body.classList.remove("boot"); doorW(); rebuild(); openToday(); renderAll(); size(); if (allMine().length) setTimeout(opened, 2000); else opened();
-setTimeout(() => { learnCoach(); buying(); tripping(); }, 4000);                                                                                            // ready before it is asked for, and kept for when there is no network
+setTimeout(() => { learnCoach(); buying(); tripping(); copying(); }, 4000);                                                                                            // ready before it is asked for, and kept for when there is no network
 new ResizeObserver(size).observe($("stage"));
 cabinet.classList.add("soon"); const firstOnes = dress(); urgent--; firstOnes.then(() => { began = true; st.paint(); cabinet.classList.remove("soon"); setTimeout(tune, 500); if (intro && cabinet.classList.contains("shut") && !handled) entry = setTimeout(() => openDoors(true), 320); return later([...BY.values()].filter(x => x.src && !x.retired)); }).then(() => st.paint());
 /* The first outfit, with its photos. One whose photo does not arrive makes room for another. */
