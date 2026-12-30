@@ -3,21 +3,23 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { blank, cleanOwn, keeper } from "../data.js";
 import { packBackup, readBackup } from "../backup.js";
-import { blankMore, cleanMore, DAYPIC, joinMore, MAPS, moreKeeper, priceOf, SINGLES, takeOut, rulesOf } from "../more.js";
+import { AHEAD, blankMore, cleanMore, DAYPIC, joinMore, MAPS, moreKeeper, priceOf, SINGLES, takeOut, rulesOf } from "../more.js";
 import { seeded } from "../pick.js";
 import { TRAITS } from "../style.js";
 
-const PIC = "data:image/webp;base64,UklGRg==", NAME = "almira-more", item = (id, k = "ext") => cleanOwn([{ id, k, c: "EX-01", n: id, w: 300, h: 280 }], ["ext", "one"])[0];
+const PIC = "data:image/webp;base64,UklGRg==", NAME = "almira-more", LATER = "almira-ahead", item = (id, k = "ext") => cleanOwn([{ id, k, c: "EX-01", n: id, w: 300, h: 280 }], ["ext", "one"])[0];
 function browser() { const m = new Map(); let wrote = 0; return { getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => { wrote++; m.set(k, v); }, removeItem: k => { m.delete(k); }, get wrote() { return wrote; } }; }
 /* A tab, the way app.js does it. */
-function tab(box) { const S = blank(), M = blankMore(), a = keeper(box, "closet", "extras", S), b = moreKeeper(box, NAME, M), pull = () => { const x = a.pull(), y = b.pull(); return x || y; }; pull(); return { S, M, pull, edit(f) { pull(); f(S, M); return b.put() && a.put(); } }; }
+function tab(box) { const S = blank(), M = blankMore(), a = keeper(box, "closet", "extras", S), b = moreKeeper(box, NAME, M), c = moreKeeper(box, LATER, M, AHEAD), pull = () => { const x = a.pull(), y = b.pull(), z = c.pull(); return x || y || z; }; pull(); return { S, M, pull, edit(f) { pull(); f(S, M); return c.put() && b.put() && a.put(); } }; }
+const { id: _, c: __, ...THOUGHT } = { ...cleanOwn([{ id: "u-shop", k: "sho", n: "Red boots", w: 300, h: 280, tone: "#a81d1e" }], ["sho"])[0], day: "2026-12-30" };
 const LOOK = ["SH-01", "DN-01", [["u-coat", true]], "BT-01"], ALL = () => ({
   ...blankMore(), items: [item("u-hat1"), item("u-gown", "one")], with: { "2026-12-22": ["u-hat1"], [JSON.stringify(LOOK)]: ["u-hat1"] },
   info: { "u-hat1": { brand: "Kangol", price: 45.5, got: "2026-03-01", note: "From the market", fav: true } }, away: { "u-aaaa": true }, out: { "u-bbbb": true }, never: { "SH-01|TR-01": true }, suits: { "u-aaaa|u-bbbb": true },
   picks: { rest: 14, less: true, vary: 2 }, felt: { "2026-12-22": 1, "2026-12-23": -1 }, plan: { "2027-01-02": LOOK }, shots: { "2026-12-22": { w: 960, h: 1280 } }, cuts: { "u-aaaa": { rise: "high", neck: "crew", said: ["rise"] } },
   you: { goals: ["taller"], show: ["shoulders"], soften: ["stomach"], fit: "loose", comfort: ["no tight collar"], like: ["navy"], avoid: ["yellow"] }, taste: { on: false, from: "2026-12-01" },
   ctx: { "2026-12-22": { m: TRAITS.map((_, i) => i / 20), own: true } }, pins: { loose: 1, dark: 0, black: -1 }, since: { "u-hat1": "2026-12-20" }, told: { "swap-shoes": { n: 2, day: "2026-12-20" } },
-  note: { id: "one-way", day: "2026-12-28", notice: "The navy jacket always goes with the same jeans.", idea: "Try it with the tan trousers.", outfit: LOOK }, coach: false
+  note: { id: "one-way", day: "2026-12-28", notice: "The navy jacket always goes with the same jeans.", idea: "Try it with the tan trousers.", outfit: LOOK }, coach: false,
+  think: { "u-shop": THOUGHT }, trip: { days: [{ v: "work", o: LOOK }, { v: "everyday", o: ["SH-01", "DN-01"] }], room: 1, got: ["SH-01"], not: ["u-bbbb"], away: "2026-12-30" }
 });
 
 test("everything new is kept as it was given", () => { assert.deepEqual(cleanMore(ALL()), ALL()); assert.deepEqual(cleanMore(blankMore()), blankMore()); });
@@ -68,14 +70,29 @@ test("a removed piece takes along what is known of it, and Undo brings that back
   const M = ALL(); M.never["u-aaaa|u-hat1"] = true; const back = takeOut(M, "u-aaaa"); assert.deepEqual([M.away, M.never, M.suits, M.cuts, M.out], [{}, { "SH-01|TR-01": true }, {}, {}, { "u-bbbb": true }]); assert.deepEqual(M.with, ALL().with); back(); assert.deepEqual({ ...M, never: ALL().never }, ALL()); assert.equal(M.never["u-aaaa|u-hat1"], true);
 });
 
+test("what is thought about and a trip make sense, or are left out", () => {
+  const M = cleanMore({ think: { "u-shop": { ...THOUGHT, w: "wide", surprise: 1 }, "u-odd1": { k: "hat" }, nope: THOUGHT, "u-odd2": 7 }, trip: { days: [{ v: "work", o: LOOK }, { v: "<b>", o: LOOK }, { v: "work", o: ["a"] }, 5], room: 9, got: ["a", 7, "a"], not: "x", away: "soon" } });
+  assert.deepEqual(M.think, { "u-shop": { ...THOUGHT, w: 600 } }); assert.deepEqual(M.trip, { days: [{ v: "work", o: LOOK }], room: 1, got: ["a"], not: [], away: null }); for (const bad of [{ days: [] }, 7, "x", [], { days: "no" }]) assert.equal(cleanMore({ trip: bad }).trip, null);
+  assert.equal(cleanMore({ trip: { days: Array(90).fill({ v: "work", o: LOOK }) } }).trip.days.length, 31);
+});
+/* The version that was online on 31 December 2026 knows almira-more, but writes only the names it knows. */
+test("a tab that still has the version before this one open saves its closet without losing them", () => {
+  const box = browser(); tab(box).edit((_, M) => { Object.assign(M, ALL()); }); const old = JSON.parse(box.getItem(NAME)); for (const n of AHEAD) assert.ok(!(n in old), n + " is kept somewhere else"); delete old.away; box.setItem(NAME, JSON.stringify(old));
+  const now = tab(box).M; assert.deepEqual([now.think, now.trip, now.away], [ALL().think, ALL().trip, {}]);
+});
 /* ── in a backup ── */
-const closet = () => ({ ...blank(), log: { "2026-12-22": LOOK } }), PHOTOS = { "u-hat1": PIC, "u-gown": PIC, ["2026-12-22" + DAYPIC]: PIC };
+const closet = () => ({ ...blank(), log: { "2026-12-22": LOOK } }), PHOTOS = { "u-hat1": PIC, "u-gown": PIC, "u-shop": PIC, ["2026-12-22" + DAYPIC]: PIC };
 test("a backup carries everything new, with its photos", () => {
   const text = packBackup(closet(), PHOTOS, "2026-12-29", ALL()), r = readBackup(text); assert.equal(JSON.parse(text).v, 3); assert.equal(r.error, undefined); assert.deepEqual(r.more, ALL()); assert.deepEqual(r.photos, PHOTOS); assert.equal(r.lost, 0);
   assert.deepEqual(joinMore(blankMore(), r.more, blank(), r.state), ALL());
 });
 test("a new piece without its photo is left out and counted, a day only loses its picture", () => {
   const r = readBackup(packBackup(closet(), { "u-hat1": PIC }, "", ALL())); assert.deepEqual(r.more.items.map(x => x.id), ["u-hat1"]); assert.equal(r.lost, 1); assert.deepEqual(r.more.shots, {});
+});
+test("something thought about needs its photo too, and once it was bought it is only in the closet", () => {
+  assert.deepEqual(readBackup(packBackup(closet(), {}, "", ALL())).more.think, {}); assert.equal(readBackup(packBackup(closet(), { ...PHOTOS, "u-shop~o": PIC }, "", ALL())).photos["u-shop~o"], PIC);
+  assert.deepEqual(joinMore({ ...blankMore(), think: { "u-shop": THOUGHT } }, blankMore(), blank(), { ...blank(), own: [{ ...top("u-shop") }] }).think, {}); assert.deepEqual(joinMore(blankMore(), ALL(), { ...blank(), own: [top("u-shop")] }, blank()).think, {});
+  const mine = { ...ALL().trip, room: -1 }; assert.deepEqual(joinMore({ ...blankMore(), trip: mine }, ALL(), blank(), blank()).trip, mine, "the trip that is here stays");
 });
 test("full-size photos go along when they are in it", () => { const r = readBackup(packBackup(closet(), { ...PHOTOS, "u-hat1~o": PIC, "u-gown~o": "data:text/html;base64,AAAA" }, "", ALL())); assert.equal(r.photos["u-hat1~o"], PIC); assert.equal(r.photos["u-gown~o"], undefined); });
 test("restoring adds what is new, and what is here wins", () => {

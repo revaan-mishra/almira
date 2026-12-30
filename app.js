@@ -1,7 +1,7 @@
 import { alikePrint, cutReady, loadImage, loadLarge, cutout, measure, printOf, toBlob, readURL } from "./cut.js?v=48";
 import { blank, cleanBin, cleanIds, FACE, keeper, LARGE, lostPhotos, outfit, photosOf, sameOutfit, unsavedOf, withPiece } from "./data.js?v=48";
 import { merge, packBackup, readBackup } from "./backup.js?v=48";
-import { blankMore, DAYPIC, joinMore, moreKeeper, priceOf, rulesOf, sayCut, takeOut } from "./more.js?v=48";
+import { AHEAD, blankMore, DAYPIC, joinMore, moreKeeper, priceOf, rulesOf, sayCut, takeOut } from "./more.js?v=48";
 import { around, bestFirst, habitsOf, ideas, lookbook, pickOutfit, seeded } from "./pick.js?v=48";
 import { boost, eleven, ENOUGH, evidence, leans, learn, mean, sayings, sentence, usualOf } from "./taste.js?v=48";
 import { CUT, CUT_FOR, KINDS, describe, factsOf, groupOf, grown, looksOf, oddOne, ownFirst, pairsOf, railOf, rails, rater, startVibes, wear } from "./style.js?v=48";
@@ -32,11 +32,13 @@ const ISO = /^\d{4}-\d\d-\d\d$/;
 
 /* ───────────── state: kept in this browser and nowhere else ───────────── */
 // Keep these storage names: renaming them would hide clothes and logs already saved.
-const KEY = "hunting-tooth-v2", OLD = "hunting-tooth-v1", MORE = "almira-extras", NEW = "almira-more", NOW = "almira-now";      // NOW: what was on when the page was last open
+const KEY = "hunting-tooth-v2", OLD = "hunting-tooth-v1", MORE = "almira-extras", NEW = "almira-more", LATER_ = "almira-ahead", NOW = "almira-now";      // NOW: what was on when the page was last open
 const S = blank(), M = blankMore();                           // S: the closet and the log, see data.js. M: everything that came later, see more.js
 let box = null; try { box = localStorage; } catch (e) { }                    // a browser may refuse storage altogether; box.getItem then fails inside keeper, which copes
-const firstVisit = (() => { try { return ![KEY, OLD, MORE, NEW, NOW].some(k => box.getItem(k)); } catch (e) { return false; } })();
-const keep = keeper(box, KEY, MORE, S), keepM = moreKeeper(box, NEW, M), pull = () => { const a = keep.pull(), b = keepM.pull(); return a || b; }, allMine = () => [...S.own, ...M.items]; keepM.pull();
+const firstVisit = (() => { try { return ![KEY, OLD, MORE, NEW, LATER_, NOW].some(k => box.getItem(k)); } catch (e) { return false; } })();
+const keep = keeper(box, KEY, MORE, S), keepM = moreKeeper(box, NEW, M), keepA = moreKeeper(box, LATER_, M, AHEAD), pull = () => { const a = keep.pull(), b = keepM.pull(), c = keepA.pull(); return a || b || c; }, allMine = () => [...S.own, ...M.items]; keepM.pull(); keepA.pull();
+/* What Rev is thinking of buying (M.think): it has a photo and details like a piece, but it is not in the closet, so nothing suggests it or counts it. */
+const thoughts = () => Object.entries(M.think).map(([id, x]) => ({ ...x, id })), withPhotos = () => [...allMine(), ...thoughts()];
 if (!keep.pull()) try {
   const o = JSON.parse(localStorage.getItem(KEY) ? "null" : localStorage.getItem(OLD) || "null");       // the first version logged a day number on a fixed 84-day cycle: turn each into the pair it stood for
   if (o && typeof o === "object") {
@@ -66,7 +68,7 @@ const urls = new Map(), blobs = new Map(), have = (k, blob) => { dropPhoto(k); a
 let keeps = true, askAgain = 0, asks = 0;                    // keeps: false when the browser would not open the store of photos. A photo that could not be asked for is not gone: it is asked for again
 async function loadOwn() {                                  // true when a photo turned up that was not loaded before, or turned out to be gone
   let more = false, fine = true;
-  await Promise.all(allMine().flatMap(x => photosOf(x)).filter(k => !urls.has(k) && !absent.get(k)).map(async k => {
+  await Promise.all(withPhotos().flatMap(x => photosOf(x)).filter(k => !urls.has(k) && !absent.get(k)).map(async k => {
     let blob = null; try { const r = await idb.get(k); blob = r && r.blob; } catch (e) { fine = false; return; }
     if (urls.has(k)) return; if (blob) { more = true; have(k, blob); } else if (there(k)) { more = true; absent.set(k, false); }
   }));
@@ -79,16 +81,16 @@ async function ownPhotos() { if (await loadOwn()) { rebuild(); if (!handled) { o
 /* NOW holds what is on, and backup: { day, ids } of the last backup. */
 const nowKept = () => { try { const o = JSON.parse(box.getItem(NOW)); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; } }, keepNow = o => { try { box.setItem(NOW, JSON.stringify({ ...nowKept(), ...o })); } catch (e) { } };
 /* Every change goes through edit(): take in what other tabs saved, make the change, save, redraw. Returns false when the browser would not store it. */
-const pieces = () => JSON.stringify([S.own, S.hidden, S.facts, M.items, M.away]);
+const pieces = () => JSON.stringify([S.own, S.hidden, S.facts, M.items, M.away, M.think]);
 function show(was, focus) { known = null; sndShow(); if (pieces() === was) { renderAll(); return; } rebuild(focus); loadOwn().then(more => { if (more) rebuild(focus); }); }
 let unsaved = 0;
 function edit(change, focus) {
-  const was = pieces(); pull(); change(); const ok = keepM.put() && keep.put(); show(was, focus); clearTimeout(unsaved);
+  const was = pieces(); pull(); change(); const ok = keepA.put() && keepM.put() && keep.put(); show(was, focus); clearTimeout(unsaved);
   if (!ok) unsaved = setTimeout(() => toast("This browser would not save that change, so it will be gone after a reload. A backup keeps it.", "Save a backup", backup));      // after whatever the caller has to say
   return ok;
 }
 function catchUp() { const was = pieces(); if (pull()) show(was); else if (!keeps) { asks = 0; ownPhotos(); } }
-addEventListener("storage", e => { if ([KEY, MORE, NEW].includes(e.key)) catchUp(); }); addEventListener("focus", catchUp); addEventListener("pageshow", catchUp);
+addEventListener("storage", e => { if ([KEY, MORE, NEW, LATER_].includes(e.key)) catchUp(); }); addEventListener("focus", catchUp); addEventListener("pageshow", catchUp);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) catchUp(); });
 /* Safari clears what a site has saved after a week of browsing without a visit, unless it was opened from the Home Screen. */
 const forgets = () => /apple/i.test(navigator.vendor || "") && !matchMedia("(display-mode:standalone)").matches;
@@ -164,7 +166,7 @@ const place = (k, id) => W[k].items.findIndex(x => (x && x.id) === (id || undefi
 function rebuild(focus) {
   known = null;
   const was = ORDER.map(k => cur(k) && cur(k).id), cleared = FIRST18.every(c => S.hidden.includes(c)), out = x => S.hidden.includes(x.id) || cleared && !FIRST18.includes(x.id);
-  BY.clear(); const both = x => x.front ? { ...x, front: { ...x, small: null, ...x.front, id: x.id + FACE, face: true, front: null } } : x; for (const x of DEMO) BY.set(x.id, both(x)); for (const x of S.own) BY.set(x.id, both({ ...x, src: urls.get(x.id), front: x.front && urls.has(x.id + FACE) ? { ...x.front, src: urls.get(x.id + FACE) } : null })); for (const x of M.items) BY.set(x.id, { ...x, src: urls.get(x.id), kind: (S.facts[x.id] || {}).kind }); BY.forEach(tucked); E = E.reduce((on, id) => BY.has(id) && !M.away[id] ? swapped(on, id, extraOf) : on, []);
+  BY.clear(); const both = x => x.front ? { ...x, front: { ...x, small: null, ...x.front, id: x.id + FACE, face: true, front: null } } : x; for (const x of DEMO) BY.set(x.id, both(x)); for (const x of S.own) BY.set(x.id, both({ ...x, src: urls.get(x.id), front: x.front && urls.has(x.id + FACE) ? { ...x.front, src: urls.get(x.id + FACE) } : null })); for (const x of M.items) BY.set(x.id, { ...x, src: urls.get(x.id), kind: (S.facts[x.id] || {}).kind }); for (const x of thoughts()) BY.set(x.id, { ...x, src: urls.get(x.id), kind: (S.facts[x.id] || {}).kind, think: true }); BY.forEach(tucked); E = E.reduce((on, id) => BY.has(id) && !M.away[id] ? swapped(on, id, extraOf) : on, []);
   const all = [...[...S.own, ...M.items.filter(isOne)].map(x => BY.get(x.id)).filter(x => x.src && !M.away[x.id]), ...SAMPLES.filter(x => !out(x)).map(x => BY.get(x.id))], of = k => all.filter(x => x.k === k);
   W.top.items = [...of("top"), ...of("one")]; W.bot.items = of("bot"); W.sho.items = of("sho"); W.lay.items = [null, ...of("lay"), ...of("top").filter(x => facts(x).over)];
   ORDER.forEach((k, j) => { const w = W[k]; let i = w.items.findIndex(x => x && x.id === was[j]); if (i < 0 || !was[j]) { if (was[j]) w.hold = false; i = k === "lay" ? 0 : Math.max(0, Math.min(w.i, w.items.length - 1)); } w.i = i; });
@@ -200,7 +202,9 @@ const closet = () => ({ top: { ...wheelOf("top"), ...(TOPS().some(isOne) && { on
 /* What Rev said about colours, for one piece at a time. */
 const tint_ = () => { const { like, avoid } = M.you; return like.length || avoid.length ? id => { const x = BY.get(id), n = x && colourName(x.tone); return avoid.includes(n) ? -1 : like.includes(n) ? 1 : 0; } : undefined; };
 /* What Rev never wears together or does not want to be shown. What Rev locked or put on by hand is no reason for a no, and an extra that is on counts as part of the outfit. */
-const rules = () => { const on = ready_(E).map(x => x.id), held = ORDER.filter(k => W[k].hold && cur(k)).map(k => cur(k).id), may = drawable(rulesOf(M, [...held, ...on]), held); return on.length ? (ids, part) => may([...ids, ...on], part) : may; };
+const rules = () => { const on = ready_(E).map(x => x.id), held = ORDER.filter(k => W[k].hold && cur(k)).map(k => cur(k).id), may = onlyCase(drawable(rulesOf(M, [...held, ...on]), held), held); return on.length ? (ids, part) => may([...ids, ...on], part) : may; };
+/* While Rev is away, only what is in the case is suggested (see trip.js). Extras are not packed, so they do not count. */
+const away = () => M.trip && M.trip.away ? new Set(M.trip.days.flatMap(d => idsIn(d.o))) : null, onlyCase = (may, held) => { const bag = away(); return bag ? (ids, part) => ids.every(id => bag.has(id) || held.includes(id) || extraOf(id)) && may(ids, part) : may; };
 /* A piece whose photo did not arrive is not suggested, unless Rev put it on. */
 const drawable = (may, held) => failed.size ? (ids, part) => ids.every(id => held.includes(id) || arrived(BY.get(id))) && may(ids, part) : may;
 const recent = [];                                         // what the last spins showed, so they move on
@@ -216,7 +220,7 @@ function choose(id) { if (full()) free(); N.own = false; N.vibe = id; N.at = nul
 function show_(o, spun) { reveal(); bringOn({ l: 0, s: 0, open: false, ...o }, spun); }
 /* What Shuffle will leave alone, said on the button itself. */
 function stays() {
-  const on = kept(), left = ORDER.filter(k => !W[k].hold && W[k].items.length > 1 && !goesWith(k)), n = k => slotOf(k).toLowerCase(), some = k => k === "sho" || k === "top" && slotOf(k) === "Overalls"; if (!on.length || !dressed()) return ""; if (!left.length) return "Everything is locked";
+  const on = kept(), left = ORDER.filter(k => !W[k].hold && W[k].items.length > 1 && !goesWith(k)), n = k => slotOf(k).toLowerCase(), some = k => k === "sho" || k === "top" && slotOf(k) === "Overalls"; if (!on.length || !dressed()) return dressed() && away() ? "Only from your case" : ""; if (!left.length) return "Everything is locked";
   if (on.length > 1 && left.length === 1) return "Only the " + n(left[0]) + (some(left[0]) ? " change" : " changes"); const real = on.filter(cur), none = real.length < on.length; if (!real.length) return "No layer";
   const t = real.map(n).join(" and "); return t[0].toUpperCase() + t.slice(1) + (real.length > 1 || some(real[0]) ? " stay" : " stays") + (none ? ", no layer" : "");
 }
@@ -357,11 +361,13 @@ st.drag({ tap: tray, put: puton, nudge: step, rail: {
   tap(x, y) { const i = rail.under(x, y); if (i !== null) wearPlace(i); }
 }, sliding: on => rail.dim(on) });
 /* Leaves whatever is on top: a window, then a screen, then the tray. Escape does this, and so does Back on an Android phone while something is open over the outfit. */
-const BOXES = { dlg: leaveDlg, ed: leaveEdit, vb: closeVb, sh: closeShare, one: closeOne, lk: closeLook };      // every window, and how it closes
+const BOXES = { dlg: leaveDlg, ed: leaveEdit, vb: closeVb, sh: closeShare, one: closeOne, lk: closeLook, th: closeThink };      // every window, and how it closes
 sheets(BOXES);                                              // on a phone each one can also be pulled down, and a press beside it closes it (see sheet.js)
+/* A screen that has a file of its own comes after the start. f(): fetches it, once. f.ready(): the same, and says so when it cannot be had. */
+const apart = (load, make) => { let p = null; const f = () => p = p || load().then(make, () => { p = null; return null; }); f.ready = async () => await f() || (toast("This could not be loaded. Try again in a moment"), null); return f; };
 /* What only photos need comes a moment after the start: fixing a cut-out by hand (over Add clothes or Edit, and no sheet: a finger draws in it), and many photos at once. */
 let fix = null, batch = null, photos_ = null; const learnPhotos = () => photos_ = photos_ || Promise.all([import("./fix.js?v=48"), import("./batch.js?v=48"), cutReady()]).then(([f, b]) => { fix = f.makeFix($("fx"), () => { $("dlg").inert = $("ed").inert = fix.on; cover(); }); BOXES.fx = fix.leave; batch = b.makeBatch($("bt"), batchApp()); BOXES.bt = batch.close; return true; }, () => { photos_ = null; return false; }), photosReady = async () => !!batch || await learnPhotos() || (toast("This could not be loaded. Try again in a moment"), false);
-function leave() { const b = fix && fix.on ? "fx" : Object.keys(BOXES).find(id => !$(id).hidden); if (b) BOXES[b](); else if (MANY.on) manyEnd(true); else if (!onOutfit()) view(at_ === "yours" ? "closet" : "outfit"); else if (AK.on) closeAsk(true); else if (N.at) tray(null); }
+function leave() { const b = fix && fix.on ? "fx" : Object.keys(BOXES).find(id => !$(id).hidden); if (b) BOXES[b](); else if (MANY.on) manyEnd(true); else if (!onOutfit()) view(UNDER[at_] || "outfit"); else if (AK.on) closeAsk(true); else if (N.at) tray(null); }
 let watcher = null; const touch = matchMedia("(pointer:coarse)").matches;
 function watch() {
   if (!touch || !window.CloseWatcher) return; const open = boxed() || !!N.at || AK.on || MANY.on;
@@ -527,8 +533,41 @@ $("oneX").onclick = closeOne; $("oneOn").onclick = () => { const x = BY.get(oneI
 $("oneEd").onclick = () => { const id = oneId; closeOne(); openEdit(id); }; $("oneRm").onclick = () => { const id = oneId; closeOne(); removePiece(id); };
 const many = (n, one, more) => n + " " + (n === 1 ? one : more || one + "s");
 function renderAll() {
-  words(); setText($("cStat"), many(everything().length, "piece")); if (!$("vCloset").hidden) { days(); tasteShow(); picksShow(); youShow(); } if (!$("vIdeas").hidden) book(); if (!$("vYours").hidden) yours(); if (LK) lookShow();
+  wishes(); words(); setText($("cStat"), many(everything().length, "piece")); if (!$("vCloset").hidden) { days(); tasteShow(); picksShow(); youShow(); } if (!$("vIdeas").hidden) book(); if (!$("vYours").hidden) yours(); if (!$("vTrip").hidden) tripping().then(t => { if (t && at_ === "trip") t.show(); }); if (LK) lookShow();
 }
+
+/* ───────────── before you buy: something seen with the clothes that are here (buy.js) ─────────────
+   It is kept in M.think, with a photo and details like a piece, and hangs on a rail of its own with the shop tag on. thId: the one that is open. */
+let thId = null, thBack = null; const priceOn = id => (M.info[id] || {}).price, ownOnes = () => { const l = hanging(), mine = l.filter(x => !x.demo); return mine.length ? mine : l; };
+const buying = apart(() => import("./buy.js?v=48"), m => Object.assign(m.makeBuy($("th"), { wear: worn, draw: hangAll, clothes: ownOnes, get mine() { return mine_(); }, never: (a, b) => !!M.never[pairOf(a, b)], looks: looksWith, pic: x => pic(look(x)), title, price: priceOn, edges, edge }), { tag: m.tag }));
+/* Three outfits with a piece that is not in the closet: it hangs there only as long as this takes. */
+function looksWith(id) {
+  const x = BY.get(id), k = pegOf(x), set = inGroup("for").length ? inGroup("for") : vibes(); if (!ORDER.includes(k) || !set.length) return []; const on = [W[k], ...(k === "top" && facts(x).over ? [W.lay] : [])]; for (const w of on) w.items.push(x);
+  try { const P = hung(); return around({ ...closet(), k, i: W[k].items.length - 1, may: drawable(rulesOf(M, [id], true), [id]), raters: set.map(v => rated(v, P, true)), looks: o => looksOf(o, P), rnd: seeded(dayN() * 7 + id.charCodeAt(3)) }).map(o => { const p = got(o); return { n: set[o.v].n, p, say: set[o.v].n + ": " + [p.lay, p.top, p.bot, p.sho].filter(Boolean).map(title).join(", ") }; }); } finally { for (const w of on) w.items.pop(); }
+}
+async function openThink(id) {
+  const b = await buying.ready(), x = BY.get(id); if (!b || !x || !x.think || !x.src) return; if ($("th").hidden) thBack = document.activeElement; thId = id; b.show(x); $("th").hidden = false; cover(); $("th").querySelector(".dbox").scrollTop = 0; $("thT").tabIndex = -1; $("thT").focus({ preventScroll: true });
+}
+function closeThink() { const id = thId; $("th").hidden = true; thId = null; cover(); const b = thBack && thBack.isConnected && thBack.offsetParent ? thBack : [...$("wishes").querySelectorAll("[data-id]")].find(e => e.dataset.id === id) || $("wishes").querySelector("button") || $("wishN").querySelector("button"); if (b) b.focus({ preventScroll: true }); }
+/* The rail in Closet, or one line that offers it. */
+async function wishes() {
+  if ($("vCloset").hidden) return; const host = $("wishes"), all = thoughts(), key = JSON.stringify(all.map(x => [x.id, x.n, x.w, x.h, priceOn(x.id), urls.get(x.id), !there(x.id)])); $("wishN").hidden = !!all.length || !dressed(); if (!$("wishN").childNodes.length) $("wishN").append("Thinking of buying something? ", btn("lnk", "See it with your clothes first", () => openDlg(null, true)), "."); if (host.dataset.key === key) return; host.dataset.key = key; if (!all.length) { host.textContent = ""; return; }
+  const b_ = await buying(); if (!b_ || host.dataset.key !== key) { if (!b_) host.dataset.key = ""; return; } const s = el("section", "rl"), top = el("div", "wh"), h = el("h3", null, "Thinking about"), ul = el("ul"); h.append(el("span", null, all.length)); top.append(h, btn("t", "Add one", () => openDlg(null, true))); s.append(top, ul);
+  for (const x of all.sort((a, b) => (b.day || "") < (a.day || "") ? -1 : 1)) { const it = BY.get(x.id), li = el("li"); if (!it || !it.src) { if (there(x.id)) continue; li.className = "lostp"; li.innerHTML = HANGER; li.append(el("b", null, x.n), btn("lnk", "Let it go", () => passOn(x.id))); ul.append(li); continue; }
+    const { w, h: tall } = sized(it), k = it.k === "ext" ? Math.max(1, .24 / Math.max(w, tall)) : 1, b = btn("pr", null, () => openThink(x.id)); b.dataset.id = x.id; b.setAttribute("aria-label", title(it) + ", not yours yet"); b.style.setProperty("--w", (w * k).toFixed(3)); b.style.setProperty("--r", (w / tall).toFixed(3)); b.append(pic(it), b_.tag(priceOn(x.id))); li.append(b); ul.append(li); }
+  host.textContent = ""; host.append(s); edges(ul);
+}
+/* Bought: it becomes a piece like any other. Everything known of it stays with it. */
+$("thB").onclick = async () => {
+  const id = thId, x = M.think[id], b = await buying(); if (!x || $("thB").disabled) return; $("thB").disabled = true; if (b) await b.snip(still); $("thB").disabled = false; if (!M.think[id]) return; closeThink(); hold(); let was;
+  edit(() => { was = M.think[id]; const { day: _, ...it } = was; delete M.think[id]; (IN_MORE.includes(it.k) ? M.items : S.own).push({ id, c: nextCode(it.k), ...it }); M.since[id] = ymd(new Date()); });
+  toast(title(BY.get(id)) + " is in your closet", "Undo", () => edit(() => { S.own = S.own.filter(o => o.id !== id); M.items = M.items.filter(o => o.id !== id); delete M.since[id]; M.think[id] = was; }));
+};
+function passOn(id) {
+  const was = M.think[id], name = title(BY.get(id)), held = inHand(id); if (!was) return; if (thId === id) closeThink(); let said, back; edit(() => { said = S.facts[id]; delete M.think[id]; delete S.facts[id]; back = takeOut(M, id); }); toBin(id);
+  toast(name + " is gone", "Undo", async () => { clearTimeout(bin.get(id)); bin.delete(id); binned(id); let fine = true; for (const [k, b] of await held) { const ok = await store(k, b); if (k !== id + LARGE) { have(k, b); fine = fine && ok; } } edit(() => { M.think[id] = was; if (said) S.facts[id] = said; back(); }); if (!fine) toast(NO_ROOM); });
+}
+$("thL").onclick = () => passOn(thId); $("thX").onclick = closeThink; $("thE").onclick = () => { const id = thId; closeThink(); openEdit(id); };
 
 /* ───────────── actions ───────────── */
 let toastT = 0;
@@ -540,7 +579,7 @@ function toast(m, label, act, ms) {
 /* A removed photo is kept until Undo is no longer on offer. Which ones those are is written down, so a photo is gone for good even when the app is closed before then. */
 const BIN = "almira-bin", bin = new Map(), toGo = () => { try { return cleanBin(box.getItem(BIN)); } catch (e) { return []; } }, allOf = id => id.endsWith(DAYPIC) ? [id] : [id, id + FACE, id + LARGE];
 const binned = (id, on) => { const l = toGo().filter(([x]) => x !== id); if (on) l.push([id, Date.now()]); try { if (l.length) box.setItem(BIN, JSON.stringify(l)); else box.removeItem(BIN); } catch (e) { } };
-function empty(id) { clearTimeout(bin.get(id)); bin.delete(id); if (allMine().some(x => x.id === id) || id.endsWith(DAYPIC) && M.shots[id.slice(0, 10)]) { binned(id); return; } const k = allOf(id); Promise.all(k.map(idb.del)).then(() => binned(id), () => { }); k.forEach(dropPhoto); }
+function empty(id) { clearTimeout(bin.get(id)); bin.delete(id); if (allMine().some(x => x.id === id) || M.think[id] || id.endsWith(DAYPIC) && M.shots[id.slice(0, 10)]) { binned(id); return; } const k = allOf(id); Promise.all(k.map(idb.del)).then(() => binned(id), () => { }); k.forEach(dropPhoto); }
 addEventListener("pagehide", () => { for (const id of [...bin.keys()]) empty(id); });
 /* What was left behind goes too, but not in the first ten seconds: another tab may still offer Undo for it. */
 function sweep() { let left = false; for (const [id, at] of toGo()) if (!bin.has(id)) { if (Math.abs(Date.now() - at) > 10000) empty(id); else left = true; } if (left) setTimeout(() => { catchUp(); sweep(); }, 10200); }
@@ -584,19 +623,19 @@ $("save").onclick = () => { unlock(); if (!dressed()) return; st.finish(); const
 const sndShow = () => { soundFace(); $("snd").setAttribute("aria-checked", S.sound); };
 $("snd").onclick = () => { const on = !S.sound; edit(() => { S.sound = on; }); if (S.sound) { tune(); unlock(); tick("top"); } };
 sndShow();
-const VIEWS = { ideas: "vIdeas", closet: "vCloset", yours: "vYours" };
+const VIEWS = { ideas: "vIdeas", closet: "vCloset", yours: "vYours", trip: "vTrip" }, UNDER = { yours: "closet", trip: "ideas" };      // a page under one of the screens
 function view(name) {
-  document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === (name === "yours" ? "closet" : name))); const was = at_; for (const v in VIEWS) $(VIEWS[v]).hidden = v !== name; $("toast").classList.remove("on"); if (name !== "closet") manyEnd(); if (name !== "outfit") closeAsk(); cover(); trail(name);
-  if (name === "ideas") { if (was !== name) { I.edit = false; I.run = Math.floor(Math.random() * 2 ** 31); $("vIdeas").scrollTop = 0; } book(); } if (name === "closet") { days(); tasteShow(); picksShow(); youShow(); } if (name === "yours") { if (was !== name) { const d = new Date(); Y.at = [d.getFullYear(), d.getMonth() + 1]; $("vYours").scrollTop = 0; } yours(); }
+  document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-pressed", b.dataset.view === (UNDER[name] || name))); const was = at_; for (const v in VIEWS) $(VIEWS[v]).hidden = v !== name; $("toast").classList.remove("on"); if (name !== "closet") manyEnd(); if (name !== "outfit") closeAsk(); cover(); trail(name);
+  if (name === "ideas") { if (was !== name) { I.edit = false; I.run = Math.floor(Math.random() * 2 ** 31); $("vIdeas").scrollTop = 0; } book(); } if (name === "closet") { wishes(); days(); tasteShow(); picksShow(); youShow(); } if (name === "yours") { if (was !== name) { const d = new Date(); Y.at = [d.getFullYear(), d.getMonth() + 1]; $("vYours").scrollTop = 0; } yours(); } if (name === "trip") tripping.ready().then(t => { if (!t || at_ !== "trip") return; if (was !== name) { t.fresh(); $("vTrip").scrollTop = 0; } t.show(); });
 }
 /* What lies behind an open screen or window cannot be pressed or reached with the keyboard. */
 const onOutfit = () => Object.values(VIEWS).every(id => $(id).hidden), boxed = () => Object.keys(BOXES).some(id => !$(id).hidden);
 function cover() { const box = boxed(); for (const id of Object.values(VIEWS)) $(id).inert = box; $("head").inert = box; $("top").inert = $("stage").inert = $("low").inert = box || !onOutfit(); watch(); }
 /* Each screen has an address, so Back returns to the outfit instead of leaving, and a reload stays where it was. history holds the outfit, one screen, and on top of Closet the page Your clothes. in: how deep that is. */
-const AT = { ideas: ["#ideas", "Ideas", 1], closet: ["#closet", "Closet", 1], yours: ["#yours", "Your clothes", 2] }, MOVED = { "#3d": "outfit", "#vibes": "ideas", "#pairs": "closet", "#week": "closet" }; let at_ = "outfit", going = false, moving = false;
+const AT = { ideas: ["#ideas", "Ideas", 1], closet: ["#closet", "Closet", 1], yours: ["#yours", "Your clothes", 2], trip: ["#trip", "Pack for a trip", 2] }, MOVED = { "#3d": "outfit", "#vibes": "ideas", "#pairs": "closet", "#week": "closet" }; let at_ = "outfit", going = false, moving = false;
 function trail(name) {
   at_ = name; const [h, t, to] = AT[name] || ["", "", 0]; document.title = t ? t + " – Almira" : "Almira"; if (going || moving || location.hash === h) return; const at = Number(history.state && history.state.in) || 0;
-  if (to < at) { going = true; history.go(to - at); } else if (to > at && (at || !location.hash)) { if (to - at > 1) history.pushState({ in: 1 }, "", AT.closet[0]); history.pushState({ in: to }, "", h); } else history.replaceState(to ? history.state : null, "", h || location.pathname + location.search);
+  if (to < at) { going = true; history.go(to - at); } else if (to > at && (at || !location.hash)) { if (to - at > 1) history.pushState({ in: 1 }, "", AT[UNDER[name]][0]); history.pushState({ in: to }, "", h); } else history.replaceState(to ? history.state : null, "", h || location.pathname + location.search);
 }
 function goTo(name) {
   if (name === at_) return; moving = true; view(name); moving = false; trail(at_);
@@ -614,6 +653,13 @@ function hang(o) {
     const e = extent(p, pics), extra = extrasAt(ex.filter(x => pics[x.id]), p, pics, { side: .8 }), all = W.sho.items.length ? 2.27 : 2.12, U = Math.min(w / .82, h / all), { k, dy } = room(extra.reduce((r, q) => ({ x0: Math.min(r.x0, q.x - q.w / 2), x1: Math.max(r.x1, q.x + q.w / 2), y0: Math.min(r.y0, q.y - q.h / 2), y1: Math.max(r.y1, q.y + q.h / 2) }), e), { width: w, x: 0, U, edge: 7, high: h - 4, waist: () => h * 1.04 / all - 1 }); c.at = { x: w / 2 - (e.x0 + e.x1) / 2 * U * k, y: h * 1.04 / all + 1 + dy, U: U * k }; const at = { x: c.at.x * d, y: c.at.y * d, U: c.at.U * d }; draw(g, p, pics, { ...at, open: o.open ? 1 : 0 }); if (extra.length) { g.shadowColor = "rgba(28,34,37,.22)"; g.shadowBlur = .06 * at.U; g.shadowOffsetY = .045 * at.U; layDown(g, extra, pics, at); }
   })); return c;
 }
+/* A row of outfits, all at one scale and standing on one floor. */
+function hangAll(list) {
+  const all = list.map(() => el("canvas")); if (all.length) wanted(list.flatMap(o => [o.top, o.bot, o.lay, look(o.sho)])).then(() => requestAnimationFrame(() => {
+    const d = Math.min(2, devicePixelRatio || 1), w = all[0].clientWidth, h = all[0].clientHeight, f = x => x && pics[x.id] ? shape(x) : null, P = list.map(o => ({ top: f(o.top), bot: f(o.bot), lay: f(o.lay), sho: f(look(o.sho)) })), E = P.map(p => p.top || p.bot ? extent(p, pics) : null), on = E.filter(Boolean); if (!w || !on.length) return;
+    const U = Math.min(...on.map(e => Math.min(w * .9 / (e.x1 - e.x0), h * .92 / (e.y1 - e.y0)))), low = Math.max(...on.map(e => e.y1)), top = (h - (low - Math.min(...on.map(e => e.y0))) * U) / 2; all.forEach((c, i) => { const e = E[i]; if (!e) return; c.width = w * d; c.height = h * d; c.at = { x: w / 2 - (e.x0 + e.x1) / 2 * U, y: h - top - e.y1 * U, U }; draw(c.getContext("2d"), P[i], pics, { x: c.at.x * d, y: c.at.y * d, U: U * d, open: list[i].open ? 1 : 0 }); });
+  })); return all;
+}
 /* Straight into an outfit seen somewhere else: the picture that was pressed flies to where it hangs on the first screen. o: places on the pegs. set: what else changes. */
 const puts = o => { W.top.i = o.t; if (o.b !== null) W.bot.i = o.b; W.lay.i = o.l || 0; W.sho.i = o.s || 0; W.open = !!o.open; sensible(); st.settle(); rail.finish(); };
 let landed = null;
@@ -623,8 +669,12 @@ function wearThis(c, o, set) {
   const a = g.animate([{ transform: "translate(" + from.left + "px," + from.top + "px)" }, { transform: "translate(" + (r.left + to.x - at.x * k) + "px," + (r.top + to.y - at.y * k) + "px) scale(" + k + ")" }], { duration: 420, easing: "cubic-bezier(.32,.72,0,1)", fill: "both" }); landed = () => { landed = null; a.cancel(); g.remove(); cv.style.opacity = ""; }; a.onfinish = () => { if (landed) landed(); };
 }
 /* Ideas: the same closet, made into an outfit for each occasion, or in each style. g: which of the two is open, or "saved". run: which looks these are; the same number gives the same ones. */
+/* What else there is to do here: a trip, and the look of a picture. */
+function besides() {
+  const host = $("ideasX"), t = M.trip, words = t ? "Your trip: " + many(t.days.length, "day") : "Pack for a trip"; if (!host.children.length) host.append(btn(null, "", () => view("trip"))); setText(host.children[0], words);
+}
 const I = { g: "for", run: 1, edit: false }, HEADS = { for: "Where are you off to?", in: "Which style today?", saved: "Outfits you saved" }, NUM = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"], listed = a => a.length > 1 ? a.slice(0, -1).join(", ") + " and " + a[a.length - 1] : a[0];
-function book() {
+function book() { besides();
   const g = I.g, host = $("looks"), foot = $("bookN"), set = g !== "saved", on = dressed(), at = host.contains(document.activeElement) && document.activeElement.dataset.f, focus = () => { const e = again_(host, at); if (e) e.focus({ preventScroll: true }); }; host.textContent = foot.textContent = ""; if (!on || !set) I.edit = false;
   document.querySelectorAll("#bookK [role=tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.g === g)); setText($("bookT"), HEADS[g]); $("mix").hidden = !set || !on || I.edit; $("bkEdit").hidden = !set || !on; setText($("bkEdit"), I.edit ? "Done" : "Edit"); setText($("bookP"), "");
   const card = (c, n, fn, say) => { const li = el("li"), b = btn(null, null, fn); b.dataset.f = say; b.setAttribute("aria-label", say); b.append(c); if (n) b.append(el("b", null, n)); li.append(b); host.append(li); return li; };
@@ -757,6 +807,20 @@ $("yoP").onclick = () => turnTo(-1); $("yoN").onclick = () => turnTo(1); $("yoGo
 /* A saved outfit back on: pieces that have left the closet stay as they are. k: the piece to lock with it. */
 const placesOf = v => { const l = v[2] && v[2][0], or = (i, d) => i < 0 ? d : i, li = l ? or(place("lay", l[0]), 0) : 0; return { ...proper({ t: or(place("top", v[0]), W.top.i), b: or(place("bot", v[1]), W.bot.i) }), l: li, s: v[3] ? or(place("sho", v[3]), W.sho.i) : W.sho.i, open: !!(li && l[1] && opens(W.lay.items[li])) }; };
 function bring(v, k) { st.finish(); before(); free(); if (k) W[k].hold = true; N.at = null; N.own = true; words(); show_(placesOf(v)); }
+
+/* ───────────── a trip (trip.js) ───────────── What can come along: Rev's own clothes, or the samples while there are not enough of those to get dressed. */
+function packable() {
+  const mine = k => W[k].items.filter(x => x && !x.demo), own = mine("top").some(isOne) || mine("top").length > 0 && mine("bot").length > 0, L = Object.fromEntries(ORDER.map(k => [k, W[k].items.filter(x => !x || !own || !x.demo)])), P = Object.fromEntries(ORDER.map(k => [k, L[k].map(x => x && worn(x))])), wheel = k => ({ ids: L[k].map(x => x && x.id) }), liked = favour(P, true), together = mine_(), known_ = new Map();
+  const rate = id => { if (!known_.has(id)) { const v = vibes().find(x => x.id === id) || inGroup("for")[0] || vibes()[0], suit = rater(v, P, v ? inGroup(groupOf(v)) : [], false, together); known_.set(id, (list, ds) => { const f = liked(list, ds); return suit(list, ds).map((c, i) => c * f[i]); }); } return known_.get(id); };
+  return { top: { ...wheel("top"), ...(L.top.some(isOne) && { ones: L.top.map(isOne) }) }, bot: wheel("bot"), ...(L.lay.length > 1 && { lay: { ...wheel("lay"), opens: L.lay.map(opens) } }), ...(L.sho.length && { sho: wheel("sho") }), may: drawable(rulesOf(M, [], true), []), rate, looks: l => looksOf(l, P), rnd: seeded(11) };
+}
+const tripping = apart(() => import("./trip.js?v=48"), m => m.makeTrip($("vTrip"), {
+  trip: () => M.trip, set: t => edit(() => { M.trip = t; }), occasions: () => inGroup("for").length ? inGroup("for") : vibes(), closet: packable, hangs, key: () => JSON.stringify([ORDER.map(k => W[k].items.map(x => x && x.id)), M.never, M.suits, M.out]), size: id => { const x = BY.get(id), { w, h } = sized(x); return { id, k: x.k, w, h }; }, pic: id => pic(BY.get(id)), title: id => { const x = BY.get(id); return x ? short(title(x)) : "A piece"; },
+  draw: l => hangAll(l.map(v => asPieces(v))), say: v => named(v), wear: (v, c) => wearThis(c, placesOf(v), () => { free(); N.at = null; N.own = true; }), toast, today: () => ymd(new Date())
+}));
+$("trX").onclick = () => { view("ideas"); $("ideasX").firstChild.focus({ preventScroll: true }); };
+/* A trip that is long over no longer keeps the rest of the closet away. */
+function backHome() { const t = M.trip; if (t && t.away && -away_(t.away) > t.days.length + 1) edit(() => { M.trip = { ...M.trip, away: null }; }); }
 
 /* ───────────── sharing: a question for a friend, or the outfit itself ─────────────
    The picture is ready before anything is pressed: browsers open their share menu only straight after a press. */
@@ -935,7 +999,7 @@ async function alikeOne(canvas, kind) {
   const p = printOf(tiny(canvas)); for (const x of allMine().map(o => BY.get(o.id))) { if (!x || !x.src || facts(x).kind !== kind) continue; if (!prints.has(x.src)) { await photo({ id: x.id, src: x.src }); if (!pics[x.id]) continue; prints.set(x.src, printOf(tiny(pics[x.id]))); } if (alikePrint(p, prints.get(x.src)) <= 6) return x; } return null;
 }
 const kindOf = () => (document.querySelector('#dlgF input[name=kind]:checked') || {}).value, setKind = k => { document.querySelectorAll('#dlgF input[name=kind]').forEach(r => { r.checked = r.value === k; }); tip(); }, keepOf = () => document.querySelector('#dlgF input[name=cut]:checked').value === "keep";
-const tip = () => setText($("dlgP"), TIP[kindOf() || "top"] + " The background is cut away here in your browser.");
+const tip = () => setText($("dlgP"), (D.think ? "Take a photo in the shop, or paste a picture from its page." : TIP[kindOf() || "top"]) + " The background is cut away here in your browser.");
 function nextCode(kind) { const used = new Set([...BY.values(), ...allMine()].map(x => x.c)); let n = allMine().filter(x => x.k === kind).length + 1; while (used.has(PRE[kind] + pad(n))) n++; return PRE[kind] + pad(n); }
 function dMsg(t, warn) { const m = $("dMsg"); m.textContent = t || ""; m.classList.toggle("warn", !!warn); }
 function clearPhoto(msg) {
@@ -947,13 +1011,14 @@ let dBack = null;
 /* An iPhone gives Safari and the Home Screen app a closet each, so clothes had better go straight into the one that stays. */
 const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || /Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1, homeFirst = () => !allMine().length && iOS && !matchMedia("(display-mode:standalone)").matches && !navigator.standalone;
 const enough = () => S.own.filter(x => x.k === "top").length > 2 && S.own.filter(x => x.k === "bot").length > 1 || M.items.filter(isOne).length > 2, clothes_ = () => S.own.length + M.items.filter(isOne).length;
-function openDlg(kind) { D.run++; D.busy = D.reading = false; $("dlgH").hidden = !homeFirst(); $("dPaH").hidden = !iOS || !$("dlgH").hidden; D.had = clothes_(); D.ready = enough(); dBack = document.activeElement; D.queue = []; D.added = 0; D.last = null; D.said = kind || null; D.what = ""; clearPhoto(); setKind(kind || "top"); addForm.set(kindOf()); $("dlg").hidden = false; cover(); $("file").focus({ preventScroll: true }); }
+/* think: it is for something Rev is thinking of buying (see above), one at a time. */
+function openDlg(kind, think = false) { D.run++; D.busy = D.reading = false; D.think = think; setText($("dlgT"), think ? "Before you buy" : "Add clothes"); setText($("dAdd"), think ? "See it with your clothes" : "Add to closet"); $("dPr").hidden = !think; $("dPrI").value = ""; $("dlgH").hidden = !homeFirst(); $("dPaH").hidden = !iOS || !$("dlgH").hidden; D.had = clothes_(); D.ready = enough(); dBack = document.activeElement; D.queue = []; D.added = 0; D.last = null; D.said = kind || null; D.what = ""; clearPhoto(); setKind(kind || "top"); addForm.set(kindOf()); $("dlg").hidden = false; cover(); $("file").focus({ preventScroll: true }); }
 function closeDlg() { D.run++; $("dlg").hidden = true; D.queue = []; D.src = D.res = null; cover(); (dBack && dBack.isConnected ? dBack : $("add")).focus({ preventScroll: true }); settled(); }
 /* Said once the first clothes, or enough of them, are in. */
 function settled() {
   if (clothes_() <= D.had) return; if (enough() && !D.ready && hanging().some(x => x.demo)) toast("You can now dress entirely from your own closet.", "Put the samples away", clearSamples); else if (!D.had) toast(clothes_() === 1 ? "Your first piece is on. Shuffle builds around it with samples until you add more." : "Your first clothes are in. Shuffle builds around them with samples until you add more."); else return; return true;
 }
-function leaveDlg() { if (D.busy) return; if (D.src) dMsg("Press Close to leave without adding " + (D.queue.length ? many(D.queue.length + 1, "photo") : "this photo") + ".", true); else closeDlg(); }    // a stray click or Escape does not throw photos away
+function leaveDlg() { if (D.busy) return; if (D.src) dMsg("Press Close to leave without " + (D.think ? "keeping " : "adding ") + (D.queue.length ? many(D.queue.length + 1, "photo") : "this photo") + ".", true); else closeDlg(); }    // a stray click or Escape does not throw photos away
 /* hand: the cut-out as Rev left it, with where it was in the photo. It stays until another photo comes or the background is chosen again. */
 const paired = () => kindOf() === "sho" || kindOf() === "ext" && inTwo(D.what);
 $("dHand").onclick = async () => {
@@ -988,7 +1053,7 @@ async function nextPhoto() {
   D.src = src; D.file = f; compute(true);
 }
 async function startMany(fs) { if (batch || await photosReady()) batch.start(fs); else closeDlg(); }
-function takeFiles(list) { const fs = [...list].filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|heic|heif)$/i.test(f.name)); if (!fs.length) { dMsg("Those are not photos.", true); return; } if (fs.length > 1 && !D.busy && !D.reading && !D.queue.length) { D.run++; $("dlg").hidden = true; startMany(fs); return; } if (D.src && !D.busy) D.queue.unshift(...fs); else D.queue.push(...fs); if (!D.reading && !D.busy) nextPhoto(); }
+function takeFiles(list) { const fs = [...list].filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|heic|heif)$/i.test(f.name)); if (!fs.length) { dMsg("Those are not photos.", true); return; } if (D.think) { fs.length = 1; D.queue = []; } if (fs.length > 1 && !D.busy && !D.reading && !D.queue.length) { D.run++; $("dlg").hidden = true; startMany(fs); return; } if (D.src && !D.busy) D.queue.unshift(...fs); else D.queue.push(...fs); if (!D.reading && !D.busy) nextPhoto(); }
 $("file").addEventListener("change", e => { takeFiles(e.target.files); e.target.value = ""; });
 const drop = $("drop");
 drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); }); drop.addEventListener("dragleave", () => drop.classList.remove("over"));
@@ -1000,8 +1065,13 @@ $("dlgF").addEventListener("submit", async e => {
   e.preventDefault(); if (!D.res || D.busy || D.reading || !kindOf() || kindOf() === "ext" && !D.what) return; D.busy = true; $("dAdd").disabled = true;
   const { run, src, file, res } = D, kind = kindOf(), more = addForm.get(), cut = Object.entries(addForm.cut()), name = $("nm").value.trim().slice(0, 60), here_ = () => D.run === run, no = t => { if (!here_()) { toast(t); return; } D.busy = false; $("dAdd").disabled = false; dMsg(t, true); };
   try {
-    const twin = D.sure !== src && await alikeOne(res.canvas, more.kind); if (twin && here_()) { D.sure = src; no("This looks like " + (twin.n ? "your " + small1(short(twin.n)) : "one you already have") + ". Add it anyway?"); return; }
+    const think = D.think, twin = !think && D.sure !== src && await alikeOne(res.canvas, more.kind); if (twin && here_()) { D.sure = src; no("This looks like " + (twin.n ? "your " + small1(short(twin.n)) : "one you already have") + ". Add it anyway?"); return; }
     const m = measure(res.canvas, kind, res.mode), id = "u-" + (Math.random().toString(36) + "00000000").slice(2, 10), blob = await toBlob(res.canvas); if (!(await store(id, blob))) { no(NO_ROOM); return; }
+    if (think) {
+      const cost = priceOf($("dPrI").value), { n: what } = KINDS[kind][more.kind] || { n: ONE[kind] }, tone = up_(colourName(m.tone)); have(id, blob); hold();
+      edit(() => { M.think[id] = { k: kind, n: name || tone + " " + small1(what), ...m, day: ymd(new Date()) }; S.facts[id] = more; for (const [c, v] of cut) sayCut(M, id, c, v); if (cost !== undefined) M.info[id] = { price: cost }; });
+      keepLarge(id, file); if (here_()) { D.busy = false; D.run++; $("dlg").hidden = true; D.src = D.res = null; cover(); } openThink(id); return;
+    }
     have(id, blob); hold(); edit(() => { (IN_MORE.includes(kind) ? M.items : S.own).push({ id, k: kind, c: nextCode(kind), n: name, ...m }); S.facts[id] = more; M.since[id] = ymd(new Date()); for (const [c, v] of cut) sayCut(M, id, c, v); }, id);
     const told = (name || "New " + (IN_MORE.includes(kind) && more.kind !== "other" ? KINDS[kind][more.kind].n.toLowerCase() : ONE[kind])) + " added"; if (here_()) { D.added++; D.last = kind; D.said = null; D.what = ""; D.told = told + ". "; } else toast(told); large(await keepLarge(id, file));
   } catch (err) { no("That piece could not be saved. Try a smaller photo."); return; }
@@ -1054,12 +1124,12 @@ $("faceF").addEventListener("change", async e => {
 const lineless = ({ line, ...f } = {}) => f;
 const edPhoto = (x, k) => { const im = pics[x.id]; if (im && (k === "top" || k === "lay")) { const s = k === x.k && (S.facts[x.id] || {}).line; edForm.photo(im, s || (x.neck && x.neck.l.length > 1 ? lineOf(x) : guessLine(cloth(im), x.ax, x.w / x.h))); } };
 function openEdit(id) {
-  const x = BY.get(id); if (!x) return; edId = id; $("edN").value = x.n; $("edOwn").hidden = $("edType").hidden = !!x.demo; $("edT").textContent = x.demo ? title(x) : "Edit this piece"; edForm.fresh();
+  const x = BY.get(id); if (!x) return; edId = id; $("edPr").hidden = !x.think; $("edPrI").value = priceOn(id) ?? ""; $("edN").value = x.n; $("edOwn").hidden = $("edType").hidden = !!x.demo; $("edT").textContent = x.demo ? title(x) : "Edit this piece"; edForm.fresh();
   document.querySelector("#edF input[name=ek][value=" + x.k + "]").checked = true; $("edMsg").textContent = ""; edForm.set(x.k, facts(x), M.cuts[id]); edPhoto(x, x.k); face = undefined; showFace(x.k); edNew = null; $("edAgain").hidden = true; photo(x).then(() => { if (edId === id && !edNew) showPic(); }); showPic(); if (!x.demo) idb.get(id + LARGE).then(r => { if (edId === id) $("edAgain").hidden = !(r && r.blob); }, () => { });
   edWas = edNow(); $("ed").hidden = false; cover(); begin(x.demo ? $("eKind").querySelector("input:checked") : $("edN"));
 }
 /* Pulled down, or left with Back or a press beside it: what was changed is not saved, but it is not lost either. */
-const edNow = () => JSON.stringify([$("edN").value, (document.querySelector("#edF input[name=ek]:checked") || {}).value, edForm.get(), edForm.cut(), face === undefined ? 0 : face ? 1 : 2, edNew ? [edNew.turns % 4, !!edNew.src, edNew.tol, !!edNew.hand] : 0]); let edWas = "";
+const edNow = () => JSON.stringify([$("edN").value, $("edPrI").value, (document.querySelector("#edF input[name=ek]:checked") || {}).value, edForm.get(), edForm.cut(), face === undefined ? 0 : face ? 1 : 2, edNew ? [edNew.turns % 4, !!edNew.src, edNew.tol, !!edNew.hand] : 0]); let edWas = "";
 function leaveEdit() {
   const id = edId, f = face, p = edNew, was = edWas, lost = edNow() !== was; closeEdit(); if (!lost) return;
   toast("Your changes were not saved", "Go back", () => { if (!BY.get(id) || boxed()) return; edId = id; face = f; edNew = p; edWas = was; $("ed").hidden = false; cover(); $("edT").tabIndex = -1; $("edT").focus({ preventScroll: true }); });
@@ -1067,7 +1137,7 @@ function leaveEdit() {
 function closeEdit() { const b = partsEl.querySelector('.pr[data-id="' + edId + '"]'); $("ed").hidden = true; edId = null; cover(); if (b) b.focus({ preventScroll: true }); }
 $("edType").addEventListener("change", e => { const x = BY.get(edId); edForm.fresh(); edForm.set(e.target.value, e.target.value === x.k ? facts(x) : undefined, M.cuts[x.id]); edPhoto(x, e.target.value); showFace(e.target.value); if (edNew && edNew.src) recut(); else showPic(); });
 $("edF").addEventListener("submit", async e => {
-  e.preventDefault(); const id = edId, x = BY.get(id), more = edForm.get(), cut = Object.entries(edForm.cut()); if (!x || !x.demo && !allMine().some(o => o.id === id)) { closeEdit(); return; }
+  e.preventDefault(); const id = edId, x = BY.get(id), more = edForm.get(), cut = Object.entries(edForm.cut()); if (!x || !x.demo && !withPhotos().some(o => o.id === id)) { closeEdit(); return; }
   const n = $("edN").value.trim().slice(0, 60), k = document.querySelector("#edF input[name=ek]:checked").value; let again = {}; if (k === "ext" && !more.kind) { $("edMsg").textContent = "Say which kind of extra it is first."; return; }
   const next = x.demo ? null : edNew; if (k !== x.k || next) try { again = { ...measure(next ? next.c : await loadImage(blobs.get(id)), k, next ? next.mode : x.photo ? "photo" : "cut"), ...(k !== x.k && { k, c: nextCode(k) }) }; }      // a waistband sits elsewhere than a hem, so measure again
   catch (err) { $("edMsg").textContent = "The photo could not be read, so the type stays as it was."; return; }
@@ -1076,7 +1146,7 @@ $("edF").addEventListener("submit", async e => {
   if (now) try { blob = await toBlob(now.c); } catch (err) { $("edMsg").textContent = "The front view could not be saved. Try a smaller photo."; return; }
   if (edId !== id) return; if (now && !(await store(id + FACE, blob))) { $("edMsg").textContent = NO_ROOM; return; }
   if (next) have(id, cut_); if (now) { have(id + FACE, blob); again.front = { w: now.c.width, h: now.c.height }; } else if (off) { dropPhoto(id + FACE); idb.del(id + FACE).catch(() => { }); }
-  edit(() => { S.facts[id] = k === x.k ? { ...(next ? lineless(S.facts[id]) : S.facts[id]), ...more } : more; for (const [c, v] of cut) sayCut(M, id, c, v); const y = allMine().find(o => o.id === id); if (y) { if (off) delete y.front; Object.assign(y, again, { n }); const [from, to] = IN_MORE.includes(k) ? [S.own, M.items] : [M.items, S.own], i = from.indexOf(y); if (i >= 0) { from.splice(i, 1); to.push(y); } } }); if (now || next) rebuild(); if (edId === id) closeEdit(); toast("Saved");
+  edit(() => { S.facts[id] = k === x.k ? { ...(next ? lineless(S.facts[id]) : S.facts[id]), ...more } : more; for (const [c, v] of cut) sayCut(M, id, c, v); const y = M.think[id] || allMine().find(o => o.id === id); if (M.think[id]) { const cost = priceOf($("edPrI").value), i = { ...M.info[id] }; if (cost === undefined) delete i.price; else i.price = cost; if (Object.keys(i).length) M.info[id] = i; else delete M.info[id]; delete again.c; } if (y) { if (off) delete y.front; Object.assign(y, again, { n }); const [from, to] = IN_MORE.includes(k) ? [S.own, M.items] : [M.items, S.own], i = from.indexOf(y); if (i >= 0) { from.splice(i, 1); to.push(y); } } }); if (now || next) rebuild(); if (edId === id) closeEdit(); if (M.think[id]) openThink(id); else toast("Saved");
 });
 $("edX").onclick = closeEdit;
 
@@ -1088,14 +1158,14 @@ const hold = () => { try { navigator.storage.persist().catch(() => { }); } catch
 const stock = async k => { try { return ((await idb.get(k)) || {}).blob || null; } catch (e) { return null; } }, mb = n => { const m = n / 1e6; return (m < 10 ? Math.max(.1, m).toFixed(1).replace(".0", "") : Math.round(m)) + " MB"; }, AS_TEXT = 4 / 3;
 let weighed = "";
 async function weigh() {
-  const list = allMine(), shots = Object.keys(M.shots), key = list.map(x => x.id).join() + urls.size + shots.join(); if (key === weighed) return; weighed = key;
+  const list = withPhotos(), shots = Object.keys(M.shots), key = list.map(x => x.id).join() + urls.size + shots.join(); if (key === weighed) return; weighed = key;
   const big = await Promise.all(list.map(x => stock(x.id + LARGE))), more = big.reduce((n, b) => n + (b ? b.size : 0), 0) * AS_TEXT, usual = (list.flatMap(x => photosOf(x)).reduce((n, k) => n + (blobs.has(k) ? blobs.get(k).size : 0), 0) + (await Promise.all(shots.map(d => stock(d + DAYPIC)))).reduce((n, b) => n + (b ? b.size : 0), 0)) * AS_TEXT;
   if (key !== weighed) return; $("bigL").hidden = !more; if (!more) $("big").checked = false; $("bigT").textContent = "With full-size photos. The file will be about " + mb(usual + more) + " instead of " + mb(usual) + ".";
 }
 async function backup() {
   if (filing) return; filing = true; let file = null, lost = 0, ids = []; const day = ymd(new Date());
   try {
-    catchUp(); await loadOwn(); const list = allMine(), photos = {}, add = async (k, blob) => { if (blob) photos[k] = await readURL(blob); };
+    catchUp(); await loadOwn(); const list = withPhotos(), photos = {}, add = async (k, blob) => { if (blob) photos[k] = await readURL(blob); };
     for (const k of list.flatMap(x => photosOf(x))) await add(k, blobs.get(k)); for (const d of Object.keys(M.shots)) await add(d + DAYPIC, await stock(d + DAYPIC)); if ($("big").checked) for (const x of list) await add(x.id + LARGE, await stock(x.id + LARGE));
     ids = list.filter(x => photos[x.id]).map(x => x.id); lost = list.length - ids.length; file = new File([packBackup(S, photos, new Date().toISOString(), M)], "almira-backup-" + day + ".json", { type: "application/json" });
   } catch (e) { toast("The backup could not be made"); }
@@ -1114,7 +1184,7 @@ async function restore(file) {
   const undo = () => put.forEach(k => { idb.del(k).catch(() => { }); dropPhoto(k); });
   try {
     const r = readBackup(await file.text()); if (r.error) { toast(r.error); filing = false; return; }
-    if (r.state.vibes && !r.state.sets) { r.state.vibes = grown(r.state.vibes); r.state.sets = true; } catchUp(); if (S.vibes && !S.sets) edit(() => { S.vibes = vibes(); S.sets = true; }); await loadOwn(); if (!keeps) { toast("The photos of your closet did not open just now, so nothing was restored. Try again in a moment."); filing = false; return; } const here = new Map(allMine().map(x => [x.id, x])), theirs = [...r.state.own, ...r.more.items], put_ = async (k, shown) => { const blob = await (await fetch(r.photos[k])).blob(); if (!(await store(k, blob))) throw new Error("full"); put.push(k); if (shown) have(k, blob); }; let back = 0;
+    if (r.state.vibes && !r.state.sets) { r.state.vibes = grown(r.state.vibes); r.state.sets = true; } catchUp(); if (S.vibes && !S.sets) edit(() => { S.vibes = vibes(); S.sets = true; }); await loadOwn(); if (!keeps) { toast("The photos of your closet did not open just now, so nothing was restored. Try again in a moment."); filing = false; return; } const here = new Map(withPhotos().map(x => [x.id, x])), theirs = [...r.state.own, ...r.more.items, ...Object.entries(r.more.think).map(([id, x]) => ({ ...x, id }))], put_ = async (k, shown) => { const blob = await (await fetch(r.photos[k])).blob(); if (!(await store(k, blob))) throw new Error("full"); put.push(k); if (shown) have(k, blob); }; let back = 0;
     for (const x of theirs) for (const k of photosOf(x)) if (!urls.has(k) && (!here.has(x.id) || photosOf(here.get(x.id)).includes(k))) { await put_(k, true); if (k === x.id) back++; }      // photos first, so the closet never lists a piece it cannot show
     for (const k of [...theirs.map(x => x.id + LARGE), ...Object.keys(r.more.shots).map(d => d + DAYPIC)]) if (r.photos[k] && !await stock(k)) await put_(k);
     let was = null, days = 0;
@@ -1145,7 +1215,7 @@ function openToday() { const t = todays(); if (!t) return; N.own = t.own; N.vibe
 let dayKey = ymd(new Date()), waiting = 0, finger = false; for (const [n, on] of [["pointerdown", true], ["pointerup", false], ["pointercancel", false]]) addEventListener(n, () => { finger = on; }, true);
 function newDay() {
   const k = ymd(new Date()); clearTimeout(waiting); if (k === dayKey || !ready) return; if (boxed() || N.at || $("picker").open || finger || rail.busy()) { waiting = setTimeout(newDay, 2000); return; }
-  dayKey = k; last = null; if (wornOn !== k && dressed()) { before(); free(); const t = todays(); if (t) { N.own = t.own; N.vibe = t.vibe; E = t.ex || []; bringOn({ l: 0, s: 0, open: false, ...t.o }, 8); } } renderAll();
+  dayKey = k; last = null; backHome(); if (wornOn !== k && dressed()) { before(); free(); const t = todays(); if (t) { N.own = t.own; N.vibe = t.vibe; E = t.ex || []; bringOn({ l: 0, s: 0, open: false, ...t.o }, 8); } } renderAll();
 }
 
 const modal=$("picker");
@@ -1187,7 +1257,7 @@ function think() { const pieces = hung(), rate = rated(vibeNow(), pieces, true);
 /* After anything changes: what is on hangs in front. When the occasion or a lock changed, the others change with it. */
 function alternatives() {
   if (!dressed()) { RING.at.clear(); rail.paint(); return; }
-  const now = here(), key = JSON.stringify([ORDER.map(k => [W[k].items.map(x => x && x.k + x.id), W[k].hold && W[k].i]), leaning(), M.picks, M.you.like, M.you.avoid, M.never, M.suits, M.out, E.some(id => Object.keys(M.never).some(k => k.includes(id))) && E, [...failed.keys()], N.own ? RING.v : RING.v = vibeNow() && vibeNow().id]);
+  const now = here(), key = JSON.stringify([ORDER.map(k => [W[k].items.map(x => x && x.k + x.id), W[k].hold && W[k].i]), leaning(), M.picks, M.you.like, M.you.avoid, M.never, M.suits, M.out, M.trip && M.trip.away && M.trip.days, E.some(id => Object.keys(M.never).some(k => k.includes(id))) && E, [...failed.keys()], N.own ? RING.v : RING.v = vibeNow() && vibeNow().id]);
   if (key !== RING.key) { RING.key = key; RING.at.clear(); RING.pool = []; rail.forget(); } RING.at.set(RING.on, now); if (RING.at.size > 90) for (const j of RING.at.keys()) if (Math.abs(j - RING.on) > 40) RING.at.delete(j);
   rail.paint(); rail.warm(RING.on - 3); others(); store_();
 }
@@ -1303,16 +1373,16 @@ openDoors(!intro);
 
 /* Nothing shows before it works, and a closet of one's own not before its photos are in, or it would look empty for a moment. A store that does not answer gets two seconds. */
 const opened = () => document.body.classList.remove("boot"); doorW(); rebuild(); openToday(); renderAll(); size(); if (allMine().length) setTimeout(opened, 2000); else opened();
-setTimeout(learnCoach, 4000);                                                                                            // ready before it is asked for, and kept for when there is no network
+setTimeout(() => { learnCoach(); buying(); tripping(); }, 4000);                                                                                            // ready before it is asked for, and kept for when there is no network
 new ResizeObserver(size).observe($("stage"));
 cabinet.classList.add("soon"); const firstOnes = dress(); urgent--; firstOnes.then(() => { began = true; st.paint(); cabinet.classList.remove("soon"); setTimeout(tune, 500); if (intro && cabinet.classList.contains("shut") && !handled) entry = setTimeout(() => openDoors(true), 320); return later([...BY.values()].filter(x => x.src && !x.retired)); }).then(() => st.paint());
 /* The first outfit, with its photos. One whose photo does not arrive makes room for another. */
 async function dress() { for (let go = 0; go < 4; go++) { const on = ORDER.map(cur).map(look).filter(Boolean); await wanted(on); if (handled || on.every(arrived)) return; openToday(); renderAll(); } }
 if (fromAddress() === "outfit") trail("outfit"); else goTo(fromAddress());      // an address that no longer leads anywhere goes away
-let shape0 = ""; new ResizeObserver(() => { const now = [innerWidth, innerHeight].join(); size(); if (now !== shape0) { shape0 = now; words(); if (!$("vCloset").hidden) { days(); tasteShow(); picksShow(); youShow(); } if (!$("vIdeas").hidden) book(); if (!$("vYours").hidden) yours(); } }).observe($("app"));
+let shape0 = ""; new ResizeObserver(() => { const now = [innerWidth, innerHeight].join(); size(); if (now !== shape0) { shape0 = now; words(); if (!$("vCloset").hidden) { days(); tasteShow(); picksShow(); youShow(); } if (!$("vIdeas").hidden) book(); if (!$("vYours").hidden) yours(); if (!$("vTrip").hidden) renderAll(); } }).observe($("app"));
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
 setInterval(newDay, 60000); addEventListener("pageshow", newDay); document.addEventListener("visibilitychange", () => { if (!document.hidden) newDay(); });
-ownPhotos().then(async () => { if (document.body.classList.contains("boot")) await wanted(ORDER.map(cur).map(look)); st.paint(); opened(); storeNote(); ready = true; remember(); moveSketch(); });
+ownPhotos().then(async () => { if (document.body.classList.contains("boot")) await wanted(ORDER.map(cur).map(look)); st.paint(); opened(); storeNote(); ready = true; remember(); backHome(); moveSketch(); });
 /* Extras from the first sketch come over, once. Only when every one of them is safely in the closet does their old store go. */
 async function moveSketch() {
   const old = await sketched(); if (!old) return; const got = [];

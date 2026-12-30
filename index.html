@@ -299,6 +299,72 @@ nav button{padding:10px 0;color:var(--ink2)}
 #bookN{display:flex;flex-wrap:wrap;gap:4px 28px;justify-content:center;margin:28px 0 0;color:var(--ink2);text-align:center}
 #bookN .t{white-space:normal;color:var(--ink)}
 
+#ideasX{display:flex;flex-wrap:wrap;gap:8px;margin:-6px 0 22px}
+#ideasX button{padding:11px 18px;border-radius:60px;border:1px solid #67465168;color:var(--signal);font-weight:600;font-size:14px}
+/* ── Pack for a trip ── */
+#vTrip .vhead{display:block}
+#trP{margin-top:6px}
+#trF{max-width:460px}
+#trF .note{margin:0}
+#trS{margin:10px 0 18px}
+#trS li{display:grid;grid-template-columns:1fr 44px 40px 44px;align-items:center;gap:4px;padding:8px 0;border-bottom:1px solid var(--line);color:var(--ink2);font-size:17px}
+#trS .some{color:var(--ink);font-weight:600}
+#trS b{font:normal 24px/1 var(--serif);text-align:center;font-variant-numeric:lining-nums}
+#trS button{width:44px;height:44px;border-radius:50%;background:var(--slab);font-size:22px;font-weight:400;text-align:center;color:var(--ink)}
+#trS button:disabled{opacity:.4;cursor:default}
+.wide:disabled{opacity:.4;cursor:default}
+#trM:not(:empty){margin:0 0 14px}
+#trC{position:relative;margin-top:22px;border-radius:20px;background:linear-gradient(160deg,#6a3a47,#4d2732 55%,#43202a);padding:11px;box-shadow:0 14px 30px -14px rgba(40,32,22,.53),0 1px 0 #8a5a67 inset}
+#trC::before{content:"";position:absolute;inset:5px;border-radius:15px;border:1px dashed #d9b08a80;pointer-events:none}
+#trC .in{position:relative;border-radius:10px;background:repeating-linear-gradient(45deg,#8a6b4a0d 0 1px,transparent 1px 5px),radial-gradient(120% 90% at 50% 0,#f6efe4,#e6dac8);box-shadow:0 2px 10px rgba(40,32,22,.36) inset}
+#trC .hd{position:absolute;left:50%;top:-13px;width:104px;height:22px;margin-left:-52px;border:7px solid #4d2732;border-bottom:0;border-radius:14px 14px 0 0;box-shadow:0 1px 0 #8a5a67 inset}
+#trC .cl{position:absolute;top:3px;left:19%;width:26px;height:12px;border-radius:3px;background:linear-gradient(#dcb98c,#95714b);box-shadow:0 1px 2px rgba(0,0,0,.4)}
+#trC .cl+.cl{left:auto;right:19%}
+.cp{position:absolute;transition:opacity .25s,transform .2s var(--ease)}
+.cp::after{content:"";position:absolute;inset:-7px -5px}
+.cp:active{transform:scale(.96)}
+.cp img{display:block;width:100%;height:100%;filter:var(--photo) drop-shadow(0 3px 4px rgba(40,22,16,.22))}
+.cp .in_{position:absolute;right:2px;bottom:-3px;width:24px;height:24px;opacity:0;scale:.6;transition:opacity .16s,scale .2s var(--ease)}
+.cp .in_ circle{fill:var(--signal)}
+.cp .in_ path{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.cp[aria-pressed=true] .in_{opacity:1;scale:1}
+.cp.dim{opacity:.2}
+.swap .cp{animation:asked .9s ease-in-out infinite alternate}
+.swap .cp:nth-child(even){animation-delay:-.45s}
+@keyframes asked{from{rotate:-.8deg}to{rotate:.8deg}}
+.trn{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;margin:10px 0 8px}
+.trn p{color:var(--ink2)}
+.trn .t{flex:none}
+#trD{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:16px}
+#trD.long{display:flex;overflow:auto hidden;scrollbar-width:none;margin-inline:calc(-1*var(--edge,0px));padding:3px var(--edge,3px)}
+#trD.long li{flex:0 0 78px}
+#trD button{display:block;width:100%;text-align:center;font-size:13px;line-height:1.3;border-radius:7px}
+#trD canvas{display:block;width:100%;height:122px;margin-bottom:6px;border-radius:7px;background:var(--slab);filter:var(--photo)}
+#trD [aria-pressed=true] canvas{box-shadow:0 0 0 2px var(--ink)}
+#trD b{display:block;font-weight:650}
+#trD span{display:block;color:var(--ink2);overflow-wrap:anywhere}
+#trZ{display:flex;padding:3px;background:var(--slab);border-radius:4px}
+#trZ[hidden]{display:none}
+#trZ button{flex:1;min-height:42px;padding:0 4px;border-radius:3px;text-align:center;font-size:14px;font-weight:550}
+#trZ [aria-pressed=true]{background:var(--ink);color:#f1f3f2;font-weight:600}
+#trR{margin-top:6px}
+@media (min-width:1024px){
+ #trB{display:grid;grid-template-columns:minmax(0,600px) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;gap:0 52px;align-items:start;max-width:1240px}
+ #trB[hidden]{display:none}
+ #trC{grid-row:1/6}
+ #trB>:not(#trC){grid-column:2}
+ #trZ{grid-row:1;margin:22px 0 20px;justify-self:start;width:min(360px,100%)}
+ #trD{grid-row:2}
+ #trD canvas{height:236px}
+ #trD.long{flex-wrap:wrap;overflow:visible}
+ #trD.long li{flex-basis:92px}
+ #trD.long canvas{height:150px}
+ .trn{grid-row:3}
+ #trR{grid-row:4}
+ #trL{grid-row:5}
+}
+@media (prefers-reduced-motion:reduce){.swap .cp{animation:none}}
+
 /* ── Closet ── */
 /* The closet: everything on rails, each piece as big as it is next to the others. */
 #parts{--u:160px;display:flex;flex-wrap:wrap;gap:34px 40px;align-items:flex-start}
@@ -309,7 +375,7 @@ nav button{padding:10px 0;color:var(--ink2)}
 .rl li{flex:none}
 @property --fl{syntax:"<length>";inherits:false;initial-value:0px}
 @property --fr{syntax:"<length>";inherits:false;initial-value:0px}
-.rl ul,#oneW ul,.pairs ul,:is(#yoMost,#yoWait) ul,#lkL{transition:--fl .2s,--fr .2s;-webkit-mask:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);mask:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent)}
+.rl ul,#oneW ul,.pairs ul,:is(#yoMost,#yoWait) ul,#lkL,#thW{transition:--fl .2s,--fr .2s;-webkit-mask:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);mask:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent)}
 .pastl{--fl:32px}
 .paste{--fr:44px}
 .pr{display:block;transition:transform .2s var(--ease)}
@@ -410,6 +476,55 @@ details.row .chips input:checked+span{background:var(--ink)}
 #alone{margin:-6px 0 16px}
 
 /* ── Windows ── */
+/* The shop tag on something that is not Rev's yet. It hangs from the top right of the picture it belongs to. */
+.tag{position:absolute;z-index:1;width:44px;height:98px;transform-origin:50% 0;rotate:6deg;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(40,32,22,.3))}
+.tag svg{position:absolute;left:0;top:0;width:44px;height:40px;overflow:visible;fill:none;stroke:#7a5a48;stroke-width:1.3}
+.tc{position:absolute;left:0;top:25px;width:44px;height:64px;display:grid;place-items:end center;padding-bottom:13px;background:#fcf9f2;clip-path:polygon(24% 0,76% 0,100% 17%,100% 100%,0 100%,0 17%);font:normal 19px/1 var(--serif);letter-spacing:-.03em;color:var(--signal)}
+.tc.long{font-size:14px;padding-bottom:15px}
+.tc i{position:absolute;left:18.500px;top:8px;width:7px;height:7px;border-radius:50%;background:#cbbfae;box-shadow:0 0 0 1.6px var(--brushed)}
+#wishes{--u:160px}
+#wishN{margin:0 0 26px}
+#wishes .rl{margin-bottom:34px}
+#wishes .wh h3{margin:0}
+#wishes .wh{margin-bottom:6px}
+#wishes ul{gap:26px;padding-right:30px}
+#wishes .pr{position:relative}
+#wishes .tag{right:-20px;top:16%}
+#wishes li:nth-child(even) .tag{rotate:-5deg}
+#wishes .lostp{display:grid;gap:4px;justify-items:start;width:130px;color:var(--ink2)}
+#wishes .lostp svg{width:64px}
+/* Before you buy. */
+#th .dbox{width:min(920px,100%);display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 44px;padding:32px 36px 22px}
+.thl{align-self:start}
+.thp{position:relative;display:grid;place-items:center;height:340px;margin-bottom:14px}
+.thp img{display:block;max-width:100%;max-height:340px;min-width:0;min-height:0;filter:var(--photo) drop-shadow(0 8px 8px rgba(28,34,37,.16))}
+.thp .tag{right:18px;top:34%;scale:1.15}
+.thn h2{overflow-wrap:anywhere}
+.thn p{color:var(--ink2);margin-top:6px;text-wrap:balance}
+.thr{grid-column:2;grid-row:1/3}
+.thr>.of:first-of-type,.thr>#thOw{margin-top:0}
+.thb{align-self:end;margin-top:22px}
+#thK{display:flex;align-items:center;gap:14px;padding:9px 14px;margin-bottom:20px;background:var(--paper);border-radius:7px}
+#thK[hidden]{display:none}
+#thK ul{display:flex;gap:4px;flex:none}
+#thK img{display:block;height:62px;max-width:78px;object-fit:contain;filter:var(--photo)}
+#thK b{display:block;font-weight:650}
+#thK span{color:var(--ink2)}
+#thO{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#thO li{text-align:center}
+#thO canvas,#thO .wait{display:block;width:100%;height:250px;border-radius:7px;background:var(--paper)}
+#thO canvas{filter:var(--photo)}
+#thO b{display:block;margin-top:6px;font-size:14px;font-weight:550}
+#thO .wait{margin-bottom:26px}
+#thW,#thN ul{display:flex;align-items:center;gap:8px;overflow:auto hidden;scrollbar-width:none}
+#thW li,#thN ul li{flex:none}
+#thW img,#thN img{display:block;height:46px;max-width:52px;object-fit:contain;filter:var(--photo)}
+#thN{display:grid;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+#thN[hidden]{display:none}
+#thN>li{display:flex;align-items:center;gap:12px;color:var(--ink2);font-size:14px}
+#thN ul{flex:0 1 auto;gap:4px}
+#thN ul img{height:38px;max-width:42px}
+#thN span{flex:none}
 /* One piece, one outfit. */
 .onep{display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:center;margin-bottom:20px}
 .onep img{display:block;width:150px;height:170px;object-fit:contain;filter:var(--photo) drop-shadow(0 8px 8px rgba(28,34,37,.16))}
@@ -623,7 +738,7 @@ details.row .chips input:checked+span{background:var(--ink)}
 /* ── Windows ── */
 @starting-style{.box{--shown:0} .dbox{translate:0 8px;opacity:0}}
 .grip{display:none}
-.dbox h2:focus{outline:0}
+.dbox h2:focus,.vhead h2:focus{outline:0}
 dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;margin:auto;color:var(--ink);background:var(--paper);border:none;border-radius:12px}
 #picker::backdrop{background:#191d1b65}
 .pop{padding:16px 22px 24px}
@@ -824,9 +939,13 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
  .vhead h2{font-size:27px;width:100%}
  .sub2{gap:18px;margin-bottom:20px}
  .sub2 [role=tab]{padding:12px 0 10px}
+ #ideasX{margin:0 0 12px}
+ #trD.long{--edge:20px}
  .looks{grid-template-columns:1fr 1fr;gap:30px 10px}
  .looks canvas{height:244px}
  #parts{--u:150px;gap:28px 22px}
+ #wishes{--u:150px}
+ #wishes .rl{margin-bottom:28px}
  .picking nav{visibility:hidden}
  #parts .rl:has(ul:is(.paste,.pastl)) .all{right:20px}
  .picking #vCloset{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
@@ -842,6 +961,15 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
  .note .lnk::after{content:"";position:absolute;inset:-11px 0}
  #picker #cats button:active{opacity:.6}
  @starting-style{#tray{translate:0 24px;opacity:0}}
+ #th .dbox{display:block;padding:0 20px}
+ .thl{display:flex;gap:18px;align-items:flex-end;margin-bottom:14px}
+ .thp{flex:none;width:158px;height:178px;margin:0}
+ .thp img{max-height:178px}
+ .thp .tag{right:-14px;top:18%;scale:1}
+ .thn{padding-bottom:10px}
+ #thO canvas,#thO .wait{height:168px}
+ .thb{position:sticky;bottom:0;z-index:2;margin-top:12px;padding:10px 0 12px;background:var(--slab)}
+ .thb .minor{margin-top:4px}
  .onep{grid-template-columns:120px 1fr;gap:16px}
  .onep img{width:120px;height:136px}
  .dgrid{display:block}
@@ -931,9 +1059,17 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
  .looks{grid-template-columns:repeat(4,1fr);gap:22px 10px}
  .looks canvas{height:max(150px,calc(100vh - 160px))}
  .looks b{margin-top:6px}
- :is(#vIdeas,#vCloset,#vYours):not([hidden],[inert])~#toast{top:auto;bottom:calc(var(--foot) + 4px)}
+ :is(#vIdeas,#vCloset,#vYours,#vTrip):not([hidden],[inert])~#toast{top:auto;bottom:calc(var(--foot) + 4px)}
  .dbox,.dbox.small{max-height:calc((100% - var(--keys,0px) - var(--over,0px))*.97)}
  .dbox{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+ #th .dbox{display:grid;grid-template-columns:190px minmax(0,1fr);grid-template-rows:26px auto 1fr;gap:0 24px}
+ #th .dbox::before{grid-column:1/-1}
+ #th .thl{display:block;position:sticky;top:30px;margin:0}
+ #th .thp{height:min(178px,calc(100vh - 230px));margin-bottom:6px}
+ #th .thp img{max-height:min(178px,calc(100vh - 230px))}
+ #th .thn h2{font-size:22px}
+ #th .thr{grid-row:2/4}
+ #th .thb{align-self:end;padding:6px 0}
  #lk .dbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:26px auto auto 1fr;gap:0 24px}
  #lk .dbox::before{grid-column:1/-1}
  #lk .dbox>*{grid-column:2}
@@ -1007,8 +1143,9 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
 <section id="ask" aria-label="Ask about this outfit" tabindex="-1" hidden><div id="akQ" role="group" aria-label="What would you like?"></div><button class="t" id="akX" type="button">Done</button><div id="akW" aria-live="polite"><b id="akH" hidden></b><p id="akS"></p></div>
 <div id="akC" hidden><div id="akP"></div><div id="akB"><b id="akT"></b><b id="akF"></b><p id="akE"></p><p id="akM"></p></div><div id="akG"><button type="button" id="akY">Try it</button><button type="button" id="akN">Another</button></div></div></section></div>
 <section id="vIdeas" class="view" hidden aria-labelledby="bookT"><div class="vhead"><h2 id="bookT"></h2><p id="bookP"></p></div>
+<div id="ideasX"></div>
 <div class="sub2" id="bookK" role="tablist" aria-label="Which ideas"><button type="button" role="tab" data-g="for">Occasions</button><button type="button" role="tab" data-g="in">Styles</button><button type="button" role="tab" data-g="saved">Saved</button><button class="t" id="mix" type="button">Others</button><button class="t" id="bkEdit" type="button">Edit</button></div><ul class="looks" id="looks"></ul><div id="bookN"></div></section>
-<section id="vCloset" class="view" hidden><div class="vhead"><h2>Closet</h2><p id="cStat"></p><button class="t" id="cMany" type="button">Choose several</button></div><p class="note" id="waits" hidden></p><p class="note" id="alone" hidden></p><div id="how" hidden></div><div id="wore" hidden><div class="wh"><h3>What you wore</h3><button class="t" id="yoGo" type="button">See the month</button></div><ul id="days"></ul></div><div id="find" hidden><input id="findQ" type="search" placeholder="Name, kind or colour" aria-label="Find a piece by name, kind or colour" autocomplete="off" hidden><button class="t" id="findF" type="button" aria-pressed="false" hidden>Favourites</button></div><div id="parts"></div><div class="ends"><section id="taste"><h3>Your taste</h3><p class="note" id="tasteP"></p><ul id="tasteL"></ul></section>
+<section id="vCloset" class="view" hidden><div class="vhead"><h2>Closet</h2><p id="cStat"></p><button class="t" id="cMany" type="button">Choose several</button></div><p class="note" id="waits" hidden></p><p class="note" id="alone" hidden></p><div id="how" hidden></div><div id="wore" hidden><div class="wh"><h3>What you wore</h3><button class="t" id="yoGo" type="button">See the month</button></div><ul id="days"></ul></div><div id="find" hidden><input id="findQ" type="search" placeholder="Name, kind or colour" aria-label="Find a piece by name, kind or colour" autocomplete="off" hidden><button class="t" id="findF" type="button" aria-pressed="false" hidden>Favourites</button></div><div id="wishes"></div><p class="note" id="wishN" hidden></p><div id="parts"></div><div class="ends"><section id="taste"><h3>Your taste</h3><p class="note" id="tasteP"></p><ul id="tasteL"></ul></section>
 <section id="setup"><h3>Settings</h3>
   <div class="row"><b id="sndT">Sound</b><button class="tog" id="snd" type="button" role="switch" aria-labelledby="sndT"></button></div>
   <div class="row"><div><b id="learnT">Learn my taste</b><p class="note">From what you wear and save. It stays on this device.</p><button class="t" id="startOver" type="button">Start over</button></div><button class="tog" id="learn" type="button" role="switch" aria-labelledby="learnT"></button></div>
@@ -1032,6 +1169,10 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
 <section id="vYours" class="view" hidden aria-labelledby="yoT"><div class="vhead"><button class="t back" id="yoX" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Closet</button><h2 id="yoT">Your clothes</h2></div>
 <div class="yo"><section><div class="wh"><h3 id="yoMt" aria-live="polite"></h3><div class="arr"><button id="yoP" type="button" aria-label="The month before"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="yoN" type="button" aria-label="The month after"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div><div id="yoD" aria-hidden="true"></div><ul id="yoM"></ul></section>
 <div class="yb"><section id="yoMost"><h3>Most worn</h3><ul></ul></section><section id="yoWait"><h3>Not worn lately</h3><ul></ul></section><section id="yoCol"><h3>Colours</h3><div id="tones" aria-hidden="true"></div><ul></ul></section><p class="note" id="yoNote">Only your own clothes are counted. Add some, and what you wear most and your colours show up here.</p></div></div></section>
+<section id="vTrip" class="view" hidden aria-labelledby="trT"><div class="vhead"><button class="t back" id="trX" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Ideas</button><h2 id="trT">Pack for a trip</h2><p id="trP" hidden><span id="trPt"></span><button class="lnk" id="trE" type="button">Change</button></p></div>
+<form id="trF" novalidate><p class="note">What are the days for?</p><ul id="trS"></ul><p id="trM" class="note" aria-live="polite"></p><button class="wide" id="trGo" type="submit" disabled>Pack</button></form>
+<div id="trB" hidden><div id="trC"></div><div class="trn"><p id="trN" aria-live="polite"></p><button class="t" id="trW" type="button">Swap a piece</button><button class="t" id="trOn" type="button" hidden>Put it on</button></div><ul id="trD"></ul><div id="trZ" role="group" aria-label="How much to take" hidden></div>
+<div class="row" id="trR"><div><b id="trAt">I'm away now</b><p class="note">Shuffle uses only what is in the case.</p></div><button class="tog" id="trA" type="button" role="switch" aria-labelledby="trAt"></button></div><div class="minor" id="trL"><button class="t" id="trU" type="button">Unpack</button></div></div></section>
 <div id="many" role="group" aria-label="Several pieces" hidden><div class="mh"><b id="manyN" role="status"></b><button class="t" id="manyX" type="button">Done</button></div><div class="ma"><button class="t" type="button" data-do="away"></button><button class="t" type="button" data-do="fav"></button><button class="t" type="button" data-do="out"></button><button class="t" type="button" data-do="gone">Remove</button></div></div>
 <div id="toast" role="status"></div>
 <div class="box" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgT">
@@ -1059,6 +1200,7 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
         <div id="tolRow"><label for="tol">How much to cut away</label><input id="tol" type="range" min="0" max="100" value="50" step="2"><div class="rng"><span>Less</span><span>More</span></div></div>
         <div><button class="t" id="dHand" type="button">Fix or crop by hand</button></div>
         <div><label for="nm">Name</label><input id="nm" type="text" maxlength="60" placeholder="Grey hoodie" autocomplete="off"></div>
+        <div id="dPr" hidden><label for="dPrI">Price. You can leave this out.</label><input id="dPrI" type="text" inputmode="decimal" maxlength="12" autocomplete="off"></div>
         <div class="dbtn"><p id="dMsg" aria-live="polite"></p><button class="pri" id="dAdd" type="submit" disabled>Add to closet</button><button id="dSkip" type="button" hidden>Skip</button><button id="dClose" type="button">Close</button></div>
       </div>
     </div>
@@ -1125,6 +1267,16 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
   </div>
 </div>
 
+<div class="box" id="th" hidden role="dialog" aria-modal="true" aria-labelledby="thT">
+  <div class="dbox">
+    <div class="thl"><div class="thp"><img id="thP" alt=""><span class="tag" id="thG"></span></div><div class="thn"><h2 id="thT"></h2><p id="thS"></p></div></div>
+    <div class="thr"><div id="thK" hidden></div>
+      <div class="of" id="thOw"><h3>With your clothes</h3><ul id="thO"></ul></div>
+      <div class="of" id="thGo"><h3 id="thWt"></h3><ul id="thW"></ul><ul id="thN"></ul></div></div>
+    <div class="thb"><button class="wide" id="thB" type="button">I bought it</button><div class="minor"><button class="t" id="thL" type="button">Let it go</button><button class="t" id="thE" type="button">Edit</button><button class="t" id="thX" type="button">Close</button></div></div>
+  </div>
+</div>
+
 <div class="box" id="lk" hidden role="dialog" aria-modal="true" aria-labelledby="lkT">
   <div class="dbox small">
     <h2 id="lkT"></h2><p id="lkP"></p><div id="lkC"></div>
@@ -1142,6 +1294,7 @@ dialog#picker{width:min(410px,95vw);padding:0;max-height:88dvh;overflow:auto;mar
       <div id="edPh" class="face" hidden><canvas id="edPic"></canvas><div><button class="t" id="edTurn" type="button">Rotate</button><button class="t" id="edHand" type="button">Fix or crop by hand</button><button class="t" id="edAgain" type="button" hidden>Start again from the photo</button></div></div>
       <div id="edTolR" hidden><label for="edTol">How much to cut away</label><input id="edTol" type="range" min="0" max="100" value="50" step="2"><div class="rng"><span>Less</span><span>More</span></div></div>
       <div id="edOwn"><label for="edN">Name</label><input id="edN" type="text" maxlength="60" placeholder="Grey hoodie" autocomplete="off"></div>
+      <div id="edPr" hidden><label for="edPrI">Price</label><input id="edPrI" type="text" inputmode="decimal" maxlength="12" autocomplete="off"></div>
       <fieldset id="edType"><legend>Kind of piece</legend><div class="seg six">
         <label><input type="radio" name="ek" value="top"><span>Top</span></label>
         <label><input type="radio" name="ek" value="bot"><span>Bottom</span></label>

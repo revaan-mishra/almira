@@ -1,6 +1,6 @@
 /* Everything Almira keeps that came after the first two names in data.js: extras and one-pieces, details, what Rev never wears together, plans, and what was learned.
    It lives under a name of its own, so an older copy of the app, still open somewhere, saves around it without losing any of it. */
-import { cleanIds, cleanOwn, ISO, num, outfit, sameOutfit, str } from "./data.js?v=48";
+import { cleanIds, cleanOwn, ISO, num, outfit, sameOutfit, str, UID } from "./data.js?v=48";
 import { CUT, TRAITS } from "./style.js?v=48";
 /* items: extras (k: "ext") and one-pieces (k: "one"), in the form of own; what kind they are is with all other details, in facts.
    Lists by name, all { key: value }. with: a day, or an outfit as text -> ids of the extras. info: id -> { brand, price, got, note, fav }. away, out: id -> true, for put away and never suggested.
@@ -8,13 +8,16 @@ import { CUT, TRAITS } from "./style.js?v=48";
    cuts: id -> { rise, length, neck, leg, sleeve, surface, pattern, said }, where said names the ones Rev set. ctx: day -> { m, own, at }, the average of what was shown that day, whether it was picked by hand, and the occasion it was put on for.
    pins: quality -> 1, -1 or 0, as Rev corrected it. since: id -> the day it came in. told: a change -> { n, day }, how often it was turned down.
    Single things. picks: how Almira picks. you: what Rev said about themself. taste: whether it learns, and from which day. note: what the coach last noticed, { id, day, notice, idea, outfit }. coach: whether it may notice things.
+   think: id -> something Rev is thinking of buying, measured like a piece, with its place as k and the day it came in. It is not in the closet. trip: { days: [{ v: occasion, o: outfit }], room, got: ids that are packed, not: ids that stay at home, away: the day Rev left or null }, see pack.js.
    A backup and syncing go through these two lists, so a new name only has to be added here. */
-export const MAPS = ["with", "info", "away", "out", "never", "suits", "felt", "plan", "shots", "cuts", "ctx", "pins", "since", "told"], SINGLES = ["picks", "you", "taste", "note", "coach"];
+export const MAPS = ["with", "info", "away", "out", "never", "suits", "felt", "plan", "shots", "cuts", "ctx", "pins", "since", "told", "think"], SINGLES = ["picks", "you", "taste", "note", "coach", "trip"];
+/* Kept under a storage name of their own: a tab that still has an older version open writes only the names it knows, and would drop these. */
+export const AHEAD = ["think", "trip"]; const PLACES = ["top", "bot", "lay", "sho", "one", "ext"];
 export const ABOUT = ["info", "away", "out", "never", "suits", "cuts", "since"], WORN = ["with", "ctx", "felt"];          // what belongs to a piece, and what belongs to the outfit of a day
 const HIDES = ["away", "out", "never", "suits"];
 export const DAYPIC = "~d";          // the photo of a day is kept as <day>~d
 const CUTS = ["rise", "length", "neck", "leg", "sleeve", "surface", "pattern"], WORD = /^[a-z0-9][a-z0-9 -]{0,23}$/;
-export const blankMore = () => ({ v: 1, items: [], ...Object.fromEntries(MAPS.map(n => [n, {}])), picks: { rest: 7, less: false, vary: 1 }, you: { goals: [], show: [], soften: [], fit: "", comfort: [], like: [], avoid: [] }, taste: { on: true, from: null }, note: null, coach: true });
+export const blankMore = () => ({ v: 1, items: [], ...Object.fromEntries(MAPS.map(n => [n, {}])), picks: { rest: 7, less: false, vary: 1 }, you: { goals: [], show: [], soften: [], fit: "", comfort: [], like: [], avoid: [] }, taste: { on: true, from: null }, note: null, coach: true, trip: null });
 const thing = x => !!x && typeof x === "object" && !Array.isArray(x), isId = s => typeof s === "string" && s.length > 0 && s.length <= 16, isDay = s => ISO.test(s), day = s => typeof s === "string" && isDay(s) ? s : null, word = w => typeof w === "string" && WORD.test(w), words = a => Array.isArray(a) ? [...new Set(a.filter(word))].slice(0, 40) : [], whole = (v, a, b, d) => Math.round(num(v, a, b, d)), yes = v => v === true || undefined;
 const look = v => Array.isArray(v) && outfit(...v) || undefined, some = o => Object.keys(o).length ? o : undefined;
 /* An outfit as text, always written the same way. */
@@ -33,6 +36,8 @@ const CLEAN = {
   ctx: o => list(o, 2000, days, v => thing(v) ? some({ ...(Array.isArray(v.m) && v.m.length === TRAITS.length && v.m.every(n => typeof n === "number" && isFinite(n)) && { m: v.m.map(n => Math.round(num(n, 0, 1) * 100) / 100), own: v.own === true }), ...(isId(v.at) && { at: v.at }) }) : undefined),
   pins: o => list(o, 40, k => TRAITS.includes(k) ? k : undefined, v => [1, 0, -1].includes(v) ? v || 0 : undefined), since: o => list(o, 10000, ids, v => day(v) || undefined),
   told: o => list(o, 1000, k => k.length <= 80 ? k : undefined, v => thing(v) && day(v.day) ? { n: whole(v.n, 1, 99, 1), day: v.day } : undefined),
+  think: o => list(o, 500, k => UID.test(k) ? k : undefined, v => { const x = thing(v) && cleanOwn([{ ...v, id: "u-0000" }], PLACES)[0]; if (!x) return undefined; const { id: _, c: __, front: ___, ...r } = x; return { ...r, day: day(v.day) }; }),
+  trip: o => { const days_ = thing(o) && Array.isArray(o.days) ? o.days.filter(d => thing(d) && typeof d.v === "string" && /^[a-z0-9-]{1,16}$/.test(d.v) && look(d.o)).slice(0, 31).map(d => ({ v: d.v, o: look(d.o) })) : []; return days_.length ? { days: days_, room: whole(o.room, -1, 1, 0), got: cleanIds(o.got), not: cleanIds(o.not), away: day(o.away) } : null; },
   picks: o => thing(o) ? { rest: whole(o.rest, 0, 60, 7), less: o.less === true, vary: whole(o.vary, 0, 2, 1) } : undefined,
   you: o => thing(o) ? { goals: words(o.goals), show: words(o.show), soften: words(o.soften), fit: word(o.fit) ? o.fit : "", comfort: words(o.comfort), like: words(o.like), avoid: words(o.avoid) } : undefined,
   taste: o => thing(o) ? { on: o.on !== false, from: day(o.from) } : undefined, coach: v => v !== false,
@@ -44,13 +49,13 @@ export function cleanMore(x) {
 }
 
 /* Only what was used is written down. */
-const slim = M => { const none = blankMore(), r = { v: 1 }; for (const n of ["items", ...MAPS, ...SINGLES]) if (JSON.stringify(M[n]) !== JSON.stringify(none[n])) r[n] = M[n]; return r; };
-/* Like keeper in data.js: pull before a change, put after it. */
-export function moreKeeper(box, name, M) {
+const slim = (M, names) => { const none = blankMore(), r = { v: 1 }; for (const n of names) if (JSON.stringify(M[n]) !== JSON.stringify(none[n])) r[n] = M[n]; return r; };
+/* Like keeper in data.js: pull before a change, put after it. names: what of M is kept under this name. */
+export function moreKeeper(box, name, M, names = ["items", ...MAPS, ...SINGLES].filter(n => !AHEAD.includes(n))) {
   let seen = null;
   return {
-    pull() { let raw = null, d = null; try { raw = box.getItem(name); } catch (e) { } if (raw === null || raw === seen) return false; seen = raw; try { d = JSON.parse(raw); } catch (e) { } if (!thing(d)) return false; Object.assign(M, cleanMore(d)); return true; },
-    put() { try { const was = box.getItem(name), next = JSON.stringify(slim(M)); if (next !== was && (was !== null || next !== '{"v":1}')) { box.setItem(name, next); seen = next; } return true; } catch (e) { return false; } }
+    pull() { let raw = null, d = null; try { raw = box.getItem(name); } catch (e) { } if (raw === null || raw === seen) return false; seen = raw; try { d = JSON.parse(raw); } catch (e) { } if (!thing(d)) return false; const all = cleanMore(d); for (const n of names) M[n] = all[n]; return true; },
+    put() { try { const was = box.getItem(name), next = JSON.stringify(slim(M, names)); if (next !== was && (was !== null || next !== '{"v":1}')) { box.setItem(name, next); seen = next; } return true; } catch (e) { return false; } }
   };
 }
 
@@ -59,7 +64,7 @@ export function moreKeeper(box, name, M) {
 export function joinMore(mine, theirs, here, there) {
   const none = blankMore(), r = { ...mine }, have = new Set([...mine.items, ...here.own].map(x => x.id)), comes = new Set([...theirs.items, ...there.own].map(x => x.id).filter(id => !have.has(id))); r.items = [...mine.items, ...theirs.items.filter(x => !have.has(x.id))];
   const other = d => here.log[d] && !sameOutfit(here.log[d], there.log[d]); for (const n of MAPS) { const t = { ...theirs[n] }; if (WORN.includes(n)) for (const d of Object.keys(t)) if (isDay(d) && other(d)) delete t[d]; if (have.size && HIDES.includes(n)) for (const k of Object.keys(t)) if (!k.split("|").some(id => comes.has(id))) delete t[k]; r[n] = { ...t, ...mine[n] }; }
-  for (const n of SINGLES) if (JSON.stringify(mine[n]) === JSON.stringify(none[n])) r[n] = theirs[n]; return cleanMore(r);
+  for (const n of SINGLES) if (JSON.stringify(mine[n]) === JSON.stringify(none[n])) r[n] = theirs[n]; for (const x of [...r.items, ...here.own, ...there.own]) delete r.think[x.id]; return cleanMore(r);      // bought by now, here or there
 }
 
 /* The cut of a piece: what the photo reader found, and what Rev said, which it never overwrites. found: { rise: "high", ... }; what is not in CUT is dropped. Taken back with an empty value. */

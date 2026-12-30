@@ -12,6 +12,7 @@ export function readBackup(text) {
   if (!d.state || d.state.v !== 2) return { error: "That is not an Almira backup." };
   const state = blank(), more = cleanMore(d.more), photos = {}, take = k => { const p = d.photos && d.photos[k]; if (typeof p !== "string" || !PHOTO.test(p)) return false; photos[k] = p; return true; }; fill(state, d.state, d.extras); const all = state.own.length + more.items.length;
   const has = x => { if (!take(x.id)) return false; if (x.front && !take(x.id + FACE)) delete x.front; take(x.id + LARGE); return true; }; state.own = state.own.filter(has); more.items = more.items.filter(has);
+  for (const id of Object.keys(more.think)) if (take(id)) take(id + LARGE); else delete more.think[id];
   for (const day of Object.keys(more.shots)) if (!take(day + DAYPIC)) delete more.shots[day];
   return { state, more, photos, lost: all - state.own.length - more.items.length };
 }

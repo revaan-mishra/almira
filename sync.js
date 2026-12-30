@@ -2,7 +2,7 @@
    A closet is written as one flat list, { key: value }:
      piece/<id>             { own, facts, ph }: a piece, what Rev said about it, and its photos, each by its fingerprint. Without own it is what Rev said about a sample.
      log/<day>  hidden/<id>  saved/<outfit>  vibe/<id>  like/<occasion>/<outfit>
-     more/<name>/<key>      every list in more.js. more/shots/<day> also has the fingerprint of its photo, as ph
+     more/<name>/<key>      every list in more.js. more/shots/<day> and more/think/<id> also have the fingerprint of their photo, as ph
      set/<name>             every single thing in more.js, and three of the older ones. Only when it is not as it always was
    Three such lists tell what happened: what both had last time (base), what is here (mine) and what is there (theirs). What only one side changed comes from that side. */
 import { blank, fill, LARGE, photosOf, stored } from "./data.js?v=48";
@@ -23,7 +23,7 @@ export function flat(S, M, hashes = {}) {
   for (const id of Object.keys(s.facts)) d["piece/" + id] = d["piece/" + id] || { facts: s.facts[id] };
   for (const k of Object.keys(s.log)) d["log/" + k] = s.log[k]; for (const id of s.hidden) d["hidden/" + id] = true; for (const o of s.saved) d["saved/" + JSON.stringify(o)] = true;
   for (const v of s.vibes || []) { d["vibe/" + v.id] = { n: v.n }; for (const y of v.like) d["like/" + v.id + "/" + JSON.stringify(y.o)] = y.d; }
-  for (const n of MAPS) for (const k of Object.keys(m[n])) d["more/" + n + "/" + k] = n === "shots" ? defined({ ...m[n][k], ph: hashes[k + DAYPIC] }) : m[n][k];
+  for (const n of MAPS) for (const k of Object.keys(m[n])) d["more/" + n + "/" + k] = n === "shots" ? defined({ ...m[n][k], ph: hashes[k + DAYPIC] }) : n === "think" ? defined({ ...m[n][k], ph: hashes[k] }) : m[n][k];
   for (const n of SINGLES) if (!eq(m[n], NONE[n])) d["set/" + n] = m[n]; if (!s.layers) d["set/layers"] = false; if (s.front) d["set/front"] = true; if (s.vibes && s.sets) d["set/sets"] = true; return d;
 }
 
@@ -75,7 +75,7 @@ function pick(b, m, t, parts) {
 const smaller = ph => Object.keys(ph || {}).filter(n => !n.endsWith(LARGE)), photosHere = (id, x) => photosOf({ id, ...x.own }).every(n => x.ph && x.ph[n]);
 function mended(key, v, others) {
   if (!v || !others.some(Boolean)) return v; const [a, b, c] = cut(key), rest = others.filter(thing);
-  if (a === "more" && b === "shots") return v.ph ? v : rest.find(o => o.ph) || v; if (a !== "piece" || !v.own) return v;
+  if (a === "more" && (b === "shots" || b === "think")) return v.ph ? v : rest.find(o => o.ph) || v; if (a !== "piece" || !v.own) return v;
   for (const o of rest) { if (!o.own) continue; if (!photosHere(b, v) && photosHere(b, o)) { const [open, close] = PARTS.piece; v = close({ ...open(v), cut: open(o).cut }); } const big = b + LARGE; if (o.ph && v.ph && o.ph[big] && !v.ph[big] && smaller(v.ph).length && smaller(v.ph).every(n => v.ph[n] === o.ph[n])) v = { ...v, ph: { ...v.ph, [big]: o.ph[big] } }; }
   return v;
 }
@@ -104,7 +104,7 @@ export function join(base, mine, theirs) {
 }
 
 /* ───────────── photos, and a device that lost everything ───────────── */
-const needs = (k, v) => k.startsWith("piece/") ? smaller(v.ph).map(n => v.ph[n]) : k.startsWith("more/shots/") && v.ph ? [v.ph] : [];
+const needs = (k, v) => k.startsWith("piece/") ? smaller(v.ph).map(n => v.ph[n]) : /^more\/(shots|think)\//.test(k) && v.ph ? [v.ph] : [];
 /* The photos that are still to come. have: the fingerprints of those that are there. A piece does without its larger copy, so that one is only named when asked for. */
 export function lacking(doc, have, large = false) {
   const there = new Set(have), r = new Set(); for (const k of Object.keys(doc)) for (const h of large && k.startsWith("piece/") ? Object.values(doc[k].ph || {}) : needs(k, doc[k])) if (!there.has(h)) r.add(h); return [...r];
