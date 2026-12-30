@@ -1,7 +1,7 @@
 // Run from the repo folder with: node --test
 import test from "node:test";
 import assert from "node:assert/strict";
-import { around, habitsOf, ideas, lookbook, pickOutfit, seeded } from "../pick.js";
+import { bestFirst, around, habitsOf, ideas, lookbook, pickOutfit, seeded } from "../pick.js";
 import { blankMore, rulesOf } from "../more.js";
 
 const wheel = (ids, cur = 0, hold = false) => ({ ids, cur, hold });
@@ -198,3 +198,12 @@ test("the same rater for many outfits is asked once, and picks the same ones", (
   let asked = 0; const rate = l => { asked++; return l.map(o => 1 + (o.t + 2 * o.b) % 5); }, c = { top: wheel(T3), bot: wheel(B3), log: USED, today: TODAY }, once = lookbook({ ...c, raters: Array(6).fill(rate), rnd: seeded(8) }); assert.equal(asked, 1);
   assert.deepEqual(once, lookbook({ ...c, raters: Array.from({ length: 6 }, () => l => rate(l)), rnd: seeded(8) }));
 });
+
+/* ── Change: what goes best with the rest comes first ── */
+const BASE = { t: 0, b: 1, l: 2, open: true, s: 0 }, sees = f => { const got = []; return { got, rate: list => { got.push(...list); return list.map(f); } }; };
+test("the pieces that go best with the rest come first, and the rest stays as it is", () => { const r = sees(o => [1, 9, 4][o.t]); assert.deepEqual(bestFirst({ k: "top", n: 3, now: BASE, rate: r.rate }), [1, 2, 0]); assert.ok(r.got.every(o => o.b === 1 && o.l === 2 && o.open && o.s === 0)); });
+test("equals keep the order they hang in", () => assert.deepEqual(bestFirst({ k: "sho", n: 4, now: BASE, rate: list => list.map(() => 1) }), [0, 1, 2, 3]));
+test("no layer stays in front, and each layer is worn open where it opens", () => { const r = sees(o => o.l === null ? 5 : o.l); assert.deepEqual(bestFirst({ k: "lay", n: 4, now: BASE, none: true, opens: [false, true, false, true], rate: r.rate }), [0, 3, 2, 1]); assert.deepEqual(r.got.filter(o => o.l !== null).map(o => [o.l, o.open]), [[1, true], [2, false], [3, true]]); });
+test("a dress is judged without a bottom, and a bottom with a plain top", () => { const r = sees(() => 1); bestFirst({ k: "top", n: 2, now: BASE, ones: [false, true], rate: r.rate }); assert.deepEqual(r.got.map(o => o.b), [1, null]); const q = sees(() => 1); bestFirst({ k: "bot", n: 2, now: { ...BASE, t: 5, b: null }, plain: 3, rate: q.rate }); assert.deepEqual(q.got.map(o => [o.t, o.b]), [[3, 0], [3, 1]]); });
+test("what Rev never wears with the rest comes last", () => assert.deepEqual(bestFirst({ k: "top", n: 3, now: BASE, rate: list => list.map(o => 3 - o.t), may: o => o.t !== 0 }), [1, 2, 0]));
+test("odd pairs come after the others, however well they suit the occasion, and before what Rev never wears", () => assert.deepEqual(bestFirst({ k: "top", n: 4, now: BASE, rate: list => list.map(o => 4 - o.t), odd: o => o.t === 0, may: o => o.t !== 1 }), [2, 3, 0, 1]));

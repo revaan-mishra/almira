@@ -1,20 +1,20 @@
-import { alikePrint, loadImage, loadLarge, cutout, measure, printOf, toBlob, readURL } from "./cut.js?v=42";
-import { blank, cleanBin, cleanIds, FACE, keeper, LARGE, lostPhotos, outfit, photosOf, sameOutfit, unsavedOf, withPiece } from "./data.js?v=42";
-import { merge, packBackup, readBackup } from "./backup.js?v=42";
-import { blankMore, DAYPIC, joinMore, moreKeeper, priceOf, rulesOf, sayCut, takeOut } from "./more.js?v=42";
-import { around, habitsOf, ideas, lookbook, pickOutfit, seeded } from "./pick.js?v=42";
-import { boost, eleven, ENOUGH, evidence, leans, learn, mean, sayings, sentence, usualOf } from "./taste.js?v=42";
-import { CUT, CUT_FOR, KINDS, describe, factsOf, groupOf, grown, looksOf, ownFirst, railOf, rails, rater, startVibes, wear } from "./style.js?v=42";
-import { DEMO, FIRST18, T0, B0 } from "./samples.js?v=42";
-import { cloth, draw, extent, isOne, room, tuck } from "./figure.js?v=42";
-import { guessLine, lineOf, shapeFrom } from "./layer.js?v=42";
-import { SORTS, crown, extrasAt, layDown, placeOf, sameOn, sketched, swapped } from "./extras.js?v=42";
-import { makeRail } from "./rail.js?v=42";
-import { makeCord } from "./cord.js?v=42";
-import { ORDER, W, clash, cur, look, makeStage, onlyOne } from "./stage.js?v=42";
-import { LETTERS, askPicture, askWords, laidPicture, rivals, sized, whichOf } from "./share.js?v=42";
-import { begin, sheets } from "./sheet.js?v=42";
-import { addDays, COLOURS, colourName, counts, month, ymd } from "./yours.js?v=42";
+import { alikePrint, loadImage, loadLarge, cutout, measure, printOf, toBlob, readURL } from "./cut.js?v=43";
+import { blank, cleanBin, cleanIds, FACE, keeper, LARGE, lostPhotos, outfit, photosOf, sameOutfit, unsavedOf, withPiece } from "./data.js?v=43";
+import { merge, packBackup, readBackup } from "./backup.js?v=43";
+import { blankMore, DAYPIC, joinMore, moreKeeper, priceOf, rulesOf, sayCut, takeOut } from "./more.js?v=43";
+import { around, bestFirst, habitsOf, ideas, lookbook, pickOutfit, seeded } from "./pick.js?v=43";
+import { boost, eleven, ENOUGH, evidence, leans, learn, mean, sayings, sentence, usualOf } from "./taste.js?v=43";
+import { CUT, CUT_FOR, KINDS, describe, factsOf, groupOf, grown, looksOf, oddOne, ownFirst, pairsOf, railOf, rails, rater, startVibes, wear } from "./style.js?v=43";
+import { DEMO, FIRST18, T0, B0 } from "./samples.js?v=43";
+import { cloth, draw, extent, isOne, room, tuck } from "./figure.js?v=43";
+import { guessLine, lineOf, shapeFrom } from "./layer.js?v=43";
+import { SORTS, crown, extrasAt, layDown, placeOf, sameOn, sketched, swapped } from "./extras.js?v=43";
+import { makeRail } from "./rail.js?v=43";
+import { makeCord } from "./cord.js?v=43";
+import { ORDER, W, clash, cur, look, makeStage, onlyOne } from "./stage.js?v=43";
+import { LETTERS, askPicture, askWords, laidPicture, rivals, sized, whichOf } from "./share.js?v=43";
+import { begin, sheets } from "./sheet.js?v=43";
+import { addDays, COLOURS, colourName, counts, month, ymd } from "./yours.js?v=43";
 
 const DEMO_ID = new Set(DEMO.map(x => x.id)), SAMPLES = DEMO.filter(x => !x.retired);
 
@@ -185,8 +185,10 @@ const hung = () => Object.fromEntries(ORDER.map(k => [k, W[k].items.map(x => x &
 /* The chance of each outfit: how well it suits the occasion, and own clothes before samples. Each occasion is weighed against the others, and so is each style, so they don't all land on the same outfits.
    sharp: for places that raise these odds to the third power, where what is not about the occasion must not grow with it. plain: without what Almira learned. */
 function rated(v, P, sharp, plain) {
-  const suit = rater(v, P, v ? inGroup(groupOf(v)) : []), liked = favour(P, sharp, plain); return (list, ds) => { const all = liked.sees ? ds || looksOf(list, P) : ds, f = liked(list, all); return suit(list, all).map((c, i) => c * f[i]); };
+  const suit = rater(v, P, v ? inGroup(groupOf(v)) : [], true, mine_()), liked = favour(P, sharp, plain); return (list, ds) => { const all = liked.sees ? ds || looksOf(list, P) : ds, f = liked(list, all); return suit(list, all).map((c, i) => c * f[i]); };
 }
+/* Whether Rev wore two pieces together or saved them so. A day that was not quite right is no yes. */
+const mine_ = () => pairsOf([...Object.entries(S.log).filter(([d]) => M.felt[d] !== -1).map(([, v]) => v), ...S.saved]);
 /* What counts besides the occasion. sees: whether it looks at the qualities of an outfit. */
 function favour(P, sharp, plain) {
   const on = Object.entries(FOR).map(([at, kind]) => [at, P[kind].map(x => x && { kind, demo: !!BY.get(x.id).demo })]), shares = new WeakMap(), power = sharp ? 1 / 3 : 1, know = plain ? null : learned();
@@ -301,6 +303,14 @@ function cats(on, id) {
   const was = host.dataset.on, now = id || "own"; host.firstChild.hidden = !!id; for (const b of host.querySelectorAll("button")) b.setAttribute("aria-pressed", b.dataset.v === id);
   if (on && was !== now) { host.dataset.on = now; const b = id ? host.querySelector('[data-v="' + id + '"]') : host.firstChild; host.scrollTo({ left: Math.max(0, b.offsetLeft - (host.clientWidth - b.offsetWidth) / 2), behavior: was === undefined || still ? "auto" : "smooth" }); }
 }
+/* What hangs on a wheel, what goes best with the rest of the outfit first. The order is made when the tray opens and stays while Rev tries one after the other, so nothing moves under the finger. */
+const sorted = { k: null, ids: [] };
+function inOrder(k, same) {
+  const ids = W[k].items.map(x => x && x.id), had = same && sorted.k === k && sorted.ids.length === ids.length && sorted.ids.every(id => ids.includes(id)); if (had) return sorted.ids.map(id => ids.indexOf(id));
+  const may = rules(), P = hung(), id = (q, i) => i === null || !P[q][i] ? null : P[q][i].id, now = { t: W.top.i, b: onlyOne() && k !== "top" ? null : W.bot.i, l: W.lay.i ? W.lay.i : null, open: W.open, s: W.sho.items.length ? W.sho.i : null };
+  const l = !dressed() ? ids.map((_, i) => i) : bestFirst({ k, n: ids.length, now, none: k === "lay", opens: W.lay.items.map(opens), ones: TOPS().map(isOne), plain: Math.max(0, plain()), rate: rated(askFor(), P), odd: oddOne(P, mine_()), may: o => may([id("top", o.t), o.b === null ? null : id("bot", o.b), id("lay", o.l), id("sho", o.s)].filter(Boolean)) });
+  sorted.k = k; sorted.ids = l.map(i => ids[i]); return l;
+}
 /* What is on: on a computer the left side, on a phone the column beside the outfit. Choosing a piece opens the tray: in the same place on a computer, and where the buttons are on a phone, with the column still there to go from piece to piece. */
 const wide = () => innerWidth >= 1024;
 function words() {
@@ -324,10 +334,10 @@ function words() {
     if (same) [grid.scrollLeft, grid.scrollTop] = scroll;
   } else if (N.at) {
     const k = N.at, x = cur(k); grid.dataset.k = k;
-    W[k].items.forEach((y, i) => { if (clash(k, y)) return; const b = btn("pic" + (y ? "" : " none"), y ? null : "No layer", () => puton(k, i)); if (y) b.append(pic(look(y))); b.dataset.f = k + i; b.setAttribute("aria-label", y ? title(y) : "No layer"); b.setAttribute("aria-pressed", i === W[k].i && !(k === "bot" && onlyOne())); grid.append(b); });
+    inOrder(k, same).forEach(i => { const y = W[k].items[i]; if (clash(k, y)) return; const b = btn("pic" + (y ? "" : " none"), y ? null : "No layer", () => puton(k, i)); if (y) b.append(pic(look(y))); b.dataset.f = k + i; b.setAttribute("aria-label", y ? title(y) : "No layer"); b.setAttribute("aria-pressed", i === W[k].i && !(k === "bot" && onlyOne())); grid.append(b); });
     now.append(el("b", null, x ? title(x) : k === "bot" ? "Goes with the " + slotOf("top").toLowerCase() : "No layer")); if (k === "bot" && !x) now.append(el("p", null, "Choose one, and a top comes with it.")); if (k === "lay" && canOpen) { now.classList.add("opens"); now.append(oc); } else now.classList.remove("opens"); now.append(acts(k, x, false)); if (k === "lay" && x && !canOpen) now.append(el("p", "long", "No zip or buttons all the way down, so it stays closed."));
     if (k === "top" && cur("lay") && !W.open) now.append(el("p", null, "Layer off for now."));
-    if (same) [grid.scrollLeft, grid.scrollTop] = scroll; else { const b = grid.querySelector("[aria-pressed=true]"); if (b) grid.scrollTo(b.offsetLeft - (grid.clientWidth - b.offsetWidth) / 2, b.offsetTop - (grid.clientHeight - b.offsetHeight) / 2); }
+    if (same) [grid.scrollLeft, grid.scrollTop] = scroll; else grid.scrollTo(0, 0);
   }
   if (f) { const e = document.querySelector(':is(#wear,#tray:not([hidden])) [data-f="' + f + '"]') || host.querySelector("button"); if (e) e.focus({ preventScroll: true }); }
   N.snap = null; instruments(); alternatives(); $("unlockAll").hidden = kept().length < 2; wearing(); asked(); $("undo").disabled = !canUndo(); remember(); askNow(); watch();
@@ -629,7 +639,7 @@ function picksShow() {
   const all = COLOURS.map(c => [c, up_(c), SWATCH[c]]); for (const [k, other, id] of [["like", "avoid", "pkY"], ["avoid", "like", "pkN"]]) chooseLine(id, M.you[k], all, M.you[k].length && up_(listed(M.you[k])), either(k, other, COLOURS));
 }
 /* The style knowledge is large and only needed now and then, so it comes after everything else. */
-let guide = null, fetched = null; const learnStyle = () => fetched = fetched || import("./expert.js?v=42").then(x => { guide = x; youShow(); return x; }, () => { fetched = null; return null; });
+let guide = null, fetched = null; const learnStyle = () => fetched = fetched || import("./expert.js?v=43").then(x => { guide = x; youShow(); return x; }, () => { fetched = null; return null; });
 /* About you: what Rev wants from clothes, and parts to show or soften. All of it is empty until Rev chooses something, and none of it is ever guessed. */
 function youShow() {
   const { goals, show, soften } = M.you; $("abX").hidden = !(goals.length + show.length + soften.length); if (!guide || !$("you_").open) return;
@@ -779,12 +789,12 @@ function answer(id) {
    on: it is open, over the lower part of the first screen, so the outfit stays in view and changes there. want: the quick choice that is pressed, or a goal from About you, as "goal:taller". key: what the answer is about; once that changes it is asked again.
    a: the answer. list, i: its changes and then what can be done with the clothes that are on, and which one shows. back: the outfit from before the change that was tried. not: changes passed over since it was opened. */
 const AK = { on: false, want: null, key: "", a: null, list: [], i: 0, back: null, not: [] }, held = () => ORDER.filter(k => W[k].hold), askFor = () => vibeNow() || vibes().find(v => v.id === usual[partOf(new Date())]) || vibes().find(v => v.id === suits_()) || vibes()[0];
-let coach = null, coming_ = null, expertOf = { key: "", it: null }; const learnCoach = () => coming_ = coming_ || Promise.all([import("./coach.js?v=42"), learnStyle()]).then(([x]) => { coach = x; return x; }, () => { coming_ = null; return null; });
+let coach = null, coming_ = null, expertOf = { key: "", it: null }; const learnCoach = () => coming_ = coming_ || Promise.all([import("./coach.js?v=43"), learnStyle()]).then(([x]) => { coach = x; return x; }, () => { coming_ = null; return null; });
 const laid = () => ({ ...here(), open: !!cur("lay") && W.open, s: W.sho.items.length ? W.sho.i : null, e: ready_(E).map(x => x.id) }), askKey = (x = laid()) => JSON.stringify([x.t, x.b, x.l, !!x.l && x.open, x.s, x.e, askFor().id, AK.want, held(), known_()]), known_ = () => JSON.stringify([pieces(), M.cuts, vibes(), M.never, M.suits, M.out, M.you, M.felt]);
 /* The closet as the coach sees it. What may be suggested is looked up each time, because locks change. */
 let mayAsk = () => true; function theCoach() {
-  const key = known_(); mayAsk = drawable(rulesOf(M, held().filter(cur).map(k => cur(k).id)), idsIn(saved())); if (expertOf.key === key) return expertOf.it; const as = x => x && { ...worn(x), n: x.n, k: x.k, tone: x.tone, demo: !!x.demo }, P = Object.fromEntries(ORDER.map(k => [k, W[k].items.map(as)])), tint = tint_(), off = new Set(Object.keys(M.felt).filter(d => M.felt[d] === -1 && S.log[d]).map(d => S.log[d]).map(v => [v[0], v[1], ((v[2] || [])[0] || [""])[0], v[3] || ""].join("|")));
-  expertOf = { key, it: coach.coachOf({ ...P, ext: owned().map(as), suit: v => rater(v, P, inGroup(groupOf(v)), false), like: (list, ds) => favour(P)(list, ds), may: ids => mayAsk(ids), ...(tint && { tint }), off, cuts: M.cuts }) }; return expertOf.it;
+  const key = known_() + [S.saved.length, Object.keys(S.log).length]; mayAsk = drawable(rulesOf(M, held().filter(cur).map(k => cur(k).id)), idsIn(saved())); if (expertOf.key === key) return expertOf.it; const as = x => x && { ...worn(x), n: x.n, k: x.k, tone: x.tone, demo: !!x.demo }, P = Object.fromEntries(ORDER.map(k => [k, W[k].items.map(as)])), tint = tint_(), off = new Set(Object.keys(M.felt).filter(d => M.felt[d] === -1 && S.log[d]).map(d => S.log[d]).map(v => [v[0], v[1], ((v[2] || [])[0] || [""])[0], v[3] || ""].join("|")));
+  expertOf = { key, it: coach.coachOf({ ...P, ext: owned().map(as), suit: v => rater(v, P, inGroup(groupOf(v)), false, mine_()), like: (list, ds) => favour(P)(list, ds), may: ids => mayAsk(ids), ...(tint && { tint }), off, cuts: M.cuts }) }; return expertOf.it;
 }
 /* What Rev said in About you always counts a little: the goals, and what a part to show or to soften asks for. */
 const standing = () => guide.followed([...M.you.goals, ...["show", "soften"].flatMap(how => M.you[how].map(id => (guide.entry("part", id) || {})[how]))].filter(Boolean)), turnedDown = () => Object.keys(M.told).filter(k => M.told[k].n > 1 && -away_(M.told[k].day) < coach.WAIT);

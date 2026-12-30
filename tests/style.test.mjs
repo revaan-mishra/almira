@@ -3,9 +3,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { ideas, lookbook, pickOutfit, seeded } from "../pick.js";
 import { DEMO, FIRST18 } from "../samples.js";
-import { KINDS, RAILS, START, TRAITS, describe, factsOf, groupOf, grown, looksOf, railOf, rails, rater, startVibes, wear, ownFirst } from "../style.js";
+import { KINDS, RAILS, START, TRAITS, describe, factsOf, groupOf, grown, looksOf, oddOne, pairsOf, railOf, rails, rater, startVibes, wear, ownFirst } from "../style.js";
 
-const T = DEMO.filter(x => x.k === "top"), B = DEMO.filter(x => x.k === "bot"), L = [null, ...T.filter(x => x.f.over)];
+const T = DEMO.filter(x => x.k === "top"), B = DEMO.filter(x => x.k === "bot"), L = [null, ...DEMO.filter(x => x.k === "lay"), ...T.filter(x => x.f.over)];      // the layers as the app hangs them
 const shoe = (id, kind, tone) => ({ id, k: "sho", tone, f: { kind } }), SH = [shoe("s-white", "trainers", "#f0f0ee"), shoe("s-boot", "boots", "#1c1a19"), shoe("s-loafer", "loafers", "#4a2a1d")];
 const worn = a => a.map(x => x && wear(x)), P2 = { top: worn(T), bot: worn(B) }, P4 = { ...P2, lay: worn(L), sho: worn(SH) };
 const at = (a, id) => a.findIndex(x => x && x.id === id), wheel = (a, cur = 0, hold = false) => ({ ids: a.map(x => x && x.id), cur, hold }), TODAY = "2026-12-22";
@@ -225,3 +225,21 @@ test("a dress is right for a date sooner than overalls, and both can always come
   for (const v of ["datenight", "formal", "party", "work"]) { const c = rater(vibe(v), PD)(list), [d, o] = c.slice(-2); assert.ok(d > o && o > 0, v + " " + d + " " + o); } for (const v of ["weekend", "street", "offduty"]) { const c = rater(vibe(v), PD)(list), [d, o] = c.slice(-2); assert.ok(o > d && d > 0, v + " " + d + " " + o); }
 });
 test("dresses and jumpsuits have rails of their own", () => { assert.equal(railOf("one", "dress"), "Dresses"); assert.equal(railOf("one", "jumpsuit"), railOf("one", "overalls")); assert.equal(railOf("one", "other"), "Other one-pieces"); assert.equal(factsOf({ k: "one", f: { kind: "dress" } }).n, undefined); });
+
+/* ── pairs hardly anyone wears come up seldom, but nothing is ruled out ── */
+const bit = (k, kind, more = {}) => wear({ id: k + "-" + kind + (more.weight || ""), k, tone: "#5a5a5a", f: { kind, ...more } });
+const RACK = { top: ["tee", "knit", "sweat", "hoodie"].map(x => bit("top", x)), bot: ["jeans", "joggers", "shorts"].map(x => bit("bot", x)), lay: [null, ...["jacket", "knit", "hoodie", "cardigan", "coat", "blazer"].map(x => bit("lay", x)), bit("lay", "cardigan", { weight: 1 })], sho: ["trainers", "formal", "heels", "loafers"].map(x => bit("sho", x)) };
+const nth = (k, kind, weight) => RACK[k].findIndex(x => x && x.kind === kind && (!weight || x.weight === weight)), put = (t, b, l, s) => ({ t: nth("top", t), b: nth("bot", b), l: l === null ? null : nth("lay", ...[l].flat()), open: true, s: nth("sho", s) });
+const oddsOf = (list, mine) => rater(null, RACK, [], true, mine)(list), less = (odd, plain, mine) => { const [a, b] = oddsOf([odd, plain], mine); return a / b; };
+test("a thick piece seldom goes over another thick one", () => { for (const t of ["knit", "sweat", "hoodie"]) for (const l of ["knit", "hoodie", "cardigan"]) { const r = less(put(t, "jeans", l, "trainers"), put("tee", "jeans", "jacket", "trainers")); assert.ok(r > 0 && r < .1, l + " over " + t + " " + r); } });
+test("a thin cardigan over a sweater, and a sweater over a T-shirt, are as likely as anything", () => { assert.equal(less(put("knit", "jeans", ["cardigan", 1], "trainers"), put("knit", "jeans", null, "trainers")), 1); assert.equal(less(put("tee", "jeans", "knit", "trainers"), put("tee", "jeans", null, "trainers")), 1); });
+test("dress shoes and heels seldom go with joggers or shorts, and loafers not with joggers", () => {
+  for (const [b, s] of [["joggers", "formal"], ["shorts", "formal"], ["joggers", "heels"], ["joggers", "loafers"]]) assert.ok(less(put("tee", b, null, s), put("tee", b, null, "trainers")) < .1, s + " with " + b); assert.equal(less(put("tee", "shorts", null, "loafers"), put("tee", "shorts", null, "trainers")), 1);
+});
+test("a coat seldom goes with shorts, and a blazer not over a hoodie or with joggers", () => {
+  assert.ok(less(put("tee", "shorts", "coat", "trainers"), put("tee", "shorts", "jacket", "trainers")) < .1); assert.ok(less(put("hoodie", "jeans", "blazer", "trainers"), put("tee", "jeans", "blazer", "trainers")) < .1); assert.ok(less(put("tee", "joggers", "blazer", "trainers"), put("tee", "jeans", "blazer", "trainers")) < .1); assert.equal(less(put("tee", "shorts", "hoodie", "trainers"), put("tee", "shorts", "jacket", "trainers")), 1);
+});
+test("a pair Rev wore or saved comes up like any other", () => { const mine = (a, b) => [a, b].sort().join() === "lay-knit,top-knit"; assert.equal(less(put("knit", "jeans", "knit", "trainers"), put("tee", "jeans", "knit", "trainers"), mine), 1); assert.ok(less(put("sweat", "jeans", "knit", "trainers"), put("tee", "jeans", "knit", "trainers"), mine) < .1); });
+test("a dress and an outfit without shoes are judged too", () => { const one = { ...RACK, top: [...RACK.top, bit("one", "dress")] }; const [a] = rater(null, one, [])([{ t: 4, b: null, l: 1, open: true, s: null }]); assert.equal(a, 1); });
+test("two pieces are Rev's own pair once they were in one outfit, in whatever places", () => { const mine = pairsOf([["a", "b", [["c", true]], "d"], ["e", "b"], ["f", "f"]]); for (const [x, y] of [["a", "b"], ["c", "a"], ["d", "c"], ["b", "e"]]) assert.ok(mine(x, y) && mine(y, x), x + y); assert.ok(!mine("a", "e") && !mine("d", "e")); assert.ok(!pairsOf([])("a", "b")); });
+test("an outfit can be asked whether it holds an odd pair", () => { const odd = oddOne(RACK, (a, b) => b === "top-sweat"); assert.ok(odd(put("knit", "jeans", "knit", "trainers"))); assert.ok(!odd(put("sweat", "jeans", "knit", "trainers"))); assert.ok(!odd(put("tee", "jeans", "knit", "trainers"))); });

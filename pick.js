@@ -104,6 +104,12 @@ function inTurn(list, raters, { c: { top, bot, lay, sho }, log, felt, today, loo
     if (far) list.forEach((p, i) => { dist[i] = Math.min(dist[i], (p.t !== o.t) + (p.b !== o.b) + (p.l !== o.l) + (p.s !== o.s)); }); return o;
   });
 }
+/* The places on one wheel, those that go best with the rest of the outfit first. k: the wheel. n: how many hang there. now: the outfit that is on, { t, b, l, open, s }. rate: as above. none: the first place is no layer, and stays in front.
+   opens, ones: as above. plain: a top that is no dress, for when a bottom is chosen while one is on. may: an outfit -> false when Rev never wears it so; those come last. odd: an outfit -> true for a pair hardly anyone wears; those come before that. */
+export function bestFirst({ k, n, now, rate, none = false, opens = [], ones = [], plain, may = () => true, odd = () => false }) {
+  const at = Array.from({ length: n }, (_, i) => i).filter(i => !(none && i === 0)), list = at.map(i => k === "top" ? { ...now, t: i, b: ones[i] ? null : now.b } : k === "bot" ? { ...now, t: now.b === null ? plain ?? now.t : now.t, b: i } : k === "lay" ? { ...now, l: i, open: !!opens[i] } : { ...now, s: i });
+  const odds = list.length ? rate(list) : [], last = list.map(o => may(o) ? odd(o) ? 1 : 0 : 2); return [...(none ? [0] : []), ...at.map((i, x) => [i, odds[x], last[x]]).sort((a, b) => a[2] - b[2] || b[1] - a[1] || a[0] - b[0]).map(x => x[0])];
+}
 /* Chance that repeats itself: the same number gives the same run, so a day can keep its look. */
 export const seeded = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 /* A few looks to open the day with, each in another vibe and with other clothes. from: which vibe to begin at, so the days take turns. Returns [{ v: place in raters, o: outfit }], fewer when the closet is too small for more. */
