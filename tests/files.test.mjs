@@ -14,7 +14,7 @@ const own = s => s.replace(/<(?:meta property="og:(?:url|image)" content|link re
 test("nothing is fetched from anywhere else", () => { for (const f of files) assert.ok(!/https?:\/\/|fetch\(|XMLHttpRequest|sendBeacon/.test(own(read(f)).replaceAll("http://www.w3.org/", "").replace("fetch(r.photos[", "").replace(f === "sw.js" ? "e.respondWith(fetch(q)" : "-", "")), f); assert.match(read("sw.js"), /!u\.href\.startsWith\(ROOT\)\) return;/); });
 test("the icons, the link picture and the home screen file are there", () => {
   const html = read("index.html"), man = JSON.parse(read("manifest.webmanifest")), png = f => { const b = readFileSync(new URL(f, root)); return b.readUInt32BE(16) + "x" + b.readUInt32BE(20); };
-  for (const [, f] of html.matchAll(/<link rel="(?:icon|apple-touch-icon|manifest|preload|modulepreload)" href="([^"?]+)/g)) assert.ok(existsSync(new URL(f, root)), f);
+  for (const [, f] of html.matchAll(/<link rel="(?:icon|apple-touch-icon|apple-touch-startup-image|manifest|preload|modulepreload)"[^>]*? href="([^"?]+)/g)) assert.ok(existsSync(new URL(f, root)), f);
   for (const i of man.icons) assert.equal(png(i.src), i.sizes, i.src); assert.equal(png("icons/apple-touch-icon.png"), "180x180"); assert.ok(man.icons.some(i => i.purpose === "maskable")); assert.ok(existsSync(new URL("icons/card.jpg", root)));
   assert.equal(new Set(["index.html", "404.html"].map(f => read(f).match(/theme-color" content="([^"]+)/)[1]).concat(man.theme_color)).size, 1);
 });

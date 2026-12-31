@@ -50,18 +50,22 @@ You add one photo of a jacket, zipped up and laid flat. Almira opens it for you 
 
 <picture>
   <source media="(max-width: 600px)" srcset=".github/readme/app-phone.webp">
-  <img src=".github/readme/app.webp" width="100%" alt="The Today screen: an outfit on a round brass rail in a wardrobe, the next ones hanging to its left and right, its pieces with a lock each, and a burgundy Shuffle button.">
+  <img src=".github/readme/app.webp" width="100%" alt="The Today screen: an outfit on a round brass rail in a wardrobe, the next ones hanging to its left and right, its pieces in a row, the top one locked, and a burgundy Shuffle button.">
 </picture>
 
-Shuffle when you want ideas, or change any piece by hand: what goes best with the rest comes first. **Extras** adds your own hat, belt, bag or watch. **Save** keeps an outfit for later. **Wear it today** remembers what you wore, and later outfits lean towards clothes you haven't worn in a while.
+Shuffle when you want ideas, or change any piece by hand: what goes best with the rest comes first. **Extras** adds your own hat, belt, bag or watch. **Save** keeps an outfit for later. **Wear it** remembers what you wore, and later outfits lean towards clothes you haven't worn in a while.
 
-**Closet** hangs everything on its own rail: jackets, sweaters, shirts, dresses, jeans, shoes. Press a piece to see how often you've worn it and what with. **Choose several** puts the summer clothes away in one go. **Your clothes** shows the month: what you wore, what you planned, and what has been waiting. After a while it makes a picture of your year, too.
+**Closet** hangs your tops, trousers and dresses on brass rails and stands shoes and bags on shelves. Search, or press a kind to see only that. Press a piece to see what to wear it with, the outfits it is in and the days you wore it. **Choose** puts the summer clothes away in one go.
+
+**Diary** shows the month: what you wore, what you planned, and what has been waiting. After a while it makes a picture of your year, too.
+
+**Everything is tied together.** An outfit opens its pieces, and a piece opens its outfits. One line under the wardrobe says what matters now: how yesterday was, when you last wore this, or what still has to go in your case. Hold a piece in the row to lock it.
 
 ## Ask, and it answers
 
 **Ask** says what works in the outfit you have on, and suggests one change from your own clothes. Try it, ask for another, or undo it.
 
-Almira also learns from what you wear and save, and leans that way a little. **Closet** says what it has learned. Tell it when it's wrong, or switch it off.
+Almira also learns from what you wear and save, and leans that way a little. **Diary** says what it has learned. Tell it when it's wrong, or switch it off.
 
 ## Before you buy
 
@@ -72,7 +76,7 @@ Almira also learns from what you wear and save, and leans that way a little. **C
 
 Found something in a shop? Photograph it, or paste its picture. Almira shows three outfits with it from your own clothes, what you already have that looks like it, and what it goes with. Whether to buy it is up to you. Until you do, it hangs apart with the shop tag on.
 
-Seen an outfit you like somewhere? **Copy a look** in Ideas takes a picture of it. Touch the top, the trousers and the shoes, and Almira puts together the closest thing you own.
+Seen an outfit you like somewhere? **Copy a look** takes a picture of it. Touch the top, the trousers and the shoes, and Almira puts together the closest thing you own.
 
 ## Pack for a trip
 
@@ -91,7 +95,7 @@ A whole pile goes quicker: choose up to fifty photos at once, press all the T-sh
 
 Add Almira to your Home Screen and it opens like any other app, even without a connection. A Home Screen app can have its own separate closet, so bring your clothes across with a backup.
 
-Your photos and log stay in the browser you add them in. Nothing is uploaded. **Save a backup** in Closet puts everything in one file, which you can restore in another browser or on another device.
+Your photos and log stay in the browser you add them in. Nothing is uploaded. **Save a backup** in Settings puts everything in one file, which you can restore in another browser or on another device.
 
 The name comes from *almirah*, the South Asian word for a wardrobe.
 
@@ -117,7 +121,7 @@ Then open http://127.0.0.1:8123. Always use this address: the browser keeps your
 <details>
 <summary><b>Back up and restore</b></summary>
 
-In Closet, **Save a backup** downloads one file with your clothes, photos, occasions, saved outfits and log. On an iPhone, from the Home Screen, choose Save to Files in the menu that opens. **Restore a backup** adds what is missing and keeps what is already there.
+In Diary, open Settings. **Save a backup** downloads one file with your clothes, photos, occasions, saved outfits and log. On an iPhone, from the Home Screen, choose Save to Files in the menu that opens. **Restore a backup** adds what is missing and keeps what is already there.
 
 The file is not locked: anyone who has it can see your photos and log.
 
@@ -157,7 +161,7 @@ The file is not locked: anyone who has it can see your photos and log.
 - `share.js`: the pictures you send to a friend
 - `sheet.js`: windows, which on a phone can be pulled down to close
 - `sw.js`: opening without a connection
-- `icons/`, `manifest.webmanifest`: the tab icon, Home Screen icon and link picture
+- `icons/`, `manifest.webmanifest`: the tab icon, Home Screen icon, link picture, and what an iPhone shows while Almira opens
 
 When a change goes online, raise every number after `?v=` in `index.html` and the `.js` files, all to the same number. Browsers then never mix old and new files; a test checks it.
 
@@ -186,7 +190,7 @@ The sample shoes are pictures made from 3D scans of real shoes: [Scanned Objects
 - Tan derby shoes: `Timberland_Mens_Earthkeepers_Stormbuck_Lite_Plain_Toe_Oxford`
 - Red slip-ons: `Timberland_Mens_Earthkeepers_Casco_Bay_Canvas_SlipOn`
 
-The typeface is Mona Sans, under the SIL Open Font License in `fonts/`. Headings use Baskerville, which Apple devices have. Other devices show a similar serif.
+The typeface is Mona Sans, under the SIL Open Font License in `fonts/`. Headings use Baskerville, which Apple devices have. Other devices get Libre Baskerville, under the same licence, also in `fonts/`.
 
 The pictures on this page are made from the same photos, with Almira's own drawing code.
 

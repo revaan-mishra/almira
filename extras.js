@@ -1,6 +1,6 @@
 /* Extras: what finishes an outfit. Hats, scarves, ties, belts, bags, watches, glasses, jewellery, socks and tights. One of each kind at a time, always a photo of the real thing, never a drawing.
    A hat sits over the hook, where a head would be, and covers no more than the back of a collar. Everything else lies on the stand by the feet, along its front edge, so nothing else ever touches the clothes. */
-import { places } from "./figure.js?v=49";
+import { places } from "./figure.js?v=50";
 /* The most room each kind takes, in units (see figure.js), and in which order they are listed. */
 const ROOM = { hat: [.3, .2], glasses: [.14, .08], scarf: [.16, .28], tie: [.08, .28], belt: [.14, .14], watch: [.08, .14], jewel: [.09, .1], bag: [.22, .25], socks: [.12, .15] }, LEFT = ["belt", "tie", "watch", "glasses"], RIGHT = ["bag", "scarf", "socks", "jewel"], GAP = .035, OVER = .024;
 export const SORTS = Object.keys(ROOM);

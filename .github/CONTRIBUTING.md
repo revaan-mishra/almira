@@ -31,6 +31,8 @@ Planning something big? Open an idea first, so you don't sew a whole coat nobody
 
 **The clothes are the loudest thing on screen.** Everything around them is paper, wood and brass, and nothing hangs behind the outfit in front.
 
+**One shape means one thing.** An arch is an outfit, a tile is a piece, the burgundy thread ties together what belongs together, a shop tag is not yours yet, and a case is a trip. Sizes, corners and spaces come from one short list at the top of the styles, and a test keeps it that way.
+
 **Burgundy is for the one thing to press, and for what you chose.** Shuffle has it, and so does a lock that is on. Keep it rare.
 
 **One job per screen.** If a screen needs explaining, it's carrying too much.

@@ -1,5 +1,5 @@
 /* Pack for a trip (screen #vTrip): first what the days are for, then a case with few clothes and an outfit for every day. What goes in is thought out in pack.js. */
-import { pack, swap } from "./pack.js?v=49";
+import { pack, swap } from "./pack.js?v=50";
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }, MOST = 31, OK = '<svg class="in_" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12"/><path d="M7 12.500l3.500 3.500L17 9"/></svg>';
 const NUM = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"], word = n => NUM[n] || String(n), up = t => t[0].toUpperCase() + t.slice(1), some = (n, w) => word(n) + " " + w + (n === 1 ? "" : "s");
