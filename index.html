@@ -368,7 +368,9 @@ nav button{padding:10px 0;color:var(--ink2)}
  #trL{grid-row:5}
 }
 @media (max-height:480px) and (min-width:560px){
- #trB{gap:0 24px}
+ #trB{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px}
+ #trZ{width:100%}
+ #trZ button{letter-spacing:-.02em}
  #trC{margin-top:16px}
  #trD canvas,#trD.long canvas{height:104px}
  #trD.long{flex-wrap:nowrap;overflow:auto hidden}
@@ -498,9 +500,9 @@ details.row .chips input:checked+span{background:var(--ink)}
 #wishes .rl{margin-bottom:34px}
 #wishes .wh h3{margin:0}
 #wishes .wh{margin-bottom:6px}
-#wishes ul{gap:26px;padding-right:30px}
-#wishes .pr{position:relative}
-#wishes .tag{right:-20px;top:16%}
+#wishes ul{gap:6px;padding-right:10px}
+#wishes .pr{position:relative;padding-right:22px}
+#wishes .tag{right:2px;top:16%}
 #wishes li:nth-child(even) .tag{rotate:-5deg}
 #wishes .lostp{display:grid;gap:4px;justify-items:start;width:130px;color:var(--ink2)}
 #wishes .lostp svg{width:64px}

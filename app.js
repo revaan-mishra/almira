@@ -1089,7 +1089,7 @@ $("dlgF").addEventListener("submit", async e => {
     const think = D.think, twin = !think && D.sure !== src && await alikeOne(res.canvas, more.kind); if (twin && here_()) { D.sure = src; no("This looks like " + (twin.n ? "your " + small1(short(twin.n)) : "one you already have") + ". Add it anyway?"); return; }
     const m = measure(res.canvas, kind, res.mode), id = "u-" + (Math.random().toString(36) + "00000000").slice(2, 10), blob = await toBlob(res.canvas); if (!(await store(id, blob))) { no(NO_ROOM); return; }
     if (think) {
-      const cost = priceOf($("dPrI").value), { n: what } = KINDS[kind][more.kind] || { n: ONE[kind] }, tone = up_(colourName(m.tone)); have(id, blob); hold();
+      const cost = priceOf($("dPrI").value), what = more.kind !== "other" && KINDS[kind][more.kind] ? KINDS[kind][more.kind].n : ONE[kind], tone = up_(colourName(m.tone)); have(id, blob); hold();
       edit(() => { M.think[id] = { k: kind, n: name || tone + " " + small1(what), ...m, day: ymd(new Date()) }; S.facts[id] = more; for (const [c, v] of cut) sayCut(M, id, c, v); if (cost !== undefined) M.info[id] = { price: cost }; });
       keepLarge(id, file); if (!here_()) { toast(title(BY.get(id)) + " is under Thinking about", "Show", () => openThink(id)); return; } D.busy = false; D.run++; $("dlg").hidden = true; D.src = D.res = null; cover(); openThink(id); return;
     }
