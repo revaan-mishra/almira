@@ -8,9 +8,9 @@ const read = f => readFileSync(new URL("../" + f, import.meta.url), "utf8"), htm
 const css = all.replace(/\/\* ── The wardrobe ──[\s\S]*?end of the wardrobe ── \*\//, "").replace(/\/\* ── The case ──[\s\S]*?end of the case ── \*\//, "").replace(/\/\*[\s\S]*?\*\//g, "").replace(/@font-face\{[^}]*\}/g, "").replace(/url\("data:[^"]*"\)/g, "url()");
 const rules = css.replace(/:root[^{}]*\{[^}]*\}/g, ""), said = name => [...rules.matchAll(new RegExp("[{;]" + name + ":([^;}]+)", "g"))].map(m => m[1]);
 test("both painted parts were found, so the rest is really checked", () => { assert.ok(css.length < all.length - 6000); assert.ok(css.length > 30000); });
-test("there are six sizes of type and no others", () => {
-  assert.deepEqual([...new Set([...css.matchAll(/--(t\d):/g)].map(m => m[1]))].sort(), ["t1", "t2", "t3", "t4", "t5", "t6"]);
-  for (const v of said("font-size")) assert.match(v, /^(var\(--t[1-6]\)|0)$/, v); for (const v of said("font")) assert.ok(v === "inherit" || /var\(--t[1-6]\)/.test(v), v);
+test("there are six sizes of type and no others, but for the one large number in the story", () => {
+  assert.deepEqual([...new Set([...css.matchAll(/--(t\d):/g)].map(m => m[1]))].sort(), ["t0", "t1", "t2", "t3", "t4", "t5", "t6"]);
+  for (const v of said("font-size")) assert.match(v, /^(var\(--t[0-6]\)|0)$/, v); for (const v of said("font")) assert.ok(v === "inherit" || /var\(--t[0-6]\)/.test(v), v);
 });
 test("corners come in three sizes, and an outfit's arch", () => { for (const v of said("border-radius")) for (const w of v.split(/ (?![^(]*\))/)) assert.match(w, /^(0|var\(--(r1|r2|round|arch)\))$/, v); });
 test("the room between things comes from one row of spaces", () => { for (const v of said("gap")) for (const n of v.split(" ")) assert.ok(["0", "2px", "4px", "8px", "12px", "16px", "24px", "32px", "48px", "64px"].includes(n), "gap: " + v); });

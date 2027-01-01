@@ -1,6 +1,6 @@
 /* Before you buy: what a piece would do in Rev's closet. It says what there is and never whether to buy it. The outfits with it come from around() in pick.js.
    Every piece here is one from wear() in style.js, with its place as k. */
-import { oddPair, railOf } from "./style.js?v=51";
+import { oddPair, railOf } from "./style.js?v=52";
 
 const SPORTY = ["joggers", "leggings", "runners"], SMART = ["blazer", "formal", "loafers", "heels"], LOUD = 40, BOLD = 2;
 /* Where two pieces can be worn in one outfit: [place, place], with l for the one on top, or null. A top that is worn over others can also be the layer. */

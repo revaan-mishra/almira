@@ -1,6 +1,6 @@
 /* Copy a look (window #ma): a picture of an outfit, and the closest one from Rev's own clothes beside it. Rev touches the top, the bottom and the shoes; match.js does the rest. The picture is only looked at here, never kept. */
-import { sameLook, touched } from "./match.js?v=51";
-import { loadImage } from "./cut.js?v=51";
+import { sameLook, touched } from "./match.js?v=52";
+import { loadImage } from "./cut.js?v=52";
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }, SLOTS = [["top", "Top"], ["bot", "Bottom"], ["sho", "Shoes"], ["lay", "Layer"]], ASK = { top: "Touch the top in the picture.", bot: "Now touch the trousers or skirt. Is it a dress? Go on with the shoes.", sho: "Now touch the shoes, if you can see them.", lay: "Touch the jacket or the coat." }, NAME = { top: "top", bot: "bottom", sho: "shoes", lay: "layer" };
 

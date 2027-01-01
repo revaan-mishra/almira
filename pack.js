@@ -1,5 +1,5 @@
 /* Pack for a trip: few clothes that together make an outfit for every day. What suits a day comes from the same ratings as Shuffle (rater in style.js); here the outfits of all days are weighed together, against how much there is to carry. */
-import { allowed, layers, outfits, possible } from "./pick.js?v=51";
+import { allowed, layers, outfits, possible } from "./pick.js?v=52";
 
 /* room: -1 fewer pieces, 0 as most people pack, 1 more choice. carry: what one more piece costs, next to how well an outfit suits its day. top, bot: how often one is worn before another is better. */
 const ROOM = { [-1]: { carry: 2.2, top: 3, bot: 7 }, 0: { carry: .6, top: 2, bot: 3 }, 1: { carry: .2, top: 1, bot: 2 } }, SIZE = { top: 1, bot: 1.3, lay: 1.5, sho: 2 };

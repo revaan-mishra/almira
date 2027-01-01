@@ -1,5 +1,5 @@
 /* Pack for a trip (screen #vTrip): first what the days are for, then a case with few clothes and an outfit for every day. What goes in is thought out in pack.js. */
-import { pack, swap } from "./pack.js?v=51";
+import { pack, swap } from "./pack.js?v=52";
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }, MOST = 31, OK = '<svg class="in_" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12"/><path d="M7 12.500l3.500 3.500L17 9"/></svg>';
 const NUM = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"], word = n => NUM[n] || String(n), up = t => t[0].toUpperCase() + t.slice(1), some = (n, w) => word(n) + " " + w + (n === 1 ? "" : "s");
@@ -28,8 +28,8 @@ export function makeTrip(view, app) {
   /* ── what the days are for ── */
   function steps() {
     const n = total(), host = $("trS"); for (const v of list()) {
-      let li = [...host.children].find(x => x.dataset.v === v.id); if (!li) { li = el("li"); li.dataset.v = v.id; const b = by => { const b = el("button", null, by > 0 ? "+" : "\u2212"); b.type = "button"; b.dataset.by = by; b.setAttribute("aria-label", (by > 0 ? "One more: " : "One less: ") + v.n); b.onclick = () => { days[v.id] = Math.max(0, Math.min(MOST - total() + (days[v.id] || 0), (days[v.id] || 0) + by)); steps(); }; return b; }; li.append(el("span", null, v.n), b(-1), el("b"), b(1)); host.append(li); }
-      const k = days[v.id] || 0; li.classList.toggle("some", k > 0); li.querySelector("span").textContent = v.n; li.querySelector("b").textContent = k; li.children[1].disabled = !k; li.children[3].disabled = n >= MOST;
+      let li = [...host.children].find(x => x.dataset.v === v.id); if (!li) { li = el("li"); li.dataset.v = v.id; const b = by => { const b = el("button", null, by > 0 ? "+" : "\u2212"); b.type = "button"; b.dataset.by = by; b.setAttribute("aria-label", (by > 0 ? "One more: " : "One less: ") + v.n); b.onclick = () => { days[v.id] = Math.max(0, Math.min(MOST - total() + (days[v.id] || 0), (days[v.id] || 0) + by)); steps(); }; return b; }; { const n = el("span", "nm"); n.innerHTML = app.icon(v.id); n.append(v.n); li.append(n, b(-1), el("b"), b(1)); } host.append(li); }
+      const k = days[v.id] || 0; li.classList.toggle("some", k > 0); li.querySelector("span").lastChild.data = v.n; li.querySelector("b").textContent = k; li.children[1].disabled = !k; li.children[3].disabled = n >= MOST;
     }
     for (const li of [...host.children]) if (!list().some(v => v.id === li.dataset.v)) { delete days[li.dataset.v]; li.remove(); } $("trGo").disabled = !n; $("trGo").textContent = n ? "Pack for " + some(n, "day") : "Pack"; $("trM").textContent = "";
   }
@@ -45,8 +45,12 @@ export function makeTrip(view, app) {
     if (S.sizes.all.length < 3) return; const seen = new Set([n]), l = S.sizes.all.filter(r => { if (r.room === t.room) return true; const k = bagOf(r).length; return !seen.has(k) && (r.room < t.room ? k < n : k > n) && seen.add(k); }); host.textContent = ""; host.hidden = l.length < 2;
     for (const r of l) { const on = r.room === t.room, k = on ? n : bagOf(r).length, b = el("button", null, k + (k === 1 ? " piece" : " pieces")); b.type = "button"; b.setAttribute("aria-pressed", on); b.onclick = () => { if (on) return; const bag = bagOf(r), now = app.trip(); S.day = -1; S.swap = false; app.set({ ...now, days: r.days, room: r.room, got: now.got.filter(id => bag.includes(id)) }); const e = host.querySelector("[aria-pressed=true]"); if (e) e.focus({ preventScroll: true }); }; host.append(b); }
   }
+  /* What the case can do, in numbers: how many outfits there are in it, whatever day it is, and how far the packing is. */
+  function sum(t, n, all) {
+    const of = k => bagOf(t).map(app.size).filter(p => p.k === k).length, many = of("top") * of("bot") + of("one"), host = $("trK"); host.textContent = ""; for (const [b, s] of [[t.days.length, t.days.length === 1 ? "day" : "days"], [all, all === 1 ? "piece" : "pieces"], [many, many === 1 ? "way to wear them" : "ways to wear them"]]) { const d = el("div"); d.append(el("b", null, b), el("span", null, s)); host.append(d); } $("trG").style.setProperty("--part", all ? n / all : 0); $("trG").classList.toggle("full", n === all);
+  }
   function lines(t) {
-    const bag = bagOf(t), n = t.got.filter(id => bag.includes(id)).length, d = t.days[S.day]; $("trN").textContent = S.swap ? "Press the piece that stays at home." : d ? "Day " + (S.day + 1) + ": " + app.say(d.o) : n === bag.length ? "Everything is packed" : n + " of " + bag.length + " packed"; $("trW").hidden = !!d; $("trW").textContent = S.swap ? "Cancel" : "Swap a piece"; $("trOn").hidden = !d;
+    const bag = bagOf(t), n = t.got.filter(id => bag.includes(id)).length, d = t.days[S.day]; sum(t, n, bag.length); $("trN").textContent = S.swap ? "Press the piece that stays at home." : d ? "Day " + (S.day + 1) + ": " + app.say(d.o) : n === bag.length ? "Everything is packed" : n + " of " + bag.length + " packed"; $("trW").hidden = !!d; $("trW").textContent = S.swap ? "Cancel" : "Swap a piece"; $("trOn").hidden = !d;
     for (const b of $("trC").querySelectorAll(".cp")) { const id = b.dataset.id, on = t.got.includes(id); b.classList.toggle("dim", !!d && !idsOf(d).includes(id)); b.setAttribute("aria-pressed", on); b.setAttribute("aria-label", app.title(id) + (S.swap ? ": leave it at home" : on ? ", packed" : ", not packed yet")); } $("trC").classList.toggle("swap", S.swap); [...$("trD").querySelectorAll("button")].forEach((b, i) => b.setAttribute("aria-pressed", i === S.day));
   }
   function lay(t) {
@@ -74,7 +78,7 @@ export function makeTrip(view, app) {
   /* A piece that left the closet makes room for another one. */
   function mended(t) { let now = t; for (const id of bagOf(t)) if (!app.hangs(id)) { const q = swap({ ...app.closet(), was: now.days.map(open_), id, room: t.room, not: t.not }), r = q ? q.days.map(kept) : (think(t.days.map(d => d.v), t.room, []) || {}).days; if (!r) return null; now = { ...now, days: r }; } return now; }
   function show() {
-    let t = app.trip(); if (t && bagOf(t).some(id => !app.hangs(id))) { const m = mended(t); app.set(m); return; } const setup = !t || S.setup; if (!t) S.setup = false; form.hidden = !setup; $("trB").hidden = $("trP").hidden = setup; $("trT").textContent = setup ? "Pack for a trip" : up(some(t.days.length, "day")) + ", " + some(bagOf(t).length, "piece");
+    let t = app.trip(); if (t && bagOf(t).some(id => !app.hangs(id))) { const m = mended(t); app.set(m); return; } const setup = !t || S.setup; if (!t) S.setup = false; form.hidden = !setup; $("trB").hidden = $("trP").hidden = setup; $("trT").textContent = setup ? "Pack for a trip" : "Your trip";
     if (setup) { if (t && !total() || t && S.setup && !form.dataset.on) for (const v of list()) days[v.id] = t.days.filter(d => d.v === v.id).length; form.dataset.on = "1"; steps(); return; } delete form.dataset.on;
     const by = new Map(); for (const d of t.days) by.set(d.v, (by.get(d.v) || 0) + 1); $("trP").firstChild.data = up([...by].map(([v, n]) => word(n) + " " + name(v).toLowerCase()).join(", ")) + ". "; $("trA").setAttribute("aria-checked", !!t.away); if (S.day >= t.days.length) S.day = -1; lay(t); week(t); lines(t); sizes(t);
   }

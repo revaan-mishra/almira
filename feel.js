@@ -31,10 +31,10 @@ export function makeFeel({ still }) {
     view.addEventListener("scroll", () => { const d = view.scrollTop - last; last = view.scrollTop; if (Math.abs(d) < 400) push(d * .9); }, { passive: true }); return push;
   }
 
-  /* Things that change their place go there, instead of being there. change(): moves them. */
+  /* Things that change their place go there, instead of being there. list(): the things, each with an id. change(): moves them, or makes them anew. */
   function rearrange(list, change) {
-    const old = still ? [] : list.map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.bottom > -200 && r.top < innerHeight + 200); change();
-    for (const [e, a] of old) { const b = e.getBoundingClientRect(); if (b.width) e.animate([{ transform: "translate(" + (a.left - b.left) + "px," + (a.top - b.top) + "px) scale(" + a.width / b.width + ")", transformOrigin: "0 0" }, { transform: "none", transformOrigin: "0 0" }], { duration: 480, easing: SPRING }); }
+    const old = new Map(still ? [] : list().map(e => [e.dataset.id, e.getBoundingClientRect()]).filter(([, r]) => r.bottom > -200 && r.top < innerHeight + 200)); change(); if (!old.size) return;
+    for (const e of list()) { const a = old.get(e.dataset.id), b = a && e.getBoundingClientRect(); if (b && b.width && b.top < innerHeight + 400) e.animate([{ transform: "translate(" + (a.left - b.left) + "px," + (a.top - b.top) + "px) scale(" + a.width / b.width + ")", transformOrigin: "0 0" }, { transform: "none", transformOrigin: "0 0" }], { duration: 560, easing: SPRING }); }
   }
 
   /* A message can be flicked away: up or to a side. gone(): it is. held(yes): a finger is on it. */

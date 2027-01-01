@@ -55,9 +55,11 @@ You add one photo of a jacket, zipped up and laid flat. Almira opens it for you 
 
 Shuffle when you want ideas, or change any piece by hand: what goes best with the rest comes first. **Extras** adds your own hat, belt, bag or watch. **Save** keeps an outfit for later. **Wear it** remembers what you wore, and later outfits lean towards clothes you haven't worn in a while.
 
-**Closet** hangs your tops, trousers and dresses on brass rails and stands shoes and bags on shelves. Search, or press a kind to see only that. Press a piece to see what to wear it with, the outfits it is in and the days you wore it. **Choose** puts the summer clothes away in one go.
+**Ideas** deals you a deck. Pick where you're off to, or a style, and flick: left for the next one, right to keep it, or press the card to put it on.
 
-**Diary** shows the month: what you wore, what you planned, and what has been waiting. After a while it makes a picture of your year, too.
+**Closet** hangs your tops, trousers and dresses on brass rails and stands shoes and bags on shelves. Search, press a kind to see only that, or arrange it all by colour or by how often you wear it. Press a piece to see what to wear it with, the outfits it is in and the days you wore it. **Choose** puts the summer clothes away in one go.
+
+**Diary** adds it up: how many days you wrote down, how much of your closet you really wear, and the month, day by day. After ten days it plays your year back as a story, which ends in a picture you can share.
 
 **Everything is tied together.** An outfit opens its pieces, and a piece opens its outfits. One line under the wardrobe says what matters now: how yesterday was, when you last wore this, or what still has to go in your case. Hold a piece in the row to lock it.
 
@@ -141,6 +143,8 @@ The file is not locked: anyone who has it can see your photos and log.
 - `icons.js`: Almira's own icons
 - `feel.js`: what flies, swings, slides and bursts
 - `theme.js`: the colour the wardrobe was painted, put on before anything shows
+- `deck.js`: the cards you flick in Ideas
+- `story.js`: your year, played back
 - `stage.js`: what is on now, and how it moves
 - `rail.js`: the round rail and the outfits on it
 - `cord.js`: the cord you pull for a new outfit
@@ -201,7 +205,7 @@ The sample shoes are pictures made from 3D scans of real shoes: [Scanned Objects
 
 Titles are set in [Rozha One](https://github.com/itfoundry/rozha) by the Indian Type Foundry and everything else in [Mona Sans](https://github.com/github/mona-sans), both under the SIL Open Font License in `fonts/`.
 
-The icons are Almira's own. They follow the grid rules of [Lucide](https://github.com/lucide-icons/lucide). Flicking a message away works as it does in [Sonner](https://github.com/emilkowalski/sonner), and the tick under your finger on an iPhone was worked out by [ios-haptics](https://github.com/tijnjh/ios-haptics).
+The story follows the timing that [a study of Spotify Wrapped](https://github.com/Dhaiwat10/spotify-wrapped-design-language) measured. The icons are Almira's own. They follow the grid rules of [Lucide](https://github.com/lucide-icons/lucide). Flicking a message away works as it does in [Sonner](https://github.com/emilkowalski/sonner), and the tick under your finger on an iPhone was worked out by [ios-haptics](https://github.com/tijnjh/ios-haptics).
 
 The pictures on this page are made from the same photos, with Almira's own drawing code.
 
