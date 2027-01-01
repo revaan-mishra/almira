@@ -33,11 +33,13 @@ Planning something big? Open an idea first, so you don't sew a whole coat nobody
 
 **One shape means one thing.** An arch is an outfit, a tile is a piece, the burgundy thread ties together what belongs together, a shop tag is not yours yet, and a case is a trip. Sizes, corners and spaces come from one short list at the top of the styles, and a test keeps it that way.
 
-**Burgundy is for the one thing to press, and for what you chose.** Shuffle has it, and so does a lock that is on. Keep it rare.
+**One strong colour, for the one thing to press and for what you chose.** In walnut it is burgundy. Shuffle has it, and so does a lock that is on. Every colour a wardrobe can be painted has its own, at the top of the styles, and a test checks that words stay readable in all of them.
+
+**Things move the way they would.** Clothes swing from their hooks, paint runs, a label is flicked away. Nothing moves for people who asked their device for less motion.
 
 **One job per screen.** If a screen needs explaining, it's carrying too much.
 
-**Plain words.** Sentence case, and names people would say out loud. Headings in Baskerville, the rest in Mona Sans.
+**Plain words.** Sentence case, and names people would say out loud. Headings in Rozha One, the rest in Mona Sans.
 
 **It stays in your browser.** No accounts, no uploads, no trackers, no requests to anywhere else.
 

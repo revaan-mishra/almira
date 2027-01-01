@@ -1,6 +1,6 @@
 /* Fix by hand: a finger rubs out what is left of the background, brings back what the cut-out took away, or crops the photo first.
    Only what is in the photo is ever used; nothing is drawn. */
-import { trimmed } from "./cut.js?v=50";
+import { trimmed } from "./cut.js?v=51";
 
 /* Where a photo of w by h lies in a space: its size and its corner. */
 export function fitted(w, h, W, H) { const s = Math.min(W / w, H / h); return { s, x: (W - w * s) / 2, y: (H - h * s) / 2 }; }

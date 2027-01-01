@@ -1,7 +1,7 @@
 /* The same look from one's own closet: Rev touches the clothes in a picture, and this finds the closest ones that hang here. By colour and pattern alone; it does not know what is in the picture, so Rev says it. No page in here, so it can be tested on its own (see tests/). */
-import { allowed, layers, outfits, possible } from "./pick.js?v=50";
-import { lab } from "./cut.js?v=50";
-import { oddOne } from "./style.js?v=50";
+import { allowed, layers, outfits, possible } from "./pick.js?v=51";
+import { lab } from "./cut.js?v=51";
+import { oddOne } from "./style.js?v=51";
 
 const hex = v => "#" + v.map(n => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0")).join(""), gap = (a, b) => Math.hypot(.6 * (a[0] - b[0]), a[1] - b[1], a[2] - b[2]), /* The same, but shade does not count: it makes light and colour less by the same share, so what is left after that is a difference in colour. */
   hueGap = (a, b) => { const A = [a[0] + 16, a[1], a[2]], B = [b[0] + 16, b[1], b[2]], k = Math.max(.72, Math.min(1.39, A.reduce((s, v, i) => s + v * B[i], 0) / A.reduce((s, v) => s + v * v, 0))); return Math.hypot(...A.map((v, i) => B[i] - k * v)); };

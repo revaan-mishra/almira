@@ -61,6 +61,12 @@ Shuffle when you want ideas, or change any piece by hand: what goes best with th
 
 **Everything is tied together.** An outfit opens its pieces, and a piece opens its outfits. One line under the wardrobe says what matters now: how yesterday was, when you last wore this, or what still has to go in your case. Hold a piece in the row to lock it.
 
+## Paint it
+
+<img src=".github/readme/paint.webp" width="100%" alt="The same closet six times, in walnut, indigo, pistachio, marigold, rani pink and midnight.">
+
+Close the doors on **Today** and press a colour: walnut, indigo, pistachio, marigold, rani pink or midnight. The paint runs over the doors and everything else takes its colour from them. Midnight is the dark one, with the lamp left on inside.
+
 ## Ask, and it answers
 
 **Ask** says what works in the outfit you have on, and suggests one change from your own clothes. Try it, ask for another, or undo it.
@@ -132,6 +138,9 @@ The file is not locked: anyone who has it can see your photos and log.
 
 - `index.html`: layout and styles
 - `app.js`: the screens, closet and log
+- `icons.js`: Almira's own icons
+- `feel.js`: what flies, swings, slides and bursts
+- `theme.js`: the colour the wardrobe was painted, put on before anything shows
 - `stage.js`: what is on now, and how it moves
 - `rail.js`: the round rail and the outfits on it
 - `cord.js`: the cord you pull for a new outfit
@@ -190,7 +199,9 @@ The sample shoes are pictures made from 3D scans of real shoes: [Scanned Objects
 - Tan derby shoes: `Timberland_Mens_Earthkeepers_Stormbuck_Lite_Plain_Toe_Oxford`
 - Red slip-ons: `Timberland_Mens_Earthkeepers_Casco_Bay_Canvas_SlipOn`
 
-The typeface is Mona Sans, under the SIL Open Font License in `fonts/`. Headings use Baskerville, which Apple devices have. Other devices get Libre Baskerville, under the same licence, also in `fonts/`.
+Titles are set in [Rozha One](https://github.com/itfoundry/rozha) by the Indian Type Foundry and everything else in [Mona Sans](https://github.com/github/mona-sans), both under the SIL Open Font License in `fonts/`.
+
+The icons are Almira's own. They follow the grid rules of [Lucide](https://github.com/lucide-icons/lucide). Flicking a message away works as it does in [Sonner](https://github.com/emilkowalski/sonner), and the tick under your finger on an iPhone was worked out by [ios-haptics](https://github.com/tijnjh/ios-haptics).
 
 The pictures on this page are made from the same photos, with Almira's own drawing code.
 
