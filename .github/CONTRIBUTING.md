@@ -31,9 +31,9 @@ Planning something big? Open an idea first, so you don't sew a whole coat nobody
 
 **The clothes are the loudest thing on screen.** Everything around them is paper, wood and brass, and nothing hangs behind the outfit in front.
 
-**One shape means one thing.** An arch is an outfit, a tile is a piece, the burgundy thread ties together what belongs together, a shop tag is not yours yet, and a case is a trip. Sizes, corners and spaces come from one short list at the top of the styles, and a test keeps it that way.
+**One shape means one thing.** An arch is an outfit, a tile is a piece, a calendar page is a day, the burgundy thread ties together what belongs together, a shop tag is not yours yet, and a case is a trip. Sizes, corners and spaces come from one short list at the top of the styles, and a test keeps it that way.
 
-**One strong colour, for the one thing to press and for what you chose.** In walnut it is burgundy. Shuffle has it, and so does a lock that is on. Every colour a wardrobe can be painted has its own, at the top of the styles, and a test checks that words stay readable in all of them.
+**One strong colour, for the one thing to press and for what you chose.** In walnut it is burgundy. Close to the outfit, Wear it has it. Step back to the whole wardrobe and it slides over to Shuffle. A lock that is on has it too. Every colour a wardrobe can be painted has its own, at the top of the styles, and a test checks that words stay readable in all of them.
 
 **Things move the way they would.** Clothes swing from their hooks, paint runs, a label is flicked away. Nothing moves for people who asked their device for less motion.
 

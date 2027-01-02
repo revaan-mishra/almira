@@ -1,7 +1,7 @@
 /* The round rail. The outfit you have on hangs in front, and one more to each side of it, smaller because they are further round. It turns under a finger or when the cord is pulled, and the clothes swing as it does.
    Outfits stand in a row without an end: place 0, 1, 2 to the right, -1, -2 to the left. p: which place is in front. Coming back to a place finds the same outfit there. */
-import { crown, extrasAt } from "./extras.js?v=52";
-import { hungUp } from "./figure.js?v=52";
+import { crown, extrasAt } from "./extras.js?v=53";
+import { hungUp } from "./figure.js?v=53";
 const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, smooth = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 
 /* ───────────── where things are: only numbers, so it can be tested without a page ───────────── */
@@ -43,17 +43,17 @@ export function stopFor(to, from, has) { const goal = clamp(Math.round(to), from
 
 /* ───────────── the rail on the screen ───────────── */
 /* cv: the canvas. front: the canvas of the outfit in front, which takes over whenever the rail stands still. box(): where that outfit hangs. beside(): how far what lies next to it reaches, in pixels from the middle.
-   at(n): the outfit at a place, as { key, o, open, ready, hat }, or null. hat: the hat that is on. The outfit in front wears it, and all others leave room for it, so none changes size when it comes to the front. passed(speed): one goes by. arrived(): the rail has stopped. */
+   at(n): the outfit at a place, as { key, o, open, ready, hat }, or null. hat: the hat that is on. The outfit in front wears it, and all others leave room for it, so none changes size when it comes to the front. passed(speed): one goes by. settling(): it is all but there, and only the clothes still swing a little. arrived(): the rail has stopped. */
 /* Where a hand that lets go sends the rail. p: where it is, from: where it was taken hold of, speed: in places a second. A swipe goes to the next one, a hard flick one further, and a slow pull stays with what is nearest. */
 export function landing(p, from, speed) {
   if (Math.abs(speed) < 1.2) return Math.round(p); const d = Math.sign(speed), by = (p - from) * d; if (by <= 0) return from + d * Math.ceil(by - .15) || from;
   return from + d * (Math.max(1, Math.ceil(by - .15)) + (Math.abs(speed) > 11 ? 1 : 0));
 }
-export function makeRail(cv, front, { pics, box, beside = () => 0, at, passed, arrived, still }) {
+export function makeRail(cv, front, { pics, box, beside = () => 0, at, passed, settling = () => { }, arrived, still }) {
   const g = cv.getContext("2d");
   let ring = null, dots = 1, live = false, last = 0, shown = true;                   // shown: the rail stands still and the outfit in front is on its own canvas
   let p = 0, v = 0, wasP = 0, goal = null, run = null, hand = null, rested = 0;        // what moves it: a goal it springs to, a run with a plan, or a hand
-  let sway = [], lean = 0, leaning = 0, dim = 0, dimTo = 0;
+  let calm = true, sway = [], lean = 0, leaning = 0, dim = 0, dimTo = 0, alone = 0;                // alone: 1 from close by, where only the outfit in front is seen, to 0 from further off
   const made = new Map(); let waiting = [], idle = 0, pause = 40;                                          // the pictures of the outfits, by place
 
   function size() {
@@ -100,7 +100,7 @@ export function makeRail(cv, front, { pics, box, beside = () => 0, at, passed, a
   }
   const swing = d => sway.length ? sway[Math.min(sway.length - 1, Math.round(Math.abs(d) * 3))] * (1 + .12 * Math.abs(d)) : 0;
   function outfit({ i, d, s, x, turn, alpha, far }) {
-    const m = pic(i); if (!m || shown && i === Math.round(p)) return; const age = still ? 1 : smooth((performance.now() - m.since) / 380), veil = clamp(far * .5 - .02, 0, .14), seen = alpha * smooth((SEEN - Math.abs(d)) / .36) * (1 - dim);
+    const m = pic(i); if (!m || shown && i === Math.round(p)) return; const age = still ? 1 : smooth((performance.now() - m.since) / 380), veil = clamp(far * .5 - .02, 0, .14), seen = alpha * smooth((SEEN - Math.abs(d)) / .36) * (1 - dim) * (1 - alone * smooth((Math.abs(d) - .3) / .6));
     const put = (m, much) => { if (much < .01) return; g.save(); g.translate(x, level(ring, ring.rail, s)); g.rotate(swing(d)); g.scale(s * turn, s); g.globalAlpha = much; g.drawImage(m.c, -m.mid, -ring.rail, m.wide, ring.H); if (veil > .02) { g.globalAlpha = much * veil; g.drawImage(m.haze, -m.mid, -ring.rail, m.wide, ring.H); } g.restore(); };
     /* Over an older picture of itself the new one comes up first, and only then the old one goes, so nothing behind ever shows through. */
     const over = m.old && age < 1; if (over) put(m.old, seen * (1 - smooth(age * 2 - 1))); else m.old = null; put(m, seen * (m.calm ? 1 : over ? smooth(age * 2) : age)); const worn = i === place() || i === rested ? 1 - smooth((Math.abs(d) - .12) / .36) : 0, hat = worn > .01 && hatOf(i, m);
@@ -115,7 +115,7 @@ export function makeRail(cv, front, { pics, box, beside = () => 0, at, passed, a
   /* ── moving ── */
   const wake = () => { if (!live && ring) { live = true; last = performance.now(); requestAnimationFrame(frame); } };
   /* The rail takes the outfit in front over from its own canvas, and gives it back when it stops. The picture is ready before the other lets go. */
-  function hide() { if (!shown) return; const m = pic(Math.round(p), true); if (m) { m.calm = true; m.old = null; } shown = false; front.style.opacity = 0; }
+  function hide() { calm = false; if (!shown) return; const m = pic(Math.round(p), true); if (m) { m.calm = true; m.old = null; } shown = false; front.style.opacity = 0; }
   function show() { rested = Math.round(p); if (!shown) { shown = true; front.style.opacity = ""; } }
   function move(ts, dt) {                                  // true while something moves it
     if (hand) p += (hand.p - p) * Math.min(1, dt * 26);
@@ -133,7 +133,7 @@ export function makeRail(cv, front, { pics, box, beside = () => 0, at, passed, a
   function frame(ts) {
     const dt = clamp((ts - last) / 1000, .001, .034), was = p; last = ts; let busy = move(ts, dt); const speed = (p - was) / dt; if (hand || run) v = speed; if (hangs(speed, dt)) busy = true;
     if (Math.round(p) !== wasP) { wasP = Math.round(p); passed(Math.abs(speed)); } if (dim !== dimTo) { dim += clamp(dimTo - dim, -dt * 5, dt * 5); busy = true; }
-    make(busy);
+    make(busy); if (!calm && !hand && Math.abs(place() - p) < .03 && Math.abs(speed) < .25 && Math.abs(lean) < .03 && Math.abs(leaning) < .3) { calm = true; settling(); }
     if (!busy) { lean = leaning = 0; sway = []; if (!shown) { show(); arrived(); pause = 450; } } live = false; paint();
     if (busy || waiting.some(i => Math.abs(i - p) < 2)) wake(); else if (waiting.length) { clearTimeout(idle); idle = setTimeout(wake, pause); pause = 40; }      // the pictures for the next run, with room in between for a press
   }
@@ -150,13 +150,15 @@ export function makeRail(cv, front, { pics, box, beside = () => 0, at, passed, a
     spin(i, ms) { if (still) { jump(i); return; } hide(); pic(i, true); hand = goal = null; run = { from: p, to: i, ms, ease: u => { const o = 1 - Math.pow(1 - u, 3.4), kick = smooth(u / .16); return o * kick + (1 - kick) * o * 1.06 * u; } }; wake(); },
     /* Ends whatever is under way, where it was going. */
     finish() { if (!shown) jump(place()); }, dim(on) { dimTo = on ? .62 : 0; wake(); },
+    /* How much of the others is hidden, because you stand close to the one in front. */
+    only(a) { if (Math.abs(a - alone) > .004 || a !== alone && (a === 0 || a === 1)) { alone = a; wake(); } },
     /* A hand on the rail. It gives a little past the last outfit, and with only one it does not turn at all. */
     grab() { const from = Math.round(p), lo = stopFor(from - 3, from, has), hi = stopFor(from + 3, from, has); if (lo === hi) { hand = null; return; } const start = p; run = goal = null; if (!still) hide(); hand = { p: start, start, from, lo, hi }; if (!still) wake(); },
     pull(dx) { if (!hand) return; const to = hand.start - dx / step(), over = to - clamp(to, hand.lo, hand.hi); hand.p = clamp(to, hand.lo, hand.hi) + Math.sign(over) * .3 * (1 - 1 / (1 + Math.abs(over) * 1.4)); if (!still) wake(); },
     /* Let go. Gives the place it will stop at. */
     drop(speed) { if (!hand) return place(); const s = -speed / step(), to = stopFor(landing(hand.p, hand.from, s), hand.from, has); hand = null; if (still) { jump(to); return to; } v = clamp(s, -9, 9); goal = to; wake(); return to; },
     /* Which outfit is under a press. */
-    under(x, y) { let hit = null; if (ring) for (const o of inSight()) { const m = made.get(o.i); if (!m || o.alpha < .5 || o.i === Math.round(p)) continue; const w = Math.max(20, Math.min(m.mid, .36 * m.U) * o.s); if (Math.abs(x - o.x) < w && y > level(ring, ring.rail, o.s) - 14 && y < level(ring, ring.floor, o.s) + 12) hit = o.i; } return hit; },
+    under(x, y) { let hit = null; if (ring && alone < .5) for (const o of inSight()) { const m = made.get(o.i); if (!m || o.alpha < .5 || o.i === Math.round(p)) continue; const w = Math.max(20, Math.min(m.mid, .36 * m.U) * o.s); if (Math.abs(x - o.x) < w && y > level(ring, ring.rail, o.s) - 14 && y < level(ring, ring.floor, o.s) + 12) hit = o.i; } return hit; },
     /* What hangs beside the outfit in front, once the rail stands still: for each, its middle, the room next to the one in front, and to the wardrobe's side. */
     seen() { const c = Math.round(p), mine = Math.max(halfOf(c), beside()); return inSight().filter(o => o.i !== c && made.has(o.i)).map(o => { const w = made.get(o.i).half * o.s * o.turn, far = Math.abs(o.x - ring.mid); return { i: o.i, x: o.x, y: level(ring, (ring.rail + ring.floor) / 2, o.s), gap: far - w - mine, edge: ring.W / 2 - far - w, shown: o.alpha > .5 }; }).sort((a, b) => a.i - b.i); },
     forget() { waiting = []; wake(); }, warm(from, to = from + AHEAD + 5) { for (let i = from; i <= to; i++) if (!waiting.includes(i)) waiting.push(i); wake(); }

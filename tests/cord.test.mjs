@@ -11,6 +11,7 @@ for (const rate of [30, 60, 120]) test("pulled as far as it goes and let go, the
   assert.ok(out < 1, "still " + out.toFixed(2) + " pixels out");
   for (let i = 0; i < rate; i++) { P = settle(P, 1 / rate); assert.ok(far(P) < 1, "it starts again"); }
 });
+test("let go, it never flies up over its own hook", () => { for (const l of [50, 90, 140]) { let P = hung(100, l), top = l; for (let i = 0; i < 30; i++) P = settle(P, 1 / 60, { x: 120, y: l + 70 }); for (let i = 0; i < 240; i++) { P = settle(P, 1 / 60); top = Math.min(top, end(P).y); } assert.ok(top > 0, l + ": up to " + top.toFixed(0)); } });
 test("each swing is smaller than the one before", () => {
   let P = pulled(55, 0), side = 1, top = 0; const swings = []; for (let i = 0; i < 240; i++) { P = settle(P, 1 / 60); const x = end(P).x - 100; if (Math.sign(x) !== side && Math.abs(x) > .5) { swings.push(top); top = 0; side = Math.sign(x); } top = Math.max(top, Math.abs(x)); }
   assert.ok(swings.length >= 2, "it swings"); for (let i = 1; i < swings.length; i++) assert.ok(swings[i] < swings[i - 1], swings.map(s => s.toFixed(1)).join(", "));

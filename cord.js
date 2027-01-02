@@ -7,11 +7,11 @@ export function hung(x, length) {
   const gap = length / (POINTS - 1); let P = Array.from({ length: POINTS }, (_, i) => ({ x, y: i * gap, px: x, py: i * gap, gap, home: { x, y: i * gap } })); for (let i = 0; i < 40; i++) P = settle(P, .04);
   return P.map(({ x, y }) => ({ x, y, px: x, py: y, gap, home: { x, y } }));
 }
-/* The cord dt seconds later. hand: where the end is held, if it is. The weight at the end is heavier than the line, so it swings longer and is pulled about less. */
+/* The cord dt seconds later. hand: where the end is held, if it is. The weight at the end is heavier than the line, so it swings longer and is pulled about less. However hard it was pulled, it never leaps higher than about half its length (up_). */
 export function settle(points, dt, hand) {
-  const P = points.map(a => ({ ...a })), end = P.length - 1, { gap } = P[0], steps = Math.min(5, Math.max(1, Math.round(dt * 1000 / STEP)));
+  const P = points.map(a => ({ ...a })), end = P.length - 1, { gap } = P[0], up_ = -Math.sqrt(.4 * gap * end), steps = Math.min(5, Math.max(1, Math.round(dt * 1000 / STEP)));
   for (let q = 0; q < steps; q++) {
-    for (let i = 1; i <= end; i++) { const a = P[i], heavy = i === end; if (heavy && hand) continue; const vx = (a.x - a.px) * (heavy ? .984 : .98), vy = (a.y - a.py) * (heavy ? .985 : .97); a.px = a.x; a.py = a.y; a.x += vx; a.y += vy + .16; }
+    for (let i = 1; i <= end; i++) { const a = P[i], heavy = i === end; if (heavy && hand) continue; const vx = (a.x - a.px) * .97, vy = Math.max(up_, (a.y - a.py) * (heavy ? .985 : .97)); a.px = a.x; a.py = a.y; a.x += vx; a.y += vy + .16; }
     if (hand) { const e = P[end]; e.px = e.x; e.py = e.y; e.x += (hand.x - e.x) * .5; e.y += (hand.y - e.y) * .5; }
     for (let k = 0; k < 14; k++) for (let i = 1; i <= end; i++) {
       const a = P[i - 1], b = P[i], dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1, f = (l - gap) / l * (hand && l > gap ? .55 : 1);

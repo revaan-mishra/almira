@@ -23,15 +23,15 @@ export function speed(seen, now) {
   return (seen[n][1] - seen[i][1]) / Math.max(1, seen[n][0] - seen[i][0]) * 1000;
 }
 
-/* Tells a press from a drag. kind: what is at a point. hold: a finger came down on it. grab, pull (pixels), drop (speed, and whether to go back). A move that starts up or down is left to the page, and one in from the left edge to the phone: there it means Back. */
-export function follow(cv, { kind, hold, grab, pull, drop, tap }) {
+/* Tells a press from a drag. kind: what is at a point. hold: a finger came down on it. grab, pull (pixels), drop (speed, and whether to go back). A move that starts up or down is left to the page, and one in from the left edge to the phone: there it means Back. scale: how much larger the picture is shown than it was drawn. */
+export function follow(cv, { kind, hold, grab, pull, drop, tap, scale = () => 1 }) {
   let p = null;
   cv.addEventListener("pointerdown", e => { if (e.button || !e.isPrimary) return; if (p) drop(0, true); p = { id: e.pointerId, x: e.clientX, y: e.clientY, k: kind(e.offsetX, e.offsetY), on: false, off: false, back: e.pointerType === "touch" && e.clientX < 22, seen: [[e.timeStamp, e.clientX]], at: [e.offsetX, e.offsetY] }; try { cv.setPointerCapture(p.id); } catch (x) { } hold(p.k); });
   cv.addEventListener("pointermove", e => {
     if (!p || p.off || e.pointerId !== p.id) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.seen.push([e.timeStamp, e.clientX]);
     if (!p.on) { if (Math.hypot(dx, dy) <= SLACK) return; if (!p.k || p.back && dx > 0 || Math.abs(dx) <= Math.abs(dy)) { p.off = true; drop(0, true); return; } p.on = true; grab(p.k); cv.style.cursor = "grabbing"; }
-    pull(taken(dx));
+    pull(taken(dx) / scale());
   });
-  const end = (e, lost) => { if (!p || e.pointerId !== p.id) return; const q = p; p = null; if (q.on) cv.style.cursor = ""; drop(q.on && !lost ? speed(q.seen, e.timeStamp) : 0, lost || !q.on); if (!q.on && !q.off && !lost) tap(...q.at); };
+  const end = (e, lost) => { if (!p || e.pointerId !== p.id) return; const q = p; p = null; if (q.on) cv.style.cursor = ""; drop(q.on && !lost ? speed(q.seen, e.timeStamp) / scale() : 0, lost || !q.on); if (!q.on && !q.off && !lost) tap(...q.at); };
   cv.addEventListener("pointerup", e => end(e, false)); for (const t of ["pointercancel", "lostpointercapture"]) cv.addEventListener(t, e => end(e, true));      // after a normal end there is nothing left to end
 }

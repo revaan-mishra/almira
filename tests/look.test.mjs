@@ -4,8 +4,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const read = f => readFileSync(new URL("../" + f, import.meta.url), "utf8"), html = read("index.html"), app = read("app.js"), all = html.slice(html.indexOf("<style>") + 7, html.indexOf("</style></head>"));
-/* The wardrobe and the case are painted: wood, brass and light have colours and corners of their own. Everything else keeps to the measures. */
-const css = all.replace(/\/\* ── The wardrobe ──[\s\S]*?end of the wardrobe ── \*\//, "").replace(/\/\* ── The case ──[\s\S]*?end of the case ── \*\//, "").replace(/\/\*[\s\S]*?\*\//g, "").replace(/@font-face\{[^}]*\}/g, "").replace(/url\("data:[^"]*"\)/g, "url()");
+/* The wardrobe, the calendar and the case are painted: wood, brass, paper and light have colours and corners of their own. Everything else keeps to the measures. */
+const css = all.replace(/\/\* ── The wardrobe ──[\s\S]*?end of the wardrobe ── \*\//, "").replace(/\/\* ── The calendar ──[\s\S]*?end of the calendar ── \*\//, "").replace(/\/\* ── The case ──[\s\S]*?end of the case ── \*\//, "").replace(/\/\*[\s\S]*?\*\//g, "").replace(/@font-face\{[^}]*\}/g, "").replace(/url\("data:[^"]*"\)/g, "url()");
 const rules = css.replace(/:root[^{}]*\{[^}]*\}/g, ""), said = name => [...rules.matchAll(new RegExp("[{;]" + name + ":([^;}]+)", "g"))].map(m => m[1]);
 test("both painted parts were found, so the rest is really checked", () => { assert.ok(css.length < all.length - 6000); assert.ok(css.length > 30000); });
 test("there are six sizes of type and no others, but for the one large number in the story", () => {
@@ -27,5 +27,16 @@ test("every colour a wardrobe can be painted gives the same names a value, and c
 test("words can be read in every colour", () => {
   const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }, ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
   for (const [, n, r] of css.matchAll(/:root\[data-theme=(\w+)\]\{([^}]*)\}/g)) { const v = Object.fromEntries([...r.matchAll(/--([\w-]+):([^;]+)/g)].map(m => [m[1], m[2]])); for (const [a, b] of [["ink", "paper"], ["ink2", "paper"], ["ink2", "slab"], ["signal", "paper"], ["on", "signal"], ["signal", "blush"], ["ink", "tint"], ["ink", "tint2"], ["ink", "tint3"], ["wash", "paper"], ["tint", "ink"]]) assert.ok(ratio(v[a], v[b]) >= 4.5, n + ": " + a + " on " + b + " " + ratio(v[a], v[b]).toFixed(2)); }
+});
+test("the threads can be seen on every page colour", () => {
+  const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }, ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+  for (const [, n, r] of css.matchAll(/:root\[data-theme=(\w+)\]\{([^}]*)\}/g)) { const v = Object.fromEntries([...r.matchAll(/--([\w-]+):([^;]+)/g)].map(m => [m[1], m[2]])); for (const t of ["tint", "tint2", "tint3"]) assert.ok(ratio(v.signal, v[t]) >= 3, n + ": signal on " + t + " " + ratio(v.signal, v[t]).toFixed(2)); }
+});
+test("what moves with a swipe on Today is told where you stand", () => {      // --p reaches only the parts that have data-p; without it a part would never move
+  const page = html.slice(html.indexOf("<body")), missing = [], bare = all.replace(/\/\*[\s\S]*?\*\//g, ""); let n = 0;
+  for (const [, sel, body] of bare.matchAll(/([^{}]+)\{([^{}]*)\}/g)) if (/var\(--[pq]\)/.test(body) && !sel.includes("[data-p]")) for (const one of sel.replace(/:is\(([^)]*)\)/g, (_, l) => l.split(",")[0]).split(",")) {
+    const last = one.trim().split(/\s+/).pop().replace(/::?(before|after)$/, ""), id = last.match(/#([\w-]+)/), cls = last.match(/\.([\w-]+)/), tags = [...page.matchAll(/<\w+[^>]*>/g)].map(m => m[0]).filter(t => id ? t.includes('id="' + id[1] + '"') : cls && new RegExp('class="[^"]*\\b' + cls[1] + '\\b').test(t)); n++; if (!tags.length || tags.some(t => !/ data-p[ >]/.test(t))) missing.push(last);
+  }
+  assert.ok(n > 20, n); assert.deepEqual(missing, []);
 });
 test("every icon the page and the app ask for has been drawn", async () => { const { NAMES } = await import("../icons.js"); for (const [, n] of html.matchAll(/data-i="(\w+)"/g)) assert.ok(NAMES.includes(n), n); for (const [, n] of app.matchAll(/icon\("(\w+)"\)/g)) assert.ok(NAMES.includes(n), n); const { startVibes } = await import("../style.js"), { iconOf } = await import("../icons.js"); for (const v of startVibes()) assert.notEqual(iconOf(v.id), "needle", v.id); });

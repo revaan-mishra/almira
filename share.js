@@ -1,8 +1,8 @@
 /* Pictures of an outfit to send to someone. Everything is drawn here in the browser; nothing leaves the device until a person sends it.
    askPicture: the outfit without one piece, and two or three it could take, lettered so a friend can answer with a letter.
    laidPicture: every piece whole, at its true size next to the others. */
-import { broad, draw, isOne } from "./figure.js?v=52";
-import { extrasAt, fitted, layDown } from "./extras.js?v=52";
+import { broad, draw, isOne } from "./figure.js?v=53";
+import { extrasAt, fitted, layDown } from "./extras.js?v=53";
 
 const PAPER = "#f8f5f0", INK = "#28201e", GREY = "#665b55", W = 1080, H = 1350, EDGE = 48;
 export const LETTERS = ["A", "B", "C"], WHICH = { lay: "Which layer?", top: "Which top?", bot: "Which bottoms?", one: "Which one?", sho: "Which shoes?" };

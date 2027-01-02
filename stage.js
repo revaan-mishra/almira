@@ -1,8 +1,8 @@
 /* The outfit on screen: what hangs where, how it is drawn, and how it moves from one outfit to the next. */
-import { BROW, draw, feet, hanger as hook, hangsIn, isOne, legsIn, NECK, pair, piece, shoesOn, standing } from "./figure.js?v=52";
-import { crown, extrasAt, layDown } from "./extras.js?v=52";
-import { frontLine, ringOf } from "./rail.js?v=52";
-import { follow, give, landing, row, spring } from "./drag.js?v=52";
+import { BROW, draw, feet, hanger as hook, hangsIn, isOne, legsIn, NECK, pair, piece, shoesOn, standing } from "./figure.js?v=53";
+import { crown, extrasAt, layDown } from "./extras.js?v=53";
+import { frontLine, ringOf } from "./rail.js?v=53";
+import { follow, give, landing, row, spring } from "./drag.js?v=53";
 export const ORDER = ["lay", "top", "bot", "sho"];
 const mod = (a, n) => ((a % n) + n) % n;
 const peg = () => ({ items: [], i: 0, hold: false });
@@ -106,7 +106,7 @@ export function makeStage(cv, { pics, shape, wanted, tick, still, extras = () =>
   }
   /* inset: how much of each side the open doors take, in pixels. */
   function size(inset) {
-    const d = Math.min(3, devicePixelRatio || 1), W_ = cv.clientWidth, H = cv.clientHeight; if (!W_ || !H) return; const tall = 1.86, { rail, floor, full: U } = hangsIn(W_, H);
+    const d = Math.min(3, (devicePixelRatio || 1) * 1.25), W_ = cv.clientWidth, H = cv.clientHeight; if (!W_ || !H) return; const tall = 1.86, { rail, floor, full: U } = hangsIn(W_, H);
     if (G.W !== W_ || G.H !== H) M.fade = 0; G = { best: d, W: W_, H, full: U, mid: W_ / 2, rail, floor, line: frontLine(ringOf({ W: W_, H, full: U, rail, floor })), inset, tall }; res(live ? Math.min(2, d) : d); memo = ""; paint();
   }
   /* A piece that has arrived: its list is whole again, and it stands where its peg says. */
@@ -142,11 +142,11 @@ export function makeStage(cv, { pics, shape, wanted, tick, still, extras = () =>
   /* put(k, i, wrap): puts place i on peg k by hand, making its change through wrap. tap(k): a press that did not move. */
   /* A finger on a piece moves that piece; anywhere else it moves the rail. */
   function drag(o) {
-    put = o.put; const R = o.rail; let on = null; follow(cv, { kind: (x, y) => { on = under(x, y, .36) || "rail"; if (on === "top" && onlyOne() && y > G.y && cur("lay") && !lifted()) on = "rail"; return on; }, hold: k => { if (k !== "rail") hold(k); }, grab: k => { if (k === "rail") R.grab(); else { o.sliding(true); grab(k); } }, pull: dx => on === "rail" ? R.pull(dx) : pull(dx),
+    put = o.put; const R = o.rail; let on = null; follow(cv, { scale: o.scale, kind: (x, y) => { on = !(o.whole && o.whole()) && under(x, y, .36) || "rail"; if (on === "top" && onlyOne() && y > G.y && cur("lay") && !lifted()) on = "rail"; return on; }, hold: k => { if (k !== "rail") hold(k); }, grab: k => { if (k === "rail") R.grab(); else { o.sliding(true); grab(k); } }, pull: dx => on === "rail" ? R.pull(dx) : pull(dx),
       drop: (v, back) => { if (on === "rail") R.drop(back ? 0 : v); else { o.sliding(false); drop(v, back); } }, tap: (x, y) => { const e = M.ext > .5 && extrasNow().some(q => Math.abs(x - G.x - q.x * G.U) < q.w * G.U / 2 && Math.abs(y - G.y - q.y * G.U) < q.h * G.U / 2); const k = e ? "ext" : under(x, y); if (k) o.tap(k); else R.tap(x, y); } });
   }
   /* A hat comes round with the outfit. The rest is laid down last, once it hangs still. */
   const finishing = () => { if (still || !extrasNow().some(q => q.x)) return; M.ext = 0; go("ext", 1, 340, "out"); };
-  return { finishing, sharpen, /* How far the extras by the feet reach from the middle, in pixels. */
+  return { finishing, sharpen, extras: () => extrasNow(), /* How far the extras by the feet reach from the middle, in pixels. */
     beside: () => G.W ? Math.max(0, ...extrasNow().filter(q => q.x).map(q => Math.abs(q.x) + q.w / 2)) * G.U : 0, box: () => ({ W: G.W, H: G.H, rail: G.rail, floor: G.floor, full: G.full, mid: G.mid }), spot: () => ({ x: G.x, y: G.y, U: G.U }), size, paint, settle, finish, swap, flip, under, drag, dress: () => go("dress", lifted() ? 0 : 1, 300), lift: f => { lifted = f; } };
 }

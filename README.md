@@ -15,6 +15,17 @@ Almira makes outfits from the clothes you already own. Say what it's for and pre
 
 It's free, open source and runs in your browser, with no account and nothing to install. Sample clothes are already hanging in it, so you can start straight away. Once you add your own, Shuffle reaches for those first.
 
+## Today's outfit, and the whole wardrobe behind it
+
+<picture>
+  <source media="(max-width: 600px)" srcset=".github/readme/today-phone.webp">
+  <img src=".github/readme/today.webp" width="100%" alt="Three phones. On the first, one large outfit in a wooden arch, with a thread from each piece to its name and a calendar beside it. On the second, the whole wardrobe with the next outfits on a round rail. On the third, the page of the day is being torn off the calendar.">
+</picture>
+
+Almira opens on one outfit, large, with a thread from every piece to its name. Press a name to see that piece, what it goes with and when you last wore it. Swipe up and you step back: the whole wardrobe is there, with the next outfits on the rail and every piece to change. Swipe down and you're close again.
+
+The calendar beside it has a page for every day. Tear today's off and tomorrow is under it, with an outfit of its own. Press **Wear it tomorrow** and it waits for you there. You can look a week ahead.
+
 ## Dressed for where you're going
 
 <picture>
@@ -33,7 +44,7 @@ Choose an occasion: everyday, work, weekend, date night, party or formal. Or cho
 
 Already know what you want to wear? Press **Lock** on it, and Almira builds the rest around it. Went past something good? **Undo** brings it back.
 
-Everything hangs on a round rail. Swipe it for the next outfit, or pull the cord for a surprise. To change just one piece, drag that piece sideways.
+Everything hangs on a round rail. Swipe it for the next outfit, or pull the cord for a surprise. To change just one piece, step back and drag that piece sideways.
 
 ## Wear it open or closed
 
@@ -46,11 +57,11 @@ Everything hangs on a round rail. Swipe it for the next outfit, or pull the cord
 
 You add one photo of a jacket, zipped up and laid flat. Almira opens it for you and shows what you're wearing underneath.
 
-## One outfit at a time
+## Change any piece
 
 <picture>
   <source media="(max-width: 600px)" srcset=".github/readme/app-phone.webp">
-  <img src=".github/readme/app.webp" width="100%" alt="The Today screen: an outfit on a round brass rail in a wardrobe, the next ones hanging to its left and right, its pieces in a row, the top one locked, and a burgundy Shuffle button.">
+  <img src=".github/readme/app.webp" width="100%" alt="The wardrobe on Today: an outfit on a round brass rail, the next ones hanging to its left and right, its pieces in a row, the top one locked, and a burgundy Shuffle button.">
 </picture>
 
 Shuffle when you want ideas, or change any piece by hand: what goes best with the rest comes first. **Extras** adds your own hat, belt, bag or watch. **Save** keeps an outfit for later. **Wear it** remembers what you wore, and later outfits lean towards clothes you haven't worn in a while.
@@ -65,9 +76,9 @@ Shuffle when you want ideas, or change any piece by hand: what goes best with th
 
 ## Paint it
 
-<img src=".github/readme/paint.webp" width="100%" alt="The same closet six times, in walnut, indigo, pistachio, marigold, rani pink and midnight.">
+<img src=".github/readme/paint.webp" width="100%" alt="Six phones in six colours: walnut, indigo, pistachio, marigold, rani pink and midnight. Three show an outfit in the arch of the wardrobe, three its closed doors with six tins of paint beside them.">
 
-Close the doors on **Today** and press a colour: walnut, indigo, pistachio, marigold, rani pink or midnight. The paint runs over the doors and everything else takes its colour from them. Midnight is the dark one, with the lamp left on inside.
+Press **Today** once more and the doors close. Beside them stand six tins of paint: walnut, indigo, pistachio, marigold, rani pink and midnight. Press one, and the paint runs over the doors and everything else takes its colour from them. Midnight is the dark one, with the lamp left on inside.
 
 ## Ask, and it answers
 
@@ -145,6 +156,8 @@ The file is not locked: anyone who has it can see your photos and log.
 - `theme.js`: the colour the wardrobe was painted, put on before anything shows
 - `deck.js`: the cards you flick in Ideas
 - `story.js`: your year, played back
+- `cover.js`: Today from close by and from further off, and the threads to the names
+- `calendar.js`: the calendar you tear pages from
 - `stage.js`: what is on now, and how it moves
 - `rail.js`: the round rail and the outfits on it
 - `cord.js`: the cord you pull for a new outfit

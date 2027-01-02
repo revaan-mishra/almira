@@ -2,7 +2,7 @@
    Best on a plain floor, bed or wall. */
 let outline = null, GUESS = 0, coming = null;
 /* The part that finds the outline comes later than the app itself, which starts sooner that way. Whoever has a photo from loadImage also has this part, or was offline. */
-export const cutReady = () => coming = coming || import("./outline.js?v=52").then(m => { ({ outline, GUESS } = m); return true; }, () => { coming = null; return false; });
+export const cutReady = () => coming = coming || import("./outline.js?v=53").then(m => { ({ outline, GUESS } = m); return true; }, () => { coming = null; return false; });
 
 const LUT = new Float32Array(256);
 for (let i = 0; i < 256; i++) { const c = i / 255; LUT[i] = c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); }

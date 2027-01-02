@@ -1,7 +1,7 @@
 /* Before you buy (window #th): something Rev is thinking of buying, seen with the clothes that are there. It says what there is and why, and never whether to buy it.
    What it says comes from think.js; the outfits come from the same place as everywhere else. */
-import { closest, fits } from "./think.js?v=52";
-import { KINDS } from "./style.js?v=52";
+import { closest, fits } from "./think.js?v=53";
+import { KINDS } from "./style.js?v=53";
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }, NUM = ["no", "one", "two", "three", "four"];
 const low = t => /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t, PLACE = { top: "Top", bot: "Bottom", lay: "Layer", sho: "Shoes", one: "One-piece", ext: "Extra" }, kindOf = x => x.kind !== "other" && (KINDS[x.k] || {})[x.kind] ? KINDS[x.k][x.kind].n : PLACE[x.k];

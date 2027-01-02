@@ -1,7 +1,7 @@
 /* Many photos at once: all of them on one screen, cut out. Rev presses the T-shirts and says T-shirt, and so on; names fill in by themselves.
    A photo that was chosen is written down at once and waits until it is in the closet or taken out, so nothing is lost when the app closes halfway. */
-import { cutout, loadImage, loadLarge, measure, toBlob } from "./cut.js?v=52";
-import { KINDS } from "./style.js?v=52";
+import { cutout, loadImage, loadLarge, measure, toBlob } from "./cut.js?v=53";
+import { KINDS } from "./style.js?v=53";
 
 export const MOST = 50, WAIT = "almira-wait"; const RAW = "~w", BIG = "~o", PLACES = [["top", "Top"], ["bot", "Bottom"], ["one", "One-piece"], ["lay", "Layer"], ["sho", "Shoes"], ["ext", "Extra"]], TWO = ["socks", "tights", "jewel"];
 const low = t => /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t, up = t => t ? t[0].toUpperCase() + t.slice(1) : t;
